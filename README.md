@@ -30,6 +30,8 @@ Open the [House Estimator](https://formspud.com/#try/house-estimator), choose **
 
 A kitchen is a reusable form, called a **schema**. The **Rooms** page lets customers add as many entries as they need. The formula `=SUM(Rooms.SqrFt)` adds the areas of every room, including rooms added after publication.
 
+On **Pages**, edit the chart under **Estimate** to try a donut, pie, line or vertical bar chart. The [chart guide](docs/guide.md#chart-your-data) shows how to group, sort and summarize entries.
+
 Select **Preview** to try the app. Choose **Save JSON** to keep the editable project and **Publish** to download the customer-facing HTML. The app includes its own calculation engine and images.
 
 [![The published House Estimator with two kitchens and a bathroom, showing 500 square feet and a flooring breakdown](docs/images/estimate.png)](https://formspud.com/#try/house-estimator)

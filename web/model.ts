@@ -269,6 +269,8 @@ function checkStructure(p: Project) {
         sl.alignment === undefined || slotAlignments.includes(sl.alignment),
         'Invalid slot alignment',
       );
+      if (sl.kind === 'Chart' && sl.chart !== undefined)
+        check(validChartOptions(sl.chart), 'Invalid chart settings');
       if (sl.kind === 'Image')
         check(/^data:image\/(png|jpeg|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(sl.image!));
       for (const i of sl.initial || []) register(i);
@@ -311,7 +313,7 @@ function inspect(p: Project) {
         (sl.kind === 'Schema' && !byId(p.schemas, sl.target)) ||
         (sl.kind === 'Collection' &&
           (!g || sl.initial?.some((i) => byId(p.schemas, i.schemaId)?.categoryId !== g.id))) ||
-        (sl.kind === 'Chart' && (!g || !byId(g.fields, sl.by) || !byId(g.fields, sl.metric)))
+        (sl.kind === 'Chart' && !validChartSource(p, sl))
       )
         errors.push(page.name + ': incomplete ' + sl.kind + ' slot');
     }

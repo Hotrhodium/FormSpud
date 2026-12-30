@@ -43,9 +43,24 @@ Choose **New project** from the home screen or the project menu. Enter a name, t
 
 Use **Active cell** for an empty input or a text value. Give B3 the name SqrFt. Drag across a range to style or merge it. Drag the bottom or right edge of row and column headers to resize them. F2 edits a cell. Delete removes cells and their links. Undo restores them. Paste tab-separated data from a spreadsheet into a focused grid.
 
-Select **Pages**, add a page, then **Add slot**. Schema creates a fixed placement. Collection provides a runtime add dialog and optional initial entries. Chart sums a numeric field grouped by another field. Text and Image are static content. Slots render in order and can be moved. Preview and publish require a page with content.
+Select **Pages**, add a page, then **Add slot**. Schema creates a fixed placement. Collection provides a runtime add dialog and optional initial entries. Chart groups entries and plots one result per group. Text and Image are static content. Slots render in order and can be moved. Preview and publish require a page with content.
 
 For repeating forms, create a category with typed shared fields, then use the pencil beside a schema name to assign it. Existing schemas must have matching active fields. New schemas created in a category start with those fields. A collection can use any schema in its category. Use Variables to create named lists, strings and numeric constants. List cells select a list variable in the inspector.
+
+### Chart your data
+
+In **House Estimator**, go to **Pages → Estimate** and edit the **Area by flooring** slot. Select **Donut**. The starting kitchen and bathroom give you 180 square feet of hardwood and 80 of tile. Save the slot and select **Preview**. Change the room dimensions, then open **Estimate** to see the updated proportions.
+
+![Chart slot editor with a donut preview of hardwood and tile](images/chart-editor.png)
+
+To build your own, select **Pages → Add slot → Chart**.
+
+1. Choose a data source. A **category** includes matching entries across all pages. A **collection** uses just one slot. Both expose shared fields. A **schema** includes every instance of that schema and exposes its active cells, including calculated cells.
+2. Choose **Group by**. Use **Count entries** to count answers to a survey question, or choose a Number or Currency field for **Sum**, **Average**, **Minimum** or **Maximum**. Blank numeric values and calculation errors are skipped. Blank group labels appear as Other.
+3. Pick a chart and sort order. Horizontal bars work well for long names. Vertical bars compare amounts. Line charts connect equally spaced groups, so sort a Date field by label for oldest first. Pie and donut charts show shares of the sum of the plotted groups. They need nonnegative results and a positive total.
+4. Choose a palette or edit individual colors. Colors follow the displayed order and repeat after six groups. A line uses the first color. Expand **Titles, size and background** to set a maximum width, choose a background or adjust the axes and plot height where applicable. Horizontal bars grow with the number of groups.
+
+The editor uses starting entries when available. Values marked **Sample data** only appear in the editor. **View data** opens a table in the published app, even if you hide the legend or value labels. Older charts open as horizontal bars with sums. Republish the project to include changes in a standalone HTML file.
 
 ### Enter formulas and copy cells
 

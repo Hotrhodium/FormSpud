@@ -12,8 +12,8 @@ from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parent.parent)
 TARGET = "wasm32-unknown-unknown"
-RUNTIME = ["shared", "workflow", "player"]
-STUDIO = RUNTIME + ["model", "studio", "forms", "sheet", "branding", "workflowEditor", "home", "events"]
+RUNTIME = ["shared", "workflow", "charts", "player"]
+STUDIO = RUNTIME + ["model", "studio", "chartEditor", "forms", "sheet", "branding", "workflowEditor", "home", "events"]
 
 
 def b64(data):

@@ -19,7 +19,7 @@ function listPage() {
             page,
             i,
           ) => `<div class="card"><header><span class="count">${i + 1}</span><h3>${esc(page.name)}</h3><div class="grow"></div>${actionIcon('up:' + page.id, 'up', 'Move page up')}${actionIcon('down:' + page.id, 'down', 'Move page down')}${actionIcon('background:' + page.id, 'fill', 'Page background')}${actionIcon('page:' + page.id, 'edit', 'Rename page')}${actionIcon('remove:' + page.id, 'trash', 'Remove page')}</header>
- ${page.slots.map((sl) => `<div class="slot">${icon(({ Button: 'workflows', Schema: 'schema', Chart: 'chart', Image: 'image', Collection: 'categories' } as any)[sl.kind] || 'pages')}<b>${esc(sl.kind)}</b><span>${sl.kind === 'Schema' && byId(p.schemas, sl.target) ? btn('schema:' + sl.target, byId(p.schemas, sl.target)!.name, '', 'schema-jump') : esc(sl.title || byId(p.workflows || [], sl.target)?.name || byId(p.schemas, sl.target)?.name || byId(p.categories, sl.target)?.name)}</span>${sl.kind === 'Collection' ? `<small class="slot-label">+ ${esc(addText(p, sl))}</small>` : ''}<div class="grow"></div><span class="slot-placement" title="Slot alignment">${icon(alignmentIcon(sl.alignment ?? defaultAlignment(sl.kind)), 14)}${alignmentLabels[sl.alignment ?? defaultAlignment(sl.kind)]}</span>${actionIcon('up:' + sl.id, 'up', 'Move up')}${actionIcon('down:' + sl.id, 'down', 'Move down')}${actionIcon('slot:' + page.id + ':' + sl.id, 'edit', 'Edit slot')}${actionIcon('remove:' + sl.id, 'trash', 'Remove slot')}</div>`).join('')}
+ ${page.slots.map((sl) => `<div class="slot">${icon(({ Button: 'workflows', Schema: 'schema', Chart: 'chart', Image: 'image', Collection: 'categories' } as any)[sl.kind] || 'pages')}<b>${esc(sl.kind)}</b><span>${sl.kind === 'Schema' && byId(p.schemas, sl.target) ? btn('schema:' + sl.target, byId(p.schemas, sl.target)!.name, '', 'schema-jump') : esc(sl.title || byId(p.workflows || [], sl.target)?.name || byId(p.schemas, sl.target)?.name || byId(p.categories, sl.target)?.name)}</span>${sl.kind === 'Chart' ? `<small class="slot-label">${chartTypes[sl.chart?.type || 'horizontal']}</small>` : ''}${sl.kind === 'Collection' ? `<small class="slot-label">+ ${esc(addText(p, sl))}</small>` : ''}<div class="grow"></div><span class="slot-placement" title="Slot alignment">${icon(alignmentIcon(sl.alignment ?? defaultAlignment(sl.kind)), 14)}${alignmentLabels[sl.alignment ?? defaultAlignment(sl.kind)]}</span>${actionIcon('up:' + sl.id, 'up', 'Move up')}${actionIcon('down:' + sl.id, 'down', 'Move down')}${actionIcon('slot:' + page.id + ':' + sl.id, 'edit', 'Edit slot')}${actionIcon('remove:' + sl.id, 'trash', 'Remove slot')}</div>`).join('')}
  ${btn('slot:' + page.id, 'Add slot', 'plus', 'add-link')}</div>`,
         )
         .join('')
@@ -269,9 +269,9 @@ function slotForm(pageId: string, id?: string) {
         if (f.has('addColorCustom')) slot.addColor = String(f.get('addColor'));
       }
       if (kind === 'Chart') {
-        slot.by = String(f.get('by') || '');
-        slot.metric = String(f.get('metric') || '');
-        if (!slot.by || !slot.metric) throw Error('Add a numeric field to the category first');
+        Object.assign(slot, readChart(f));
+        if (!validChartSource(p, slot))
+          throw Error('Choose a group and a numeric value, or count entries.');
       }
       mutate(() => {
         const a = byId(p.pages, pageId)!.slots;
@@ -283,6 +283,10 @@ function slotForm(pageId: string, id?: string) {
   const select = $<HTMLSelectElement>('#dialog [name=kind]');
   function build() {
     const k = select.value;
+    if (k === 'Chart') {
+      chartEditor(old);
+      return;
+    }
     if (k === 'Button') {
       $('#slotfields').innerHTML = p.workflows?.length
         ? box('Workflow', `<select name="target">${options(p.workflows, old?.target)}</select>`) +
@@ -354,39 +358,29 @@ function slotForm(pageId: string, id?: string) {
         };
         reader.readAsDataURL(file);
       };
-    if (!['Collection', 'Chart'].includes(k)) return;
+    if (k !== 'Collection') return;
     const sel = $<HTMLSelectElement>('#slotfields select');
     function extra() {
       const g = byId(p.categories, sel.value);
       if (!g) return;
-      if (k === 'Collection')
-        $<HTMLInputElement>('[name=addLabel]').placeholder = addText(p, {
-          kind: k,
-          id: '',
-          target: g.id,
-        });
+      $<HTMLInputElement>('[name=addLabel]').placeholder = addText(p, {
+        kind: k,
+        id: '',
+        target: g.id,
+      });
       const members = p.schemas.filter((s) => s.categoryId === g.id);
       initial = initial.filter((i) => byId(members, i.schemaId));
       $('#extra').innerHTML =
-        k === 'Chart'
-          ? box('Group bars by', `<select name="by">${options(g.fields, old?.by)}</select>`) +
-            box(
-              'Sum',
-              `<select name="metric">${options(
-                g.fields.filter((x) => ['Number', 'Currency'].includes(x.type)),
-                old?.metric,
-              )}</select>`,
-            )
-          : '<p>Starting entries</p>' +
-            initial
-              .map(
-                (i, n) =>
-                  `<div class="slot">${esc(byId(members, i.schemaId)?.name)}${actionIcon('minus:' + n, 'x', 'Remove entry')}</div>`,
-              )
-              .join('') +
-            (members.length
-              ? `<div class="slot"><select>${options(members)}</select>${btn('initial', 'Add', 'plus', 'outline')}</div>`
-              : 'Assign schemas to this category in schema settings.');
+        '<p>Starting entries</p>' +
+        initial
+          .map(
+            (i, n) =>
+              `<div class="slot">${esc(byId(members, i.schemaId)?.name)}${actionIcon('minus:' + n, 'x', 'Remove entry')}</div>`,
+          )
+          .join('') +
+        (members.length
+          ? `<div class="slot"><select>${options(members)}</select>${btn('initial', 'Add', 'plus', 'outline')}</div>`
+          : 'Assign schemas to this category in schema settings.');
       $$('#extra button').forEach(
         (b) =>
           (b.onclick = () => {

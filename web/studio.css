@@ -1128,3 +1128,135 @@ dialog:has(.branding) form > footer {
     position: static;
   }
 }
+
+dialog:has(.chart-editor) {
+  width: min(940px, 95vw);
+}
+dialog:has(.chart-editor) form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(90dvh - 46px);
+}
+dialog:has(.chart-editor) .body {
+  overflow: auto;
+  padding: 3px 12px 3px 3px;
+  margin-right: -12px;
+}
+dialog:has(.chart-editor) .body > .field:first-child {
+  margin: 0;
+  max-width: 420px;
+}
+dialog:has(.chart-editor) .body > .slot-alignment {
+  max-width: 420px;
+}
+dialog:has(.chart-editor) footer {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.chart-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+#dialog .chart-editor [hidden] {
+  display: none;
+}
+.chart-picker {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 14px;
+}
+.chart-editor .field {
+  margin-top: 12px;
+  min-width: 0;
+}
+.chart-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  align-items: center;
+}
+.chart-editor aside {
+  position: sticky;
+  top: 0;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  margin-top: -64px;
+  max-height: calc(90dvh - 155px);
+  overflow: auto;
+}
+.chart-editor aside small {
+  color: var(--muted);
+}
+.chart-editor aside header {
+  margin-bottom: 12px;
+}
+.chart-editor aside .hint {
+  margin-bottom: 0;
+}
+.chart-sample {
+  margin: auto;
+}
+.chart-sample .card {
+  margin: 0;
+  padding: 16px;
+}
+.chart-toggles {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.chart-editor label:not([hidden]):has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chart-editor input[type='checkbox'] {
+  accent-color: var(--green);
+  margin: 0;
+}
+.chart-editor .chart-colors {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0;
+}
+.chart-editor input[type='color'] {
+  cursor: pointer;
+  padding: 2px;
+  height: 40px;
+}
+.chart-editor input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.chart-editor input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+.chart-style {
+  margin-top: 16px;
+  font-size: 13px;
+}
+@media (max-width: 840px) {
+  .chart-editor {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .chart-editor aside {
+    position: static;
+    margin: 0;
+    max-height: none;
+  }
+  .chart-picker span {
+    font-size: 11px;
+  }
+  dialog:has(.chart-editor) .body > .field:first-child,
+  dialog:has(.chart-editor) .body > .slot-alignment {
+    max-width: none;
+  }
+}

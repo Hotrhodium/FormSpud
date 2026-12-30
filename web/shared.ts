@@ -61,6 +61,7 @@ type Slot = {
   title?: string;
   by?: string;
   metric?: string;
+  chart?: ChartOptions;
   addLabel?: string;
   addColor?: string;
   initial?: { id: string; schemaId: string }[];

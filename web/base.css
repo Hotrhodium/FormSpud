@@ -405,29 +405,6 @@ pre {
   white-space: normal;
   margin: 6px 0;
 }
-.barrow {
-  display: grid;
-  align-items: center;
-  overflow-wrap: anywhere;
-  grid-template-columns: minmax(0, 24%) minmax(0, 1fr) minmax(0, 18%);
-  gap: 15px;
-  margin-top: 16px;
-}
-.barrow > div {
-  background: #eef4ef;
-  border-radius: 4px;
-}
-.barrow > div > div {
-  height: 20px;
-  background: #32966c;
-  border-radius: 4px;
-}
-.barrow:nth-child(odd) > div > div {
-  background: #efbb47;
-}
-.barrow b {
-  text-align: right;
-}
 @media print {
   .player-top .tools,
   .player nav,
@@ -597,5 +574,233 @@ dialog footer {
   .player-top {
     background: #fff;
     color: #202b28;
+  }
+}
+
+.chart {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.chart p,
+.chart summary {
+  color: inherit;
+}
+.chart h3 {
+  margin-bottom: 16px;
+}
+.chart-data {
+  font-size: 12px;
+  margin-top: 16px;
+}
+.chart-data summary {
+  opacity: 0.8;
+  width: fit-content;
+}
+.chart-data table {
+  border-collapse: collapse;
+  margin-top: 12px;
+  width: 100%;
+  text-align: left;
+  table-layout: fixed;
+}
+.chart-data caption {
+  text-align: left;
+  font-weight: 600;
+}
+.chart-data th,
+.chart-data td {
+  padding: 6px 0;
+  border-bottom: 1px solid #849e912f;
+}
+.chart-data tr > :last-child {
+  text-align: right;
+}
+.chart-data tbody th {
+  font-weight: 400;
+}
+.chart-axes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chart-axes > div {
+  flex: 1;
+  min-width: 0;
+}
+.chart-axes > b {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-height: 240px;
+  font-size: 12px;
+}
+.chart-axes strong {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.chart-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 24%) minmax(0, 1fr) fit-content(32%);
+  gap: 12px;
+  align-items: center;
+}
+.barrow {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+.barrow svg {
+  background: #849e911f;
+  border-radius: 3px;
+}
+.barrow b {
+  text-align: right;
+}
+.chart-radial {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 18px 32px;
+  max-width: 900px;
+  margin: auto;
+}
+.chart-radial > div {
+  max-width: 100%;
+  position: relative;
+  container-type: inline-size;
+}
+.chart-radial svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.chart-radial path:hover {
+  opacity: 0.8;
+}
+.chart-center {
+  position: absolute;
+  inset: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  font-size: clamp(12px, 7cqw, 28px);
+}
+.chart-center span {
+  font-size: clamp(11px, 5cqw, 15px);
+  opacity: 0.75;
+}
+.chart-center b {
+  max-width: 100%;
+}
+.chart-radial ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1 1 210px;
+  min-width: 0;
+  max-width: 440px;
+}
+.chart-radial li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  flex-wrap: wrap;
+}
+.chart-radial li + li {
+  border-top: 1px solid #849e912f;
+}
+.chart-radial li span {
+  flex: 1;
+  min-width: 48px;
+}
+.chart-radial li small {
+  opacity: 0.8;
+  min-width: 42px;
+  text-align: right;
+}
+.chart-radial li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  print-color-adjust: exact;
+}
+.chart-scroll {
+  overflow-x: auto;
+}
+.chart-scroll > div {
+  padding: 30px 0 60px 62px;
+}
+.chart-plot {
+  display: flex;
+  position: relative;
+}
+.chart-plot > span,
+.chart-plot > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #849e9159;
+  font-size: 11px;
+  line-height: 0;
+  text-indent: -62px;
+}
+.chart-plot > i {
+  border-top: 1px solid #849e91;
+}
+.chart-plot > svg {
+  position: absolute;
+  overflow: visible;
+}
+.chart-mark {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.chart-mark svg {
+  display: block;
+  overflow: visible;
+  margin: auto;
+  max-width: 200px;
+}
+.chart-mark b,
+.chart-mark span {
+  display: block;
+  width: 100%;
+  position: absolute;
+  padding: 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.chart-mark b {
+  transform: translateY(calc(-100% - 7px));
+}
+.chart-mark b.negative {
+  transform: translateY(7px);
+}
+.chart-mark span {
+  top: calc(100% + 32px);
+}
+@media print {
+  .chart {
+    print-color-adjust: exact;
+  }
+  .chart-data:not([open]) {
+    display: none;
+  }
+  .chart-scroll {
+    overflow: visible;
+  }
+  .chart-scroll > div {
+    min-width: 0 !important;
   }
 }

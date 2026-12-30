@@ -54,19 +54,6 @@ function listValues(p: Project, c: Cell) {
   const v = byId(p.variables, c.list)?.value;
   return Array.isArray(v) ? v : [];
 }
-function chart(p: Project, d: Doc, r: Results, slot: Slot) {
-  const totals = new Map<string, number>();
-  for (const i of d.instances) {
-    const s = byId(p.schemas, i.schemaId)!;
-    if (s.categoryId !== slot.target) continue;
-    const val = (field?: string) =>
-      r.cells[i.id]?.[s.cells.find((c) => c.fieldId === field)?.id!]?.value;
-    const label = String(val(slot.by) || 'Other');
-    totals.set(label, (totals.get(label) || 0) + Number(val(slot.metric) || 0));
-  }
-  const max = Math.max(1, ...totals.values());
-  return `<section class="card" data-chart="${slot.id}"><h3>${esc(slot.title || 'Breakdown')}</h3>${Array.from(totals, ([k, v]) => `<div class="barrow"><span>${esc(k)}</span><div><div style="width:${clamp((v / max) * 100, 0, 100)}%"></div></div><b>${esc(display({}, v))}</b></div>`).join('') || '<p>No records yet.</p>'}</section>`;
-}
 function player(
   root: HTMLElement,
   p: Project,
@@ -105,7 +92,11 @@ function player(
   }
   function slotView(slot: Slot) {
     const alignment = slot.alignment ?? defaultAlignment(slot.kind);
-    return `<div class="output-slot" data-kind="${slot.kind}" data-align="${alignment}">${slotContent(slot)}</div>`;
+    const width =
+      slot.kind === 'Chart' && slot.chart?.width
+        ? ` style="width:min(100%,${clamp(slot.chart.width, 240, 2400)}px)"`
+        : '';
+    return `<div class="output-slot" data-kind="${slot.kind}" data-align="${alignment}"${width}>${slotContent(slot)}</div>`;
   }
   function slotContent(slot: Slot) {
     if (slot.kind === 'Button') {
@@ -129,7 +120,27 @@ function player(
       .join('') || '<div class="empty">No entries yet.</div>'
   }</section>`;
   }
+  // A blur can redraw the entire page just after someone opens the data table.
+  // Restore the chart UI for both a full render and an incremental recalculation.
+  function rememberCharts() {
+    const states = $$('[data-chart]', root).map((el) => ({
+      id: el.dataset.chart,
+      open: !!$<HTMLDetailsElement>('details', el)?.open,
+      scroll: $('.chart-scroll', el)?.scrollLeft,
+    }));
+    return () => {
+      for (const state of states) {
+        const el = $(`[data-chart="${state.id}"]`, root);
+        if (!el) continue;
+        const details = $<HTMLDetailsElement>('details', el),
+          scroll = $('.chart-scroll', el);
+        if (details && state.open) details.open = true;
+        if (scroll && state.scroll) scroll.scrollLeft = state.scroll;
+      }
+    };
+  }
   function render() {
+    const restore = rememberCharts();
     r = calculate(p, d.instances);
     const page = byId(p.pages, d.pageId)!;
     const picture = page.picture === undefined ? p.branding?.picture : page.picture;
@@ -137,6 +148,7 @@ function player(
    <nav>${p.pages.map((a) => btn('nav:' + a.id, a.name, '', page.id === a.id ? 'active' : '')).join('')}</nav>
    <div class="page-surface"><article><h1>${esc(page.name)}</h1>${r.errors.map((msg) => '<div class="warning">' + esc(msg) + '</div>').join('')}${page.slots.map(slotView).join('')}</article></div></div>`;
     paintPicture($('.page-surface', root), picture);
+    restore();
   }
   function update(el: HTMLInputElement) {
     const i = byId(d.instances, el.dataset.rec)!,
@@ -168,9 +180,11 @@ function player(
         }
       });
     }
+    const restore = rememberCharts();
     for (const slot of byId(p.pages, d.pageId)!.slots) {
       if (slot.kind === 'Chart') $(`[data-chart="${slot.id}"]`, root).outerHTML = chart(p, d, r, slot);
     }
+    restore();
   }
   if (!close)
     window.addEventListener('beforeunload', (e) => {

@@ -60,6 +60,10 @@ The public ZIP includes Cloudflare header instructions alongside 15 public files
 
 The [README banner](../docs/images/formspud.svg) reuses FormSpud’s original logo and launcher illustration with system fonts. The editor and calculator screenshots were captured locally using the House Estimator template and synthetic values in Chrome. These files add no third-party assets or runtime dependencies. The build keeps the separator above the license text so the generated files still match the deployed release.
 
+## 2026-12-30 Chart editor
+
+The chart editor uses original icons and inline SVG, HTML and CSS. The [screenshot](../docs/images/chart-editor.png) was captured in Chrome using the bundled House Estimator starting entries. No new third-party code, fonts, images or services were added. The offline chart tests use the existing Playwright Core and Chrome setup. The checksums below cover the rebuilt local files.
+
 ## Rechecking
 
 1. Inspect the lockfiles and compare `cargo tree --locked --target wasm32-unknown-unknown` with the previous release.
