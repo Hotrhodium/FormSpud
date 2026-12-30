@@ -1,0 +1,184 @@
+{
+  "id": "83e3658f-db94-4e9c-8102-e283cc94f125",
+  "name": "Visitor Survey",
+  "format": 1,
+  "version": 1,
+  "about": "A sample feedback form made with FormSpud.",
+  "categories": [],
+  "schemas": [
+    {
+      "id": "b673e8ff-4d7f-43a6-bb39-7ec319c91003",
+      "name": "Feedback",
+      "widths": {
+        "0": 205,
+        "1": 335
+      },
+      "heights": {
+        "0": 48,
+        "1": 48,
+        "2": 48,
+        "3": 48
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Your experience *",
+          "color": "#e3f1ea",
+          "ink": "#174b3c",
+          "bold": true
+        },
+        {
+          "id": "a77020fd-8490-458d-b81b-4242e3f5b2db",
+          "name": "Experience",
+          "type": "List",
+          "value": "",
+          "x": 1,
+          "y": 0,
+          "color": "#ffffff",
+          "border": true,
+          "list": "9adb1244-8901-4f20-92c3-60e163f3e133",
+          "required": true,
+          "message": "Choose a rating"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "What could be better?",
+          "color": "#e3f1ea",
+          "ink": "#174b3c",
+          "bold": true
+        },
+        {
+          "id": "48e1777c-ada4-41ac-a980-b26cacc318c3",
+          "name": "Comments",
+          "type": "Text",
+          "value": "",
+          "x": 1,
+          "y": 1,
+          "color": "#ffffff",
+          "border": true
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "May we follow up?",
+          "color": "#e3f1ea",
+          "ink": "#174b3c",
+          "bold": true
+        },
+        {
+          "id": "e12a34ce-499f-4aa1-8c5b-5d9c31df0e03",
+          "name": "FollowUp",
+          "type": "Boolean",
+          "value": false,
+          "x": 1,
+          "y": 2,
+          "color": "#ffffff",
+          "border": true
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Email if following up",
+          "color": "#e3f1ea",
+          "ink": "#174b3c",
+          "bold": true
+        },
+        {
+          "id": "4802d91b-d4ca-4eb1-be23-1121ea5e6b48",
+          "name": "Email",
+          "type": "Text",
+          "value": "",
+          "x": 1,
+          "y": 3,
+          "color": "#ffffff",
+          "border": true,
+          "required": true,
+          "rules": {
+            "visible": {
+              "code": "@0",
+              "refs": [
+                {
+                  "cell": "e12a34ce-499f-4aa1-8c5b-5d9c31df0e03"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "9adb1244-8901-4f20-92c3-60e163f3e133",
+      "name": "Ratings",
+      "value": [
+        "Excellent",
+        "Good",
+        "Fair",
+        "Poor"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "137e398a-1b82-4b98-b90d-45b9aa5914c2",
+      "name": "How did we do?",
+      "slots": [
+        {
+          "id": "5397c57d-50d6-4edd-b7dc-d0210407e875",
+          "kind": "Text",
+          "title": "Tell us about your visit. Choose a rating and let us know if you’d like a reply."
+        },
+        {
+          "id": "3e78534b-c74d-4b31-94c8-4eca278525a1",
+          "kind": "Schema",
+          "target": "b673e8ff-4d7f-43a6-bb39-7ec319c91003",
+          "alignment": "left"
+        },
+        {
+          "id": "5484a7ec-2be7-4c47-8418-c197c6cc2836",
+          "kind": "Button",
+          "target": "dd77a05b-46cc-4fc8-b605-b90a1aa953c3",
+          "title": "Review answers",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "dd77a05b-46cc-4fc8-b605-b90a1aa953c3",
+      "name": "Survey response",
+      "format": "JSON",
+      "delivery": {
+        "kind": "Download"
+      },
+      "sources": [
+        {
+          "schemaId": "b673e8ff-4d7f-43a6-bb39-7ec319c91003",
+          "key": "Feedback",
+          "fields": [
+            {
+              "cellId": "a77020fd-8490-458d-b81b-4242e3f5b2db",
+              "key": "Experience"
+            },
+            {
+              "cellId": "48e1777c-ada4-41ac-a980-b26cacc318c3",
+              "key": "Comments"
+            },
+            {
+              "cellId": "e12a34ce-499f-4aa1-8c5b-5d9c31df0e03",
+              "key": "FollowUp"
+            },
+            {
+              "cellId": "4802d91b-d4ca-4eb1-be23-1121ea5e6b48",
+              "key": "Email"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

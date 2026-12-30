@@ -1,0 +1,249 @@
+{
+  "id": "b6c00a58-56d9-42ac-98a3-dff5c2342a66",
+  "name": "Paint Calculator",
+  "format": 1,
+  "version": 1,
+  "about": "Plan paint quantities and cost for a room.",
+  "schemas": [
+    {
+      "id": "70b00559-3898-4980-8768-dfb0ce8d4a10",
+      "name": "Paint",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46,
+        "4": 46,
+        "5": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Wall area (sq ft)",
+          "color": "#fff2ea",
+          "ink": "#9b462b",
+          "bold": true
+        },
+        {
+          "id": "391490dc-ce60-4356-be6c-63c737c84d6d",
+          "x": 1,
+          "y": 0,
+          "name": "Area",
+          "type": "Number",
+          "value": 800,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "391490dc-ce60-4356-be6c-63c737c84d6d"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Coats",
+          "color": "#fff2ea",
+          "ink": "#9b462b",
+          "bold": true
+        },
+        {
+          "id": "0b5c7789-02fa-4894-93fa-b05398d7c00c",
+          "x": 1,
+          "y": 1,
+          "name": "Coats",
+          "type": "Number",
+          "value": 2,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>0",
+              "refs": [
+                {
+                  "cell": "0b5c7789-02fa-4894-93fa-b05398d7c00c"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Coverage (sq ft)",
+          "color": "#fff2ea",
+          "ink": "#9b462b",
+          "bold": true
+        },
+        {
+          "id": "ffb7550a-8c60-4d43-b83a-e4b9a51f9428",
+          "x": 1,
+          "y": 2,
+          "name": "Coverage",
+          "type": "Number",
+          "value": 350,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>0",
+              "refs": [
+                {
+                  "cell": "ffb7550a-8c60-4d43-b83a-e4b9a51f9428"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Price per gallon",
+          "color": "#fff2ea",
+          "ink": "#9b462b",
+          "bold": true
+        },
+        {
+          "id": "1fefe732-1a2b-4a6a-9219-f42ec62cbfbe",
+          "x": 1,
+          "y": 3,
+          "name": "Rate",
+          "type": "Currency",
+          "value": 42,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "1fefe732-1a2b-4a6a-9219-f42ec62cbfbe"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "label": "Gallons needed",
+          "color": "#9b462b",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "9209b72b-56c2-4aa3-9938-33d324232cb5",
+          "x": 1,
+          "y": 4,
+          "name": "Gallons",
+          "type": "Number",
+          "value": "",
+          "bold": true,
+          "color": "#9b462b",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*@1/MAX(1,@2),2)",
+              "refs": [
+                {
+                  "cell": "391490dc-ce60-4356-be6c-63c737c84d6d"
+                },
+                {
+                  "cell": "0b5c7789-02fa-4894-93fa-b05398d7c00c"
+                },
+                {
+                  "cell": "ffb7550a-8c60-4d43-b83a-e4b9a51f9428"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "label": "Estimated cost",
+          "color": "#9b462b",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "bb2fdfcf-38e3-4295-be53-599d2c375d2f",
+          "x": 1,
+          "y": 5,
+          "name": "Cost",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#9b462b",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*@1,2)",
+              "refs": [
+                {
+                  "cell": "9209b72b-56c2-4aa3-9938-33d324232cb5"
+                },
+                {
+                  "cell": "1fefe732-1a2b-4a6a-9219-f42ec62cbfbe"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [],
+  "variables": [],
+  "pages": [
+    {
+      "id": "8d6c8373-2222-48ef-bd92-6084b0ccfb4a",
+      "name": "Paint Calculator",
+      "slots": [
+        {
+          "id": "ee6debf1-81b8-4c1d-9c0a-ba9c9fd56cee",
+          "kind": "Text",
+          "title": "Enter the total wall area after subtracting windows and doors. Coverage is per gallon."
+        },
+        {
+          "id": "47628d52-9bfc-4316-b3bd-23a87fa43673",
+          "kind": "Schema",
+          "target": "70b00559-3898-4980-8768-dfb0ce8d4a10",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#9b462b",
+      "background": "#fff2ea",
+      "button": "#9b462b",
+      "accent": "#9b462b"
+    }
+  }
+}

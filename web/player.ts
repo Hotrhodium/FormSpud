@@ -1,0 +1,359 @@
+function validateDoc(p: Project, d: Doc) {
+  if (d?.projectId !== p.id || d.format !== 1)
+    throw Error('This file belongs to another application or format.');
+  if (d.version !== p.version)
+    throw Error('Incompatible project version. Open with the original release.');
+  const slots = p.pages.flatMap((page) => page.slots);
+  if (!uuid(d.id) || !Array.isArray(d.instances) || d.instances.length > 500 || !byId(p.pages, d.pageId))
+    throw Error('Invalid document or missing page');
+  const ids = new Set<string>();
+  for (const i of d.instances) {
+    const slot = byId(slots, i.slotId),
+      s = byId(p.schemas, i.schemaId);
+    if (
+      !slot ||
+      !s ||
+      !(slot.kind === 'Schema'
+        ? slot.target === s.id
+        : slot.kind === 'Collection' && slot.target === s.categoryId)
+    )
+      throw Error('This document uses a different schema layout.');
+    if (ids.has(i.id) || !uuid(i.id)) throw Error('Invalid instance ID');
+    ids.add(i.id);
+    if (!i.values || Array.isArray(i.values) || typeof i.values !== 'object')
+      throw Error('Missing input values');
+    for (const [k, v] of Object.entries(i.values)) {
+      const c = byId(s.cells, k);
+      if (
+        !c ||
+        c.rules?.value ||
+        c.editable === false ||
+        !(
+          v === '' ||
+          typeof v ===
+            (['Number', 'Currency'].includes(c.type!)
+              ? 'number'
+              : c.type === 'Boolean'
+                ? 'boolean'
+                : 'string')
+        )
+      )
+        throw Error('Incompatible field data');
+    }
+  }
+  for (const slot of slots)
+    if (slot.kind === 'Schema' && d.instances.filter((i) => i.slotId === slot.id).length !== 1)
+      throw Error('Missing or duplicated required form');
+}
+function uuid(id: unknown) {
+  return (
+    typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+  );
+}
+function listValues(p: Project, c: Cell) {
+  const v = byId(p.variables, c.list)?.value;
+  return Array.isArray(v) ? v : [];
+}
+function chart(p: Project, d: Doc, r: Results, slot: Slot) {
+  const totals = new Map<string, number>();
+  for (const i of d.instances) {
+    const s = byId(p.schemas, i.schemaId)!;
+    if (s.categoryId !== slot.target) continue;
+    const val = (field?: string) =>
+      r.cells[i.id]?.[s.cells.find((c) => c.fieldId === field)?.id!]?.value;
+    const label = String(val(slot.by) || 'Other');
+    totals.set(label, (totals.get(label) || 0) + Number(val(slot.metric) || 0));
+  }
+  const max = Math.max(1, ...totals.values());
+  return `<section class="card" data-chart="${slot.id}"><h3>${esc(slot.title || 'Breakdown')}</h3>${Array.from(totals, ([k, v]) => `<div class="barrow"><span>${esc(k)}</span><div><div style="width:${clamp((v / max) * 100, 0, 100)}%"></div></div><b>${esc(display({}, v))}</b></div>`).join('') || '<p>No records yet.</p>'}</section>`;
+}
+function player(
+  root: HTMLElement,
+  p: Project,
+  d: Doc = fresh(p),
+  close?: () => void,
+  exportHtml = publish,
+) {
+  let r: Results,
+    dirty = false,
+    handle: any;
+  const records = (slot: Slot) => d.instances.filter((i) => i.slotId === slot.id);
+  const eligible = (slot: Slot) =>
+    p.schemas.filter((s) => s.categoryId === slot.target && r.allowed[s.id] !== false);
+  function renderSheet(i: Instance) {
+    const s = byId(p.schemas, i.schemaId)!;
+    return `<div class="rendered" data-instance="${i.id}">${table(s, false, 0, 0, (c) => {
+      const cell = r.cells[i.id]?.[c.id!],
+        m = { ...c, ...cell };
+      const hidden = m.visible === false,
+        value = m.value ?? '';
+      let html = esc(c.label || '');
+      const bad = invalidCell(p, m);
+      if (c.id && !hidden) {
+        const attrs = `${m.enabled === false ? 'disabled' : ''} data-rec="${i.id}" data-field="${c.id}" aria-label="${esc(c.name || addr(c))}"`;
+        if (cell?.error) html = '#ERROR';
+        else if (c.rules?.value || m.editable === false) html = esc(display(c, value));
+        else if (c.type === 'List')
+          html = `<select ${attrs}><option value="">Select…</option>${choice(listValues(p, c), value)}</select>`;
+        else if (c.type === 'Boolean')
+          html = `<input ${attrs} type="checkbox" ${value === true ? 'checked' : ''}>`;
+        else
+          html = `<input ${attrs} type="${['Number', 'Currency'].includes(c.type!) ? 'number' : c.type === 'Date' ? 'date' : 'text'}" step="any" value="${esc(value)}">`;
+      }
+      return `<td ${spans(c)} style="${styles(m)}" class="${bad && !hidden ? 'bad' : ''}">${hidden ? '' : html}${bad && !hidden ? `<small>${esc(cell?.error || c.message || 'Check this value')}</small>` : ''}</td>`;
+    })}</div>`;
+  }
+  function slotView(slot: Slot) {
+    const alignment = slot.alignment ?? defaultAlignment(slot.kind);
+    return `<div class="output-slot" data-kind="${slot.kind}" data-align="${alignment}">${slotContent(slot)}</div>`;
+  }
+  function slotContent(slot: Slot) {
+    if (slot.kind === 'Button') {
+      const w = byId(p.workflows || [], slot.target)!;
+      const glyph =
+        w.delivery.kind === 'Webhook' ? 'upload' : w.delivery.kind === 'Email' ? 'email' : 'save';
+      return `<div style="${buttonStyle(slot)}">${btn('runFlow:' + slot.id, slot.title || w.name, glyph, 'primary')}</div>`;
+    }
+    if (slot.kind === 'Chart') return chart(p, d, r, slot);
+    if (slot.kind === 'Text') return `<p class="prose">${esc(slot.title)}</p>`;
+    if (slot.kind === 'Image') return `<img alt="${esc(slot.title)}" src="${esc(slot.image)}">`;
+    if (slot.kind === 'Schema') return records(slot).map(renderSheet).join('');
+    const heading = slot.title || byId(p.categories, slot.target)?.name;
+    return `<section class="collection" style="${buttonStyle(slot)}"><header><h3>${heading === byId(p.pages, d.pageId)?.name ? records(slot).length + ' entries' : esc(heading)}</h3>${btn('add:' + slot.id, addText(p, slot), 'plus', 'primary')}</header>
+  ${
+    records(slot)
+      .map(
+        (i, n) =>
+          `<div class="card"><header><strong>${n + 1}. ${esc(byId(p.schemas, i.schemaId)?.name)}</strong>${btn('delete:' + i.id, 'Remove', 'trash', 'quiet')}</header>${r.allowed[i.schemaId] === false ? '<p class="warning">This entry no longer meets the add condition. It is still included in totals.</p>' : ''}${renderSheet(i)}</div>`,
+      )
+      .join('') || '<div class="empty">No entries yet.</div>'
+  }</section>`;
+  }
+  function render() {
+    r = calculate(p, d.instances);
+    const page = byId(p.pages, d.pageId)!;
+    const picture = page.picture === undefined ? p.branding?.picture : page.picture;
+    root.innerHTML = `<div class="player" style="${themeStyle(p.branding?.theme, page.background)}"><div class="player-top">${brandName(p.name, p.branding)}<div class="tools">${btn('new', 'New', 'plus')}${btn('open', 'Open', 'open')}${btn('save', 'Save', 'save', 'primary')}${btn('copy', 'Export JSON')}${btn('html', 'Save filled HTML')}${btn('print', '', 'print', 'icon', 'Print page')}${btn('info', '', 'info', 'icon', 'About')}${close ? btn('back', 'Exit preview', 'x', 'outline') : ''}</div></div>
+   <nav>${p.pages.map((a) => btn('nav:' + a.id, a.name, '', page.id === a.id ? 'active' : '')).join('')}</nav>
+   <div class="page-surface"><article><h1>${esc(page.name)}</h1>${r.errors.map((msg) => '<div class="warning">' + esc(msg) + '</div>').join('')}${page.slots.map(slotView).join('')}</article></div></div>`;
+    paintPicture($('.page-surface', root), picture);
+  }
+  function update(el: HTMLInputElement) {
+    const i = byId(d.instances, el.dataset.rec)!,
+      k = el.dataset.field!;
+    if (!i || !k) return;
+    i.values[k] =
+      el.type === 'checkbox'
+        ? el.checked
+        : el.type === 'number' && el.value !== ''
+          ? Number(el.value)
+          : el.value;
+    dirty = true;
+    // Keep the live input and focus so typing, including partial decimals, isn't interrupted.
+    const pos = el.parentElement!;
+    const tmp = document.createElement('div');
+    r = calculate(p, d.instances);
+    for (const area of $$('.rendered', root)) {
+      const item = byId(d.instances, area.dataset.instance)!;
+      tmp.innerHTML = renderSheet(item);
+      const fresh = $$('td', tmp);
+      $$('td', area).forEach((td, j) => {
+        if (td !== pos) td.replaceWith(fresh[j]);
+        else {
+          td.className = fresh[j].className;
+          td.style.cssText = fresh[j].style.cssText;
+          td.querySelector('small')?.remove();
+          const warning = fresh[j].querySelector('small');
+          if (warning) td.append(warning);
+        }
+      });
+    }
+    for (const slot of byId(p.pages, d.pageId)!.slots) {
+      if (slot.kind === 'Chart') $(`[data-chart="${slot.id}"]`, root).outerHTML = chart(p, d, r, slot);
+    }
+  }
+  if (!close)
+    window.addEventListener('beforeunload', (e) => {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    });
+  root.oninput = (e) => {
+    if ((e.target as HTMLElement).dataset.rec) update(e.target as HTMLInputElement);
+  };
+  const focusOut = (e: FocusEvent) => {
+    const el = e.target as HTMLInputElement;
+    if (!el.dataset.rec) return;
+    setTimeout(() => {
+      if (el.isConnected && !root.querySelector('[data-rec]:focus') && !$('#dialog:modal')) render();
+    }, 120);
+  };
+  root.addEventListener('focusout', focusOut);
+  root.onchange = (e) => {
+    const el = e.target as HTMLInputElement;
+    if (el.tagName === 'SELECT' || el.type === 'checkbox') render();
+  };
+  root.onclick = async (e) => {
+    const action = (e.target as HTMLElement).closest('button')?.dataset.act;
+    if (!action) return;
+    const [a, id] = action.split(':'),
+      page = byId(p.pages, d.pageId)!;
+    try {
+      if (a === 'back') {
+        root.onclick = root.onchange = root.oninput = null;
+        root.removeEventListener('focusout', focusOut);
+        close?.();
+        return;
+      }
+      if (a === 'runFlow') {
+        const slot = byId(page.slots, id)!;
+        runWorkflow(p, d, byId(p.workflows || [], slot.target)!, !!close);
+        return;
+      }
+      if (a === 'nav') d.pageId = id;
+      if (a === 'add') {
+        if (d.instances.length >= 500) throw Error('Document limit reached');
+        const slot = byId(page.slots, id)!,
+          choices = eligible(slot);
+        dialog(
+          'Add entry',
+          choices.length
+            ? '<div class="choices">' +
+                choices.map((s) => btn('choose:' + s.id, s.name, 'plus', 'outline')).join('') +
+                '</div>'
+            : 'No eligible schemas. Check the other pages.',
+        );
+        $$('[data-act^="choose:"]').forEach(
+          (b) =>
+            (b.onclick = () => {
+              d.instances.push(newRecord(p, id, b.dataset.act!.split(':')[1]));
+              dirty = true;
+              $<HTMLDialogElement>('#dialog').close();
+              render();
+            }),
+        );
+        return;
+      }
+      if (a === 'delete') {
+        if (!confirm('Remove this entry?')) return;
+        d.instances = d.instances.filter((i) => i.id !== id);
+        dirty = true;
+      }
+      if (a === 'new' || a === 'open') {
+        if (dirty && !confirm('Discard unsaved changes?')) return;
+        let next = fresh(p),
+          h;
+        if (a === 'open') {
+          if ('showOpenFilePicker' in window)
+            try {
+              [h] = await (window as any).showOpenFilePicker();
+            } catch (err: any) {
+              if (err.name === 'AbortError') return;
+            }
+          next = await readJSON(h ? await h.getFile() : await pickFile());
+          validateDoc(p, next);
+          calculate(p, next.instances);
+        }
+        handle = h;
+        d = next;
+        dirty = false;
+      }
+      if (a === 'copy' || a === 'save') {
+        const file = p.name + ' - Data.json',
+          data = JSON.stringify(d, null, 2);
+        if (a === 'save' && 'showSaveFilePicker' in window)
+          try {
+            handle ??= await (window as any).showSaveFilePicker({ suggestedName: file });
+            const stream = await handle.createWritable();
+            await stream.write(data);
+            await stream.close();
+            dirty = false;
+            notify('Document saved');
+            return;
+          } catch (err: any) {
+            if (err.name === 'AbortError') return;
+            handle = null;
+          }
+        download(file, data);
+        notify('JSON download requested');
+        dirty = false;
+        return;
+      }
+      if (a === 'html') {
+        exportHtml(p, d);
+        dirty = false;
+        return;
+      }
+      if (a === 'print') {
+        window.print();
+        return;
+      }
+      if (a === 'info') {
+        dialog(
+          p.name,
+          `${p.branding?.publisher ? '<b>' + esc(p.branding.publisher) + '</b>' : ''}<p class="prose">${esc(p.about)}</p>${p.branding?.license ? '<h3>Application license</h3><p class="prose">' + esc(p.branding.license) + '</p>' : ''}<p>Version ${p.version} · Created with FormSpud</p><details><summary>Open-source notices</summary><pre>${esc(encoded('licenses'))}</pre></details>`,
+        );
+        return;
+      }
+      render();
+    } catch (e) {
+      fail(e);
+    }
+  };
+  render();
+}
+
+const defaults: Required<Theme> = {
+  background: '#f6f8f7',
+  header: '#ffffff',
+  nav: '#ffffff',
+  accent: '#17664c',
+  button: '#17664c',
+};
+function foreground(bg: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const n = parseInt(bg.slice(i, i + 2), 16) / 255;
+    return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#14231c' : '#ffffff';
+}
+function paintPicture(el: HTMLElement, pic?: Backdrop | null, miniature = false) {
+  if (!pic || !imagePattern.test(pic.src)) return;
+  const size = {
+    Cover: 'cover',
+    Contain: 'contain',
+    Tile: 'auto',
+    Original: 'auto',
+    Stretch: '100% 100%',
+  }[pic.fit];
+  // A separate layer keeps text, forms and buttons fully opaque.
+  const layer = document.createElement('div');
+  layer.className = 'picture-layer';
+  Object.assign(layer.style, {
+    backgroundImage: 'url("' + pic.src + '")',
+    backgroundRepeat: pic.fit === 'Tile' ? 'repeat' : 'no-repeat',
+    backgroundPosition: pic.anchor,
+    backgroundSize: size,
+    opacity: String(clamp(pic.opacity, 0, 100) / 100),
+    backgroundAttachment: pic.fixed && !miniature ? 'fixed' : 'scroll',
+  });
+  el.prepend(layer);
+}
+function themeStyle(theme?: Theme, bg?: string) {
+  const vars = Object.entries(defaults).map(([k, fallback]) => {
+    const v = color(k === 'background' ? bg || theme?.background : theme?.[k as keyof Theme], fallback);
+    return '--app-' + k + ':' + v + ';--on-' + k + ':' + foreground(v);
+  });
+  return vars.join(';');
+}
+function addText(p: Project, slot: Slot) {
+  return slot.addLabel || 'Add ' + (byId(p.categories, slot.target)?.name.replace(/s$/i, '') || 'item');
+}
+function buttonStyle(slot: Slot) {
+  const fill = color(slot.addColor);
+  return fill ? '--app-button:' + fill + ';--on-button:' + foreground(fill) : '';
+}
+function brandName(name: string, branding?: Branding) {
+  return `<div class="app-name">${branding?.logo ? `<img src="${esc(branding.logo)}" alt="">` : ''}<div><strong>${esc(name)}</strong>${branding?.publisher ? `<small>${esc(branding.publisher)}</small>` : ''}</div></div>`;
+}

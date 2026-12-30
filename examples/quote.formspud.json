@@ -1,0 +1,224 @@
+{
+  "id": "53be073c-ea41-4c3d-914b-eefd71820864",
+  "name": "Service Quote",
+  "format": 1,
+  "version": 1,
+  "about": "Price labor, materials and discounts for a job.",
+  "schemas": [
+    {
+      "id": "e9b46ca8-33c0-49af-b979-65dd66061b8a",
+      "name": "Job",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46,
+        "4": 46,
+        "5": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Customer",
+          "color": "#eaf5ef",
+          "ink": "#235946",
+          "bold": true
+        },
+        {
+          "id": "b7a74b91-6654-4904-bb1a-c45f76dca5aa",
+          "x": 1,
+          "y": 0,
+          "name": "Client",
+          "type": "Text",
+          "value": "Willow Lodge",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Labor hours",
+          "color": "#eaf5ef",
+          "ink": "#235946",
+          "bold": true
+        },
+        {
+          "id": "dcca47b0-f0ca-4dcf-bed7-419b976d2ff1",
+          "x": 1,
+          "y": 1,
+          "name": "Hours",
+          "type": "Number",
+          "value": 8,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "dcca47b0-f0ca-4dcf-bed7-419b976d2ff1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Hourly rate",
+          "color": "#eaf5ef",
+          "ink": "#235946",
+          "bold": true
+        },
+        {
+          "id": "60a422e5-9d24-4afd-b36e-dc6d088b2408",
+          "x": 1,
+          "y": 2,
+          "name": "Rate",
+          "type": "Currency",
+          "value": 75,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "60a422e5-9d24-4afd-b36e-dc6d088b2408"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Materials",
+          "color": "#eaf5ef",
+          "ink": "#235946",
+          "bold": true
+        },
+        {
+          "id": "60267f0e-dd5a-4f61-a78c-662acb959776",
+          "x": 1,
+          "y": 3,
+          "name": "Materials",
+          "type": "Currency",
+          "value": 250,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "label": "Discount (%)",
+          "color": "#eaf5ef",
+          "ink": "#235946",
+          "bold": true
+        },
+        {
+          "id": "5728c4e5-2e37-4ff5-bb0e-57fb9a75e0cb",
+          "x": 1,
+          "y": 4,
+          "name": "Discount",
+          "type": "Number",
+          "value": 10,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "AND(@0>=0,@1<=100)",
+              "refs": [
+                {
+                  "cell": "5728c4e5-2e37-4ff5-bb0e-57fb9a75e0cb"
+                },
+                {
+                  "cell": "5728c4e5-2e37-4ff5-bb0e-57fb9a75e0cb"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "label": "Quote total",
+          "color": "#235946",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "b09e7602-f106-4ad9-9409-66f3baba34a2",
+          "x": 1,
+          "y": 5,
+          "name": "Total",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#235946",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND((@0*@1+@2)*(1-@3/100),2)",
+              "refs": [
+                {
+                  "cell": "dcca47b0-f0ca-4dcf-bed7-419b976d2ff1"
+                },
+                {
+                  "cell": "60a422e5-9d24-4afd-b36e-dc6d088b2408"
+                },
+                {
+                  "cell": "60267f0e-dd5a-4f61-a78c-662acb959776"
+                },
+                {
+                  "cell": "5728c4e5-2e37-4ff5-bb0e-57fb9a75e0cb"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [],
+  "variables": [],
+  "pages": [
+    {
+      "id": "b9bcdfef-a093-4a21-9088-1042c37a8005",
+      "name": "Service Quote",
+      "slots": [
+        {
+          "id": "31f3c605-13ec-4711-80dc-96677fc5f5c6",
+          "kind": "Schema",
+          "target": "e9b46ca8-33c0-49af-b979-65dd66061b8a",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#235946",
+      "background": "#eaf5ef",
+      "button": "#235946",
+      "accent": "#235946"
+    }
+  }
+}

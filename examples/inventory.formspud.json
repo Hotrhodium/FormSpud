@@ -1,0 +1,260 @@
+{
+  "id": "d67e2625-91c9-490f-960e-82c9a50443f3",
+  "name": "Stock Count",
+  "format": 1,
+  "version": 1,
+  "about": "Calculate inventory value across multiple products.",
+  "schemas": [
+    {
+      "id": "64d1d735-6131-49be-a3dd-6658deceee8b",
+      "name": "Product",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Product",
+          "color": "#eef4fc",
+          "ink": "#284d82",
+          "bold": true
+        },
+        {
+          "id": "a7dde6f4-763f-4ffd-ae91-24241f74dfd6",
+          "x": 1,
+          "y": 0,
+          "name": "Title",
+          "type": "Text",
+          "value": "Notebook",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "On hand",
+          "color": "#eef4fc",
+          "ink": "#284d82",
+          "bold": true
+        },
+        {
+          "id": "91b008e1-0b81-448f-ba1a-810e2ed51f30",
+          "x": 1,
+          "y": 1,
+          "name": "Quantity",
+          "type": "Number",
+          "value": 24,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "91b008e1-0b81-448f-ba1a-810e2ed51f30"
+                }
+              ]
+            }
+          },
+          "fieldId": "ffa3538e-ad30-44f7-8d1d-783b750e6620"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Unit cost",
+          "color": "#eef4fc",
+          "ink": "#284d82",
+          "bold": true
+        },
+        {
+          "id": "eed5a05a-188e-43b3-89f4-4ee427cf1110",
+          "x": 1,
+          "y": 2,
+          "name": "Rate",
+          "type": "Currency",
+          "value": 3,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Stock value",
+          "color": "#284d82",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "3f50039a-0a76-4bc3-8426-87e93b083828",
+          "x": 1,
+          "y": 3,
+          "name": "Cost",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#284d82",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*@1,2)",
+              "refs": [
+                {
+                  "cell": "91b008e1-0b81-448f-ba1a-810e2ed51f30"
+                },
+                {
+                  "cell": "eed5a05a-188e-43b3-89f4-4ee427cf1110"
+                }
+              ]
+            }
+          },
+          "align": "right",
+          "fieldId": "4f661965-87c0-44a6-9971-2f3ce8706121"
+        }
+      ],
+      "categoryId": "74ccc5ab-5ffd-4aab-8f6b-562669e142ed"
+    },
+    {
+      "id": "2f8a12e9-e7d2-45f2-b6e2-943680caa70f",
+      "name": "Inventory",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Units on hand",
+          "color": "#284d82",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "f614c72b-451a-4513-8e3b-e22f8f798f69",
+          "x": 1,
+          "y": 0,
+          "name": "Units",
+          "type": "Number",
+          "value": "",
+          "bold": true,
+          "color": "#284d82",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "SUM(@0)",
+              "refs": [
+                {
+                  "category": "74ccc5ab-5ffd-4aab-8f6b-562669e142ed",
+                  "field": "ffa3538e-ad30-44f7-8d1d-783b750e6620"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Inventory value",
+          "color": "#284d82",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "bf136d8c-66ba-421e-a035-d3c1d7493263",
+          "x": 1,
+          "y": 1,
+          "name": "Total",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#284d82",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "SUM(@0)",
+              "refs": [
+                {
+                  "category": "74ccc5ab-5ffd-4aab-8f6b-562669e142ed",
+                  "field": "4f661965-87c0-44a6-9971-2f3ce8706121"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "74ccc5ab-5ffd-4aab-8f6b-562669e142ed",
+      "name": "Products",
+      "fields": [
+        {
+          "id": "ffa3538e-ad30-44f7-8d1d-783b750e6620",
+          "name": "Quantity",
+          "type": "Number"
+        },
+        {
+          "id": "4f661965-87c0-44a6-9971-2f3ce8706121",
+          "name": "Cost",
+          "type": "Currency"
+        }
+      ]
+    }
+  ],
+  "variables": [],
+  "pages": [
+    {
+      "id": "bb48c134-ceea-4d7c-829e-fd26e78560cb",
+      "name": "Stock Count",
+      "slots": [
+        {
+          "id": "175a1c2c-60c8-4b8f-ac86-7715b7ea01ac",
+          "kind": "Collection",
+          "target": "74ccc5ab-5ffd-4aab-8f6b-562669e142ed",
+          "title": "Products",
+          "addLabel": "Add product",
+          "initial": [
+            {
+              "id": "38c237a7-96ef-4e47-b978-12ae02add8b4",
+              "schemaId": "64d1d735-6131-49be-a3dd-6658deceee8b"
+            }
+          ]
+        },
+        {
+          "id": "1c6a1bca-20bf-46a0-a647-4029bb5f627c",
+          "kind": "Schema",
+          "target": "2f8a12e9-e7d2-45f2-b6e2-943680caa70f",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#284d82",
+      "background": "#eef4fc",
+      "button": "#284d82",
+      "accent": "#284d82"
+    }
+  }
+}

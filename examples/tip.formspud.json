@@ -1,0 +1,249 @@
+{
+  "id": "8b0f3b82-14c3-4861-a17e-fae2cd3f1d3a",
+  "name": "Tip & Bill Split",
+  "format": 1,
+  "version": 1,
+  "about": "Split a restaurant bill and tip between friends.",
+  "schemas": [
+    {
+      "id": "c5f83b69-0ce3-4459-a889-26d90db2ea84",
+      "name": "Receipt",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46,
+        "4": 46,
+        "5": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Bill amount",
+          "color": "#fff5df",
+          "ink": "#714413",
+          "bold": true
+        },
+        {
+          "id": "e1cab7cd-4788-4635-8914-c662940d0527",
+          "x": 1,
+          "y": 0,
+          "name": "Bill",
+          "type": "Currency",
+          "value": 120,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "e1cab7cd-4788-4635-8914-c662940d0527"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Tip (%)",
+          "color": "#fff5df",
+          "ink": "#714413",
+          "bold": true
+        },
+        {
+          "id": "fe9de506-2136-4a3d-a70b-095e3db51d83",
+          "x": 1,
+          "y": 1,
+          "name": "Percent",
+          "type": "Number",
+          "value": 20,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "fe9de506-2136-4a3d-a70b-095e3db51d83"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "People",
+          "color": "#fff5df",
+          "ink": "#714413",
+          "bold": true
+        },
+        {
+          "id": "3f34bafc-cecf-4f6c-bbe5-2eb96194d328",
+          "x": 1,
+          "y": 2,
+          "name": "People",
+          "type": "Number",
+          "value": 4,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "AND(@0>=1,ROUND(@1,0)=@2)",
+              "refs": [
+                {
+                  "cell": "3f34bafc-cecf-4f6c-bbe5-2eb96194d328"
+                },
+                {
+                  "cell": "3f34bafc-cecf-4f6c-bbe5-2eb96194d328"
+                },
+                {
+                  "cell": "3f34bafc-cecf-4f6c-bbe5-2eb96194d328"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Tip amount",
+          "color": "#714413",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "c63a490d-83d8-4104-8029-078c4512f4f1",
+          "x": 1,
+          "y": 3,
+          "name": "Tip",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#714413",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*@1/100,2)",
+              "refs": [
+                {
+                  "cell": "e1cab7cd-4788-4635-8914-c662940d0527"
+                },
+                {
+                  "cell": "fe9de506-2136-4a3d-a70b-095e3db51d83"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "label": "Total with tip",
+          "color": "#714413",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "21cc1602-3f2d-4dbe-b03c-b6adf3fae179",
+          "x": 1,
+          "y": 4,
+          "name": "Total",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#714413",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "@0+@1",
+              "refs": [
+                {
+                  "cell": "e1cab7cd-4788-4635-8914-c662940d0527"
+                },
+                {
+                  "cell": "c63a490d-83d8-4104-8029-078c4512f4f1"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "label": "Per person",
+          "color": "#714413",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "9cd51a7b-e8ee-4422-8b03-5f92ae970f65",
+          "x": 1,
+          "y": 5,
+          "name": "Share",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#714413",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0/MAX(1,@1),2)",
+              "refs": [
+                {
+                  "cell": "21cc1602-3f2d-4dbe-b03c-b6adf3fae179"
+                },
+                {
+                  "cell": "3f34bafc-cecf-4f6c-bbe5-2eb96194d328"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [],
+  "variables": [],
+  "pages": [
+    {
+      "id": "ada3f916-d9a3-4736-ba60-b8b460120955",
+      "name": "Tip & Bill Split",
+      "slots": [
+        {
+          "id": "bc9ac5c7-3140-4d7c-9f27-a269b5831609",
+          "kind": "Schema",
+          "target": "c5f83b69-0ce3-4459-a889-26d90db2ea84",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#714413",
+      "background": "#fff5df",
+      "button": "#714413",
+      "accent": "#714413"
+    }
+  }
+}

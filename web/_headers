@@ -1,0 +1,7 @@
+/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/downloads/*
+  Content-Disposition: attachment; filename="FormSpud-Studio.html"

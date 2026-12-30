@@ -1,0 +1,1250 @@
+{
+  "id": "4b98fbde-e6c0-4135-b55a-0db940775d42",
+  "name": "House Estimator",
+  "format": 1,
+  "version": 1,
+  "about": "",
+  "categories": [
+    {
+      "id": "1a2f4a39-f6ed-4619-9379-68bb63d392dd",
+      "name": "Rooms",
+      "fields": [
+        {
+          "id": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629",
+          "name": "SqrFt",
+          "type": "Number"
+        },
+        {
+          "id": "26227887-17aa-4687-b0b9-073dbef20305",
+          "name": "FlooringType",
+          "type": "List"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "fdd775e5-4815-4282-8098-e6a953f75a63",
+      "name": "Flooring",
+      "value": [
+        "Hardwood",
+        "Carpet",
+        "Tile",
+        "Laminate"
+      ]
+    },
+    {
+      "id": "0161cf6b-2f73-4fa5-81a3-ad0a2fc2d2d4",
+      "name": "HouseTypes",
+      "value": [
+        "Townhouse",
+        "Duplex",
+        "Single family",
+        "Apartment"
+      ]
+    }
+  ],
+  "schemas": [
+    {
+      "id": "281de2ff-d65c-44e5-b83e-34740736cb2a",
+      "name": "HouseData",
+      "cells": [
+        {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "color": "#205b49",
+          "ink": "#ffffff",
+          "label": "House information",
+          "bold": true,
+          "size": 16
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "w": 2,
+          "label": "Owner",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "w": 2,
+          "id": "7dc4f3ec-04b7-47aa-8c30-8654d7aeadb9",
+          "name": "Owner",
+          "type": "Text",
+          "value": "",
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "w": 2,
+          "label": "House type",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "w": 2,
+          "id": "99a43dcd-0a37-4131-b61d-7d82907e171d",
+          "name": "Type",
+          "type": "List",
+          "value": "Single family",
+          "list": "0161cf6b-2f73-4fa5-81a3-ad0a2fc2d2d4",
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "w": 2,
+          "label": "Address",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "w": 2,
+          "id": "43fe505f-9f13-4a98-a2e4-b6b40300dd59",
+          "name": "Address",
+          "type": "Text",
+          "value": "",
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "w": 2,
+          "label": "Price per sq ft",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "w": 2,
+          "id": "e2744c98-2d14-41e8-9dc2-3af5a8e8de9e",
+          "name": "Price",
+          "type": "Currency",
+          "value": 150,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false
+        }
+      ],
+      "heights": {
+        "0": 25,
+        "1": 46,
+        "2": 34,
+        "3": 43,
+        "4": 34,
+        "5": 43,
+        "6": 36,
+        "7": 48
+      },
+      "widths": {
+        "0": 32,
+        "1": 117,
+        "2": 117,
+        "3": 117,
+        "4": 117
+      }
+    },
+    {
+      "id": "b8441c72-1fc5-4f1f-aec0-95c00fcb8d71",
+      "name": "Kitchen",
+      "cells": [
+        {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "color": "#205b49",
+          "ink": "#ffffff",
+          "label": "Kitchen details",
+          "bold": true,
+          "size": 16
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "w": 2,
+          "label": "Length (ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "w": 2,
+          "id": "57768505-4184-443d-a015-e1c4fed4ca00",
+          "name": "Length",
+          "type": "Number",
+          "value": 15,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "rules": {
+            "valid": {
+              "code": "@0 > 0",
+              "refs": [
+                {
+                  "cell": "57768505-4184-443d-a015-e1c4fed4ca00"
+                }
+              ]
+            }
+          },
+          "message": "Enter a positive dimension"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "w": 2,
+          "label": "Width (ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "w": 2,
+          "id": "b0a46960-355f-41b4-8ad2-4d33ca7b06f4",
+          "name": "Width",
+          "type": "Number",
+          "value": 12,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "rules": {
+            "valid": {
+              "code": "@0 > 0",
+              "refs": [
+                {
+                  "cell": "b0a46960-355f-41b4-8ad2-4d33ca7b06f4"
+                }
+              ]
+            }
+          },
+          "message": "Enter a positive dimension"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "w": 2,
+          "label": "Flooring type",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "w": 2,
+          "id": "6ff8ae25-b92b-4451-a779-9f903e9d40f1",
+          "name": "FlooringType",
+          "type": "List",
+          "value": "Hardwood",
+          "list": "fdd775e5-4815-4282-8098-e6a953f75a63",
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "fieldId": "26227887-17aa-4687-b0b9-073dbef20305"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "w": 2,
+          "label": "Cost per sq ft",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "w": 2,
+          "id": "08f408db-8917-4860-8e93-6c91d23f17b3",
+          "name": "Rate",
+          "type": "Currency",
+          "value": 8.5,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "w": 2,
+          "label": "Area (sq ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#e1f3e9"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "w": 2,
+          "id": "3069034d-773a-47a7-be8c-74162f297d32",
+          "name": "SqrFt",
+          "type": "Number",
+          "value": "",
+          "color": "#e1f3e9",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "57768505-4184-443d-a015-e1c4fed4ca00",
+                  "address": true
+                },
+                {
+                  "cell": "b0a46960-355f-41b4-8ad2-4d33ca7b06f4",
+                  "address": true
+                }
+              ]
+            }
+          },
+          "fieldId": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629"
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "w": 2,
+          "label": "Flooring cost",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#fff1cb"
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "w": 2,
+          "id": "621c0c64-8e95-4834-a635-3923527d72c0",
+          "name": "Cost",
+          "type": "Currency",
+          "value": "",
+          "color": "#fff1cb",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "3069034d-773a-47a7-be8c-74162f297d32",
+                  "address": true
+                },
+                {
+                  "cell": "08f408db-8917-4860-8e93-6c91d23f17b3",
+                  "address": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "heights": {
+        "0": 25,
+        "1": 46,
+        "2": 34,
+        "3": 43,
+        "4": 34,
+        "5": 43,
+        "6": 36,
+        "7": 48
+      },
+      "widths": {
+        "0": 32,
+        "1": 117,
+        "2": 117,
+        "3": 117,
+        "4": 117
+      },
+      "categoryId": "1a2f4a39-f6ed-4619-9379-68bb63d392dd"
+    },
+    {
+      "id": "b77a14e0-288b-4d92-94a9-d2ccd0218f52",
+      "name": "Bathroom",
+      "cells": [
+        {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "color": "#205b49",
+          "ink": "#ffffff",
+          "label": "Bathroom details",
+          "bold": true,
+          "size": 16
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "w": 2,
+          "label": "Length (ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "w": 2,
+          "id": "0e88d4a8-c600-4c24-bb99-b53a11caa656",
+          "name": "Length",
+          "type": "Number",
+          "value": 10,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "rules": {
+            "valid": {
+              "code": "@0 > 0",
+              "refs": [
+                {
+                  "cell": "0e88d4a8-c600-4c24-bb99-b53a11caa656"
+                }
+              ]
+            }
+          },
+          "message": "Enter a positive dimension"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "w": 2,
+          "label": "Width (ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "w": 2,
+          "id": "f6d09b72-2687-454d-82d9-d17f3a307463",
+          "name": "Width",
+          "type": "Number",
+          "value": 8,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "rules": {
+            "valid": {
+              "code": "@0 > 0",
+              "refs": [
+                {
+                  "cell": "f6d09b72-2687-454d-82d9-d17f3a307463"
+                }
+              ]
+            }
+          },
+          "message": "Enter a positive dimension"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "w": 2,
+          "label": "Flooring type",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "w": 2,
+          "id": "c634022b-5f97-4d3b-8cf0-d7e4ee8c8ee2",
+          "name": "FlooringType",
+          "type": "List",
+          "value": "Tile",
+          "list": "fdd775e5-4815-4282-8098-e6a953f75a63",
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "fieldId": "26227887-17aa-4687-b0b9-073dbef20305"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "w": 2,
+          "label": "Cost per sq ft",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "w": 2,
+          "id": "b8605f1c-d3e2-4d3d-8473-d8a883b3efef",
+          "name": "Rate",
+          "type": "Currency",
+          "value": 6,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "w": 2,
+          "label": "Area (sq ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#e1f3e9"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "w": 2,
+          "id": "076aaba4-452c-46bf-adbb-34e63041a9d9",
+          "name": "SqrFt",
+          "type": "Number",
+          "value": "",
+          "color": "#e1f3e9",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "0e88d4a8-c600-4c24-bb99-b53a11caa656",
+                  "address": true
+                },
+                {
+                  "cell": "f6d09b72-2687-454d-82d9-d17f3a307463",
+                  "address": true
+                }
+              ]
+            }
+          },
+          "fieldId": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629"
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "w": 2,
+          "label": "Flooring cost",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#fff1cb"
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "w": 2,
+          "id": "57ac06f8-dd49-4f3e-af8c-d6e31572976a",
+          "name": "Cost",
+          "type": "Currency",
+          "value": "",
+          "color": "#fff1cb",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "076aaba4-452c-46bf-adbb-34e63041a9d9",
+                  "address": true
+                },
+                {
+                  "cell": "b8605f1c-d3e2-4d3d-8473-d8a883b3efef",
+                  "address": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "heights": {
+        "0": 25,
+        "1": 46,
+        "2": 34,
+        "3": 43,
+        "4": 34,
+        "5": 43,
+        "6": 36,
+        "7": 48
+      },
+      "widths": {
+        "0": 32,
+        "1": 117,
+        "2": 117,
+        "3": 117,
+        "4": 117
+      },
+      "categoryId": "1a2f4a39-f6ed-4619-9379-68bb63d392dd"
+    },
+    {
+      "id": "28c05cfd-6f18-43a2-9072-8979ad0c043c",
+      "name": "LivingRoom",
+      "cells": [
+        {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "color": "#205b49",
+          "ink": "#ffffff",
+          "label": "Living room details",
+          "bold": true,
+          "size": 16
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "w": 2,
+          "label": "Length (ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "w": 2,
+          "id": "f638b1a6-dd1a-4640-985b-4659ad1b0f57",
+          "name": "Length",
+          "type": "Number",
+          "value": 20,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "rules": {
+            "valid": {
+              "code": "@0 > 0",
+              "refs": [
+                {
+                  "cell": "f638b1a6-dd1a-4640-985b-4659ad1b0f57"
+                }
+              ]
+            }
+          },
+          "message": "Enter a positive dimension"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "w": 2,
+          "label": "Width (ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "w": 2,
+          "id": "1f57349e-42a1-4a14-8eea-701647105ac2",
+          "name": "Width",
+          "type": "Number",
+          "value": 16,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "rules": {
+            "valid": {
+              "code": "@0 > 0",
+              "refs": [
+                {
+                  "cell": "1f57349e-42a1-4a14-8eea-701647105ac2"
+                }
+              ]
+            }
+          },
+          "message": "Enter a positive dimension"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "w": 2,
+          "label": "Flooring type",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "w": 2,
+          "id": "c979a34b-c7d1-4264-aac3-abe65275be25",
+          "name": "FlooringType",
+          "type": "List",
+          "value": "Carpet",
+          "list": "fdd775e5-4815-4282-8098-e6a953f75a63",
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "fieldId": "26227887-17aa-4687-b0b9-073dbef20305"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "w": 2,
+          "label": "Cost per sq ft",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "w": 2,
+          "id": "25492762-ec65-4cb6-886f-e87f8e7caa48",
+          "name": "Rate",
+          "type": "Currency",
+          "value": 4.5,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "w": 2,
+          "label": "Area (sq ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#e1f3e9"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "w": 2,
+          "id": "976e4e68-9ed0-436d-bb99-105bdcecf751",
+          "name": "SqrFt",
+          "type": "Number",
+          "value": "",
+          "color": "#e1f3e9",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "f638b1a6-dd1a-4640-985b-4659ad1b0f57",
+                  "address": true
+                },
+                {
+                  "cell": "1f57349e-42a1-4a14-8eea-701647105ac2",
+                  "address": true
+                }
+              ]
+            }
+          },
+          "fieldId": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629"
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "w": 2,
+          "label": "Flooring cost",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#fff1cb"
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "w": 2,
+          "id": "af399759-2ecc-4aa1-b8e3-5145410314d6",
+          "name": "Cost",
+          "type": "Currency",
+          "value": "",
+          "color": "#fff1cb",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "976e4e68-9ed0-436d-bb99-105bdcecf751",
+                  "address": true
+                },
+                {
+                  "cell": "25492762-ec65-4cb6-886f-e87f8e7caa48",
+                  "address": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "heights": {
+        "0": 25,
+        "1": 46,
+        "2": 34,
+        "3": 43,
+        "4": 34,
+        "5": 43,
+        "6": 36,
+        "7": 48
+      },
+      "widths": {
+        "0": 32,
+        "1": 117,
+        "2": 117,
+        "3": 117,
+        "4": 117
+      },
+      "categoryId": "1a2f4a39-f6ed-4619-9379-68bb63d392dd"
+    },
+    {
+      "id": "cdc67b9b-535f-467b-aa7a-9fec5f33dd62",
+      "name": "Garage",
+      "cells": [
+        {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "color": "#205b49",
+          "ink": "#ffffff",
+          "label": "Garage details",
+          "bold": true,
+          "size": 16
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "w": 2,
+          "label": "Length (ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "w": 2,
+          "id": "eedb9f9f-1137-4c20-8139-b1aa30dbca01",
+          "name": "Length",
+          "type": "Number",
+          "value": 24,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "rules": {
+            "valid": {
+              "code": "@0 > 0",
+              "refs": [
+                {
+                  "cell": "eedb9f9f-1137-4c20-8139-b1aa30dbca01"
+                }
+              ]
+            }
+          },
+          "message": "Enter a positive dimension"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "w": 2,
+          "label": "Width (ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "w": 2,
+          "id": "13f63a42-e108-4450-a8e3-eca2c80e4cba",
+          "name": "Width",
+          "type": "Number",
+          "value": 20,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "rules": {
+            "valid": {
+              "code": "@0 > 0",
+              "refs": [
+                {
+                  "cell": "13f63a42-e108-4450-a8e3-eca2c80e4cba"
+                }
+              ]
+            }
+          },
+          "message": "Enter a positive dimension"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "w": 2,
+          "label": "Flooring type",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "w": 2,
+          "id": "bc7855ba-ca46-4b18-941a-cfbd9f1c0710",
+          "name": "FlooringType",
+          "type": "List",
+          "value": "Tile",
+          "list": "fdd775e5-4815-4282-8098-e6a953f75a63",
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false,
+          "fieldId": "26227887-17aa-4687-b0b9-073dbef20305"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "w": 2,
+          "label": "Cost per sq ft",
+          "bold": true,
+          "size": 13,
+          "ink": "#485551",
+          "color": "#f3f6f5"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "w": 2,
+          "id": "0353f600-a211-44e7-a988-bb36d958c220",
+          "name": "Rate",
+          "type": "Currency",
+          "value": 3,
+          "color": "#ffffff",
+          "ink": "#202c28",
+          "size": 15,
+          "bold": false
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "w": 2,
+          "label": "Area (sq ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#e1f3e9"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "w": 2,
+          "id": "a94cdf54-1c93-498e-b2c8-97f2ff19dac9",
+          "name": "SqrFt",
+          "type": "Number",
+          "value": "",
+          "color": "#e1f3e9",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "eedb9f9f-1137-4c20-8139-b1aa30dbca01",
+                  "address": true
+                },
+                {
+                  "cell": "13f63a42-e108-4450-a8e3-eca2c80e4cba",
+                  "address": true
+                }
+              ]
+            }
+          },
+          "fieldId": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629"
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "w": 2,
+          "label": "Flooring cost",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#fff1cb"
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "w": 2,
+          "id": "ffdaf53c-609a-43e2-8b42-d01e0f0f01ee",
+          "name": "Cost",
+          "type": "Currency",
+          "value": "",
+          "color": "#fff1cb",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "a94cdf54-1c93-498e-b2c8-97f2ff19dac9",
+                  "address": true
+                },
+                {
+                  "cell": "0353f600-a211-44e7-a988-bb36d958c220",
+                  "address": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "heights": {
+        "0": 25,
+        "1": 46,
+        "2": 34,
+        "3": 43,
+        "4": 34,
+        "5": 43,
+        "6": 36,
+        "7": 48
+      },
+      "widths": {
+        "0": 32,
+        "1": 117,
+        "2": 117,
+        "3": 117,
+        "4": 117
+      },
+      "categoryId": "1a2f4a39-f6ed-4619-9379-68bb63d392dd",
+      "allow": {
+        "code": "@0 <> \"Apartment\"",
+        "refs": [
+          {
+            "schema": "281de2ff-d65c-44e5-b83e-34740736cb2a",
+            "cell": "99a43dcd-0a37-4131-b61d-7d82907e171d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a94e4d8b-a9b2-4b53-9429-17ad9710f43f",
+      "name": "Estimate",
+      "cells": [
+        {
+          "x": 1,
+          "y": 1,
+          "w": 4,
+          "color": "#205b49",
+          "ink": "#ffffff",
+          "label": "House value estimate",
+          "bold": true,
+          "size": 16
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "w": 2,
+          "label": "Total area (sq ft)",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#e1f3e9"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "w": 2,
+          "id": "0da24e07-bd7a-43b0-a700-3ceeb80c0228",
+          "name": "Area",
+          "type": "Number",
+          "value": "",
+          "color": "#e1f3e9",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "SUM(@0)",
+              "refs": [
+                {
+                  "category": "1a2f4a39-f6ed-4619-9379-68bb63d392dd",
+                  "field": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "w": 2,
+          "label": "Estimated value",
+          "bold": true,
+          "size": 13,
+          "ink": "#235747",
+          "color": "#fff1cb"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "w": 2,
+          "id": "30cc941a-1e53-4f49-9356-91504fb527a4",
+          "name": "Estimate",
+          "type": "Currency",
+          "value": "",
+          "color": "#fff1cb",
+          "ink": "#164c3a",
+          "size": 20,
+          "bold": true,
+          "rules": {
+            "value": {
+              "code": "@0 * @1",
+              "refs": [
+                {
+                  "cell": "0da24e07-bd7a-43b0-a700-3ceeb80c0228"
+                },
+                {
+                  "schema": "281de2ff-d65c-44e5-b83e-34740736cb2a",
+                  "cell": "e2744c98-2d14-41e8-9dc2-3af5a8e8de9e"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "heights": {
+        "0": 25,
+        "1": 46,
+        "2": 34,
+        "3": 43,
+        "4": 34,
+        "5": 43,
+        "6": 36,
+        "7": 48
+      },
+      "widths": {
+        "0": 32,
+        "1": 117,
+        "2": 117,
+        "3": 117,
+        "4": 117
+      }
+    }
+  ],
+  "pages": [
+    {
+      "id": "984ff656-7644-45ce-8ad5-a9935b006c98",
+      "name": "House info",
+      "slots": [
+        {
+          "id": "ed6590aa-4ac0-43c0-a9ac-8047b304496c",
+          "kind": "Schema",
+          "target": "281de2ff-d65c-44e5-b83e-34740736cb2a"
+        }
+      ]
+    },
+    {
+      "id": "ae16dfd1-9496-44ea-8141-4feb18b9324d",
+      "name": "Rooms",
+      "slots": [
+        {
+          "id": "92776b63-940b-4475-a537-8478393a9665",
+          "kind": "Collection",
+          "title": "Rooms",
+          "target": "1a2f4a39-f6ed-4619-9379-68bb63d392dd",
+          "initial": [
+            {
+              "id": "b73b12fd-e645-476d-855b-7b3b9d906b04",
+              "schemaId": "b8441c72-1fc5-4f1f-aec0-95c00fcb8d71"
+            },
+            {
+              "id": "ef07bd20-8c08-4cdb-a203-99e05ba4b6fc",
+              "schemaId": "b77a14e0-288b-4d92-94a9-d2ccd0218f52"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "84a72bb2-ba74-4795-8555-e099c592b5f0",
+      "name": "Estimate",
+      "slots": [
+        {
+          "id": "2d590659-da19-4205-9294-c3089ba2b8ef",
+          "kind": "Schema",
+          "target": "a94e4d8b-a9b2-4b53-9429-17ad9710f43f"
+        },
+        {
+          "id": "c1361634-15bb-4a49-82b1-a6f9ccee0bb1",
+          "kind": "Chart",
+          "target": "1a2f4a39-f6ed-4619-9379-68bb63d392dd",
+          "title": "Area by flooring (sq ft)",
+          "metric": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629",
+          "by": "26227887-17aa-4687-b0b9-073dbef20305"
+        }
+      ]
+    }
+  ]
+}

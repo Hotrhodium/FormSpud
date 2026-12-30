@@ -1,0 +1,243 @@
+{
+  "id": "26849cf5-c9b7-4dba-b9fc-f97546d2d0de",
+  "name": "Road Trip Budget",
+  "format": 1,
+  "version": 1,
+  "about": "Estimate shared fuel, tolls and lodging costs.",
+  "schemas": [
+    {
+      "id": "9c4f2bb1-c142-442b-a2a5-22c96fdfaadd",
+      "name": "Trip",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46,
+        "4": 46,
+        "5": 46,
+        "6": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Round trip (miles)",
+          "color": "#fbf1e8",
+          "ink": "#78462d",
+          "bold": true
+        },
+        {
+          "id": "dde63414-970d-43a2-bc44-3f49c13599ce",
+          "x": 1,
+          "y": 0,
+          "name": "Distance",
+          "type": "Number",
+          "value": 600,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Miles per gallon",
+          "color": "#fbf1e8",
+          "ink": "#78462d",
+          "bold": true
+        },
+        {
+          "id": "210d0300-feae-4d6a-ba89-8b9c6adf23eb",
+          "x": 1,
+          "y": 1,
+          "name": "Efficiency",
+          "type": "Number",
+          "value": 30,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=1",
+              "refs": [
+                {
+                  "cell": "210d0300-feae-4d6a-ba89-8b9c6adf23eb"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Gas per gallon",
+          "color": "#fbf1e8",
+          "ink": "#78462d",
+          "bold": true
+        },
+        {
+          "id": "03f0fb1e-6932-429c-a452-a11e7324be04",
+          "x": 1,
+          "y": 2,
+          "name": "Price",
+          "type": "Currency",
+          "value": 3.5,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Tolls and lodging",
+          "color": "#fbf1e8",
+          "ink": "#78462d",
+          "bold": true
+        },
+        {
+          "id": "f9dbb5ac-6544-4e39-bd26-122a4d6a0d60",
+          "x": 1,
+          "y": 3,
+          "name": "Other",
+          "type": "Currency",
+          "value": 250,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "label": "Travelers",
+          "color": "#fbf1e8",
+          "ink": "#78462d",
+          "bold": true
+        },
+        {
+          "id": "c2af8bcd-6c59-4fca-9403-c7d3bc6ebce3",
+          "x": 1,
+          "y": 4,
+          "name": "People",
+          "type": "Number",
+          "value": 4,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=1",
+              "refs": [
+                {
+                  "cell": "c2af8bcd-6c59-4fca-9403-c7d3bc6ebce3"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "label": "Fuel cost",
+          "color": "#78462d",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "a49c408e-8aa6-4a52-8aa4-be4166631717",
+          "x": 1,
+          "y": 5,
+          "name": "Fuel",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#78462d",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0/MAX(1,@1)*@2,2)",
+              "refs": [
+                {
+                  "cell": "dde63414-970d-43a2-bc44-3f49c13599ce"
+                },
+                {
+                  "cell": "210d0300-feae-4d6a-ba89-8b9c6adf23eb"
+                },
+                {
+                  "cell": "03f0fb1e-6932-429c-a452-a11e7324be04"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "label": "Cost per traveler",
+          "color": "#78462d",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "8f9a1295-b72b-46f5-ae6e-c2f64e6af571",
+          "x": 1,
+          "y": 6,
+          "name": "Share",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#78462d",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND((@0+@1)/MAX(1,@2),2)",
+              "refs": [
+                {
+                  "cell": "a49c408e-8aa6-4a52-8aa4-be4166631717"
+                },
+                {
+                  "cell": "f9dbb5ac-6544-4e39-bd26-122a4d6a0d60"
+                },
+                {
+                  "cell": "c2af8bcd-6c59-4fca-9403-c7d3bc6ebce3"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [],
+  "variables": [],
+  "pages": [
+    {
+      "id": "4cb8f02a-67d0-4d6a-a63c-8e2499636a44",
+      "name": "Road Trip Budget",
+      "slots": [
+        {
+          "id": "d8ba8a69-b3a5-4cfb-8206-7a1c6e369c8f",
+          "kind": "Schema",
+          "target": "9c4f2bb1-c142-442b-a2a5-22c96fdfaadd",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#78462d",
+      "background": "#fbf1e8",
+      "button": "#78462d",
+      "accent": "#78462d"
+    }
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "id": "160048e0-64d4-4b9e-a669-569e9d035e5f",
+  "name": "Monthly Budget",
+  "format": 1,
+  "version": 1,
+  "about": "Track expenses by category and see what’s left.",
+  "schemas": [
+    {
+      "id": "ead1eb31-7a6d-4e3d-86f3-99016fb8ac36",
+      "name": "Expense",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Category",
+          "color": "#eaf4f7",
+          "ink": "#216075",
+          "bold": true
+        },
+        {
+          "id": "10438957-021e-4d1c-b52e-ee38fa10f5af",
+          "x": 1,
+          "y": 0,
+          "name": "GroupName",
+          "type": "List",
+          "value": "Housing",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "list": "2f1e5572-5816-412a-a8f4-30aa1c8e112a",
+          "fieldId": "a128da6b-2623-4378-b77f-91bf8ffe3d41"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Description",
+          "color": "#eaf4f7",
+          "ink": "#216075",
+          "bold": true
+        },
+        {
+          "id": "a140ea83-a6a3-48ba-9ffc-f5ea4d8ba6fa",
+          "x": 1,
+          "y": 1,
+          "name": "Description",
+          "type": "Text",
+          "value": "Rent",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Monthly cost",
+          "color": "#eaf4f7",
+          "ink": "#216075",
+          "bold": true
+        },
+        {
+          "id": "33b379e3-9bcb-4d46-b6e2-d4a051f4738e",
+          "x": 1,
+          "y": 2,
+          "name": "Amount",
+          "type": "Currency",
+          "value": 1400,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "33b379e3-9bcb-4d46-b6e2-d4a051f4738e"
+                }
+              ]
+            }
+          },
+          "fieldId": "40f089bf-e64d-4c0f-bb9d-de19c61c94ab"
+        }
+      ],
+      "categoryId": "d489ff58-7dbc-42dc-ae8e-30f963f3ecc3"
+    },
+    {
+      "id": "956bbe1f-5cb0-4711-ab25-08737407f0da",
+      "name": "Summary",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Monthly income",
+          "color": "#eaf4f7",
+          "ink": "#216075",
+          "bold": true
+        },
+        {
+          "id": "8f9bcc68-7875-46c7-b3d2-7d8f79c2e6ee",
+          "x": 1,
+          "y": 0,
+          "name": "Income",
+          "type": "Currency",
+          "value": 4200,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Total expenses",
+          "color": "#216075",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "5ea41bd6-ae27-4d68-afd2-a56727017734",
+          "x": 1,
+          "y": 1,
+          "name": "Spent",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#216075",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "SUM(@0)",
+              "refs": [
+                {
+                  "category": "d489ff58-7dbc-42dc-ae8e-30f963f3ecc3",
+                  "field": "40f089bf-e64d-4c0f-bb9d-de19c61c94ab"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Remaining",
+          "color": "#216075",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "694b203c-b7ef-453b-a306-575ca280f548",
+          "x": 1,
+          "y": 2,
+          "name": "Remaining",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#216075",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "@0-@1",
+              "refs": [
+                {
+                  "cell": "8f9bcc68-7875-46c7-b3d2-7d8f79c2e6ee"
+                },
+                {
+                  "cell": "5ea41bd6-ae27-4d68-afd2-a56727017734"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "d489ff58-7dbc-42dc-ae8e-30f963f3ecc3",
+      "name": "Expenses",
+      "fields": [
+        {
+          "id": "a128da6b-2623-4378-b77f-91bf8ffe3d41",
+          "name": "GroupName",
+          "type": "List"
+        },
+        {
+          "id": "40f089bf-e64d-4c0f-bb9d-de19c61c94ab",
+          "name": "Amount",
+          "type": "Currency"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "2f1e5572-5816-412a-a8f4-30aa1c8e112a",
+      "name": "GroupNameOptions",
+      "value": [
+        "Housing",
+        "Groceries",
+        "Utilities",
+        "Transportation",
+        "Other"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "38aef087-ebef-4ada-9b1a-327b79b8bd6d",
+      "name": "Monthly Budget",
+      "slots": [
+        {
+          "id": "9f0487c4-69f4-4a59-97e2-80afa9e87a20",
+          "kind": "Collection",
+          "target": "d489ff58-7dbc-42dc-ae8e-30f963f3ecc3",
+          "title": "Expenses",
+          "addLabel": "Add expense",
+          "initial": [
+            {
+              "id": "e2c820fe-1fa8-47a0-9caf-4612365195cc",
+              "schemaId": "ead1eb31-7a6d-4e3d-86f3-99016fb8ac36"
+            }
+          ]
+        },
+        {
+          "id": "ca8199b3-42ce-4c71-a95c-b5e6366bbfb3",
+          "kind": "Schema",
+          "target": "956bbe1f-5cb0-4711-ab25-08737407f0da",
+          "alignment": "left"
+        },
+        {
+          "id": "88fe82e0-7020-4c83-a876-a2c45cf8f1a5",
+          "kind": "Chart",
+          "target": "d489ff58-7dbc-42dc-ae8e-30f963f3ecc3",
+          "by": "a128da6b-2623-4378-b77f-91bf8ffe3d41",
+          "metric": "40f089bf-e64d-4c0f-bb9d-de19c61c94ab",
+          "title": "Expenses by category"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#216075",
+      "background": "#eaf4f7",
+      "button": "#216075",
+      "accent": "#216075"
+    }
+  }
+}

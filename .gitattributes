@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+dist/index.html linguist-generated=true
+examples/*.html linguist-generated=true
+audit/NOTICES.txt linguist-generated=true
+audit/SHA256SUMS linguist-generated=true

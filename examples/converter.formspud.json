@@ -1,0 +1,230 @@
+{
+  "id": "632aa4db-461d-4a64-abed-033e2457ba63",
+  "name": "Length Converter",
+  "format": 1,
+  "version": 1,
+  "about": "Convert between metric and imperial lengths.",
+  "schemas": [
+    {
+      "id": "a9a14340-054d-4353-bf5a-7e290ad22eea",
+      "name": "Length",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46,
+        "4": 46,
+        "5": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Length",
+          "color": "#e5f5f3",
+          "ink": "#235853",
+          "bold": true
+        },
+        {
+          "id": "509d24e5-d995-4c08-8b14-fa3d61c2663e",
+          "x": 1,
+          "y": 0,
+          "name": "InputLength",
+          "type": "Number",
+          "value": 12,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "From",
+          "color": "#e5f5f3",
+          "ink": "#235853",
+          "bold": true
+        },
+        {
+          "id": "c60406c4-9330-4378-8c1f-c0290bbaf1c7",
+          "x": 1,
+          "y": 1,
+          "name": "Units",
+          "type": "List",
+          "value": "Feet",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "list": "ed62ef82-22dd-40fa-b669-0b239659e1f4"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Meters",
+          "color": "#235853",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "95aa2c54-f3e0-4870-a0e6-616ac25767cd",
+          "x": 1,
+          "y": 2,
+          "name": "Meters",
+          "type": "Number",
+          "value": "",
+          "bold": true,
+          "color": "#235853",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "@0*IF(@1=\"Feet\",0.3048,IF(@2=\"Inches\",0.0254,IF(@3=\"Meters\",1,0.01)))",
+              "refs": [
+                {
+                  "cell": "509d24e5-d995-4c08-8b14-fa3d61c2663e"
+                },
+                {
+                  "cell": "c60406c4-9330-4378-8c1f-c0290bbaf1c7"
+                },
+                {
+                  "cell": "c60406c4-9330-4378-8c1f-c0290bbaf1c7"
+                },
+                {
+                  "cell": "c60406c4-9330-4378-8c1f-c0290bbaf1c7"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Feet",
+          "color": "#235853",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "49b07ce5-0f4c-4526-8689-00ddd4deefda",
+          "x": 1,
+          "y": 3,
+          "name": "Feet",
+          "type": "Number",
+          "value": "",
+          "bold": true,
+          "color": "#235853",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0/0.3048,4)",
+              "refs": [
+                {
+                  "cell": "95aa2c54-f3e0-4870-a0e6-616ac25767cd"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "label": "Inches",
+          "color": "#235853",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "73f1bad7-9bd1-4690-88e5-76506f5c5b7e",
+          "x": 1,
+          "y": 4,
+          "name": "Inches",
+          "type": "Number",
+          "value": "",
+          "bold": true,
+          "color": "#235853",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0/0.0254,4)",
+              "refs": [
+                {
+                  "cell": "95aa2c54-f3e0-4870-a0e6-616ac25767cd"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "label": "Centimeters",
+          "color": "#235853",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "2abd8f53-8f50-479d-9ae2-65accc32f3cf",
+          "x": 1,
+          "y": 5,
+          "name": "Centimeters",
+          "type": "Number",
+          "value": "",
+          "bold": true,
+          "color": "#235853",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*100,4)",
+              "refs": [
+                {
+                  "cell": "95aa2c54-f3e0-4870-a0e6-616ac25767cd"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [],
+  "variables": [
+    {
+      "id": "ed62ef82-22dd-40fa-b669-0b239659e1f4",
+      "name": "UnitsOptions",
+      "value": [
+        "Feet",
+        "Inches",
+        "Meters",
+        "Centimeters"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "acd03fb9-da8e-4001-9540-143067dccab2",
+      "name": "Length Converter",
+      "slots": [
+        {
+          "id": "ac2d7b0a-94fc-455e-af06-229f36c39ce8",
+          "kind": "Schema",
+          "target": "a9a14340-054d-4353-bf5a-7e290ad22eea",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#235853",
+      "background": "#e5f5f3",
+      "button": "#235853",
+      "accent": "#235853"
+    }
+  }
+}

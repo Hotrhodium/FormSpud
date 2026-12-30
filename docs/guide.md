@@ -1,0 +1,95 @@
+[FormSpud](../README.md) · [Open Studio](https://formspud.com/) · [Templates](../examples/README.md)
+
+# Studio guide
+
+[Try a template](#try-it) · [Build a calculator](#create-a-project) · [Formulas](#formula-rules) · [Branding](#brand-the-application) · [Workflows](workflows.md) · [File compatibility](#limits-and-compatibility)
+
+A **schema** is a reusable form designed on a grid. A **page** is a screen in the finished app. Each **slot** places content on a page. A fixed slot can show a single form, while a collection lets the person using the app add entries.
+
+## Try it
+
+1. Open the [House Estimator](https://formspud.com/#try/house-estimator) and choose **Use template**. Studio opens on Pages. Select **Kitchen** in the sidebar. B8 multiplies B4 by D4. Change B4 from 15 to 20 to see the area and flooring cost recalculate. Use the formula bar or the inspector and press Enter.
+2. Select **Preview**. The sample starts with a kitchen and a bathroom. On **Rooms**, add another kitchen and give it different dimensions. **Estimate** sums the areas and groups the bar chart by flooring.
+3. Set **House type** to Apartment on **House info**. Garage disappears from the add dialog. A garage previously added remains visible, flagged and counted until you remove it.
+4. **Exit preview** discards the preview session. **Save JSON** downloads the editable project. **Open** imports that file. Save your project before closing Studio.
+5. **Publish** downloads one HTML file. Open it directly in a browser or send a copy. It contains the runtime, current project defaults and assets, without Studio. No hosting is necessary.
+
+The player opens and saves separate customer documents. Save uses browser file pickers where available and otherwise downloads JSON. **Export JSON** always downloads. **Save filled HTML** produces a new interactive copy with customer data embedded. That file contains the entered data in readable form. Treat it like the original document. Hidden calculations are omitted from the visible form but are inspectable in the offline file.
+
+## Library and local recovery
+
+Search by name, description or features such as “charts” or “collections”. Filter by category and difficulty. **Try it** runs a temporary session. The toolbar lets you download the sample project or its standalone HTML. **Use template** starts from the template defaults with a new project ID and data version 1. It records the template ID and revision and keeps internal links intact. Trial answers are separate. **Open project** preserves the original project ID and data version.
+
+Click the FormSpud logo to return home while keeping the editor session in this tab. Select **Resume** to continue. By default, closing or reloading loses unsaved work. The project menu offers **Local recovery** for one opt-in draft in this browser profile. Enabling it for another project replaces the previous draft. Turn it off to delete the draft, or choose Discard on the home screen after a reload. Recovery uses IndexedDB and can be unavailable, particularly with restricted browser storage. Always download project JSON for a durable copy. Recovery excludes customer documents and trial answers.
+
+## The finished app
+
+In the [live example](https://formspud.com/#try/house-estimator), open **Rooms**. Choose **Add Room → Kitchen** and change the first kitchen’s length to 20. On **Estimate**, the two kitchens contribute 240 and 180 square feet of hardwood. The bathroom adds 80 square feet of tile. The estimate uses the sample rate of $150 per square foot.
+
+![Published House Estimator showing 500 square feet, a $75,000 estimate and a chart of hardwood and tile](images/estimate.png)
+
+## Create a project
+
+Choose **New project** from the home screen or the project menu. Enter a name, then **Add schema**. The following layout works well for small calculators.
+
+| Position | What to enter | Result |
+| --- | --- | --- |
+| A1 | Length | Inactive label |
+| B1 | 15 | Numeric input |
+| A2 | Width | Inactive label |
+| B2 | 12 | Numeric input |
+| A3 | Area | Inactive label |
+| B3 | =B1 * B2 | Calculated output |
+
+Use **Active cell** for an empty input or a text value. Give B3 the name SqrFt. Drag across a range to style or merge it. Drag the bottom or right edge of row and column headers to resize them. F2 edits a cell. Delete removes cells and their links. Undo restores them. Paste tab-separated data from a spreadsheet into a focused grid.
+
+Select **Pages**, add a page, then **Add slot**. Schema creates a fixed placement. Collection provides a runtime add dialog and optional initial entries. Chart sums a numeric field grouped by another field. Text and Image are static content. Slots render in order and can be moved. Preview and publish require a page with content.
+
+For repeating forms, create a category with typed shared fields, then use the pencil beside a schema name to assign it. Existing schemas must have matching active fields. New schemas created in a category start with those fields. A collection can use any schema in its category. Use Variables to create named lists, strings and numeric constants. List cells select a list variable in the inspector.
+
+### Enter formulas and copy cells
+
+Select a cell and type `=`. Click a cell or use the arrow keys. The blue outline tracks the reference while the green selection stays on the destination. Moving again replaces the current reference. Type an operator such as `+` and pick a second operand. Press **Enter** to apply, **Tab** to apply and move across, or **Escape** to cancel. This works in the formula bar and the inspector's single-line equation field.
+
+Press **F4** to cycle the current address through the four lock combinations. Dollar signs can also be typed directly.
+
+| Reference | After pasting one column right and one row down |
+| --- | --- |
+| `A1` | `B2` |
+| `$A$1` | `$A$1` |
+| `A$1` | `B$1` |
+| `$A1` | `$A2` |
+
+Select a cell, drag across a rectangle, or extend the selection with **Shift + arrows**. Use **Ctrl+C** and **Ctrl+V** (Command on Mac), or the Copy and Paste icons beside Undo. Click the top-left destination before pasting. A larger selection that fits a whole number of copies repeats the block. Copy entire merged cells. Paste is one undo step.
+
+Within a Studio project, copies carry formulas, input settings, labels, styles, validation, and merges. New active cells receive fresh IDs. Replacing an active field with another active field preserves its destination ID and name. Duplicate source names are omitted. Local named references stay bound to their named fields, while address-based references shift according to the locks. The toolbar uses a project-local clipboard. Other applications receive plain tab-separated text through system copy.
+
+An address pointing to a label or blank cell remains a draft. The target keeps its inactive state. Activate the target to bind its UUID before publishing. Deleting an already linked cell breaks the reference, even if another cell later occupies its position.
+
+### Position a slot
+
+Under **Pages**, click the pencil on a slot and choose **Slot alignment**. **Full width** follows the browser width with a small margin on each side. **Left**, **Center**, and **Right** position the entire block within that space. Cell text keeps its own alignment. Large tables can scroll inside their slot on narrow screens.
+
+Projects saved before this setting was added use full width for forms, collections, text and charts. Images retain their original size on the left unless you select Full width. Republish an existing project to put the new layout into a downloaded app.
+
+### Brand the application
+
+Open **Branding** in the sidebar. Set the app name, publisher, logo, about and contact text, license, and default colors. Check the live preview and choose **Save branding**. The published About dialog shows the application license and keeps the FormSpud notices separate. Logos must be PNG, JPEG, WebP or GIF files up to 2 MiB.
+
+Under **Branding → Background picture**, upload a PNG, JPEG, WebP or GIF up to 2 MiB. Cover fills the background and may crop. Contain keeps the entire image in view. Stretch fills both dimensions. Tile repeats the original image. Original displays it once at native size. Adjust position and opacity, and choose whether the picture stays fixed when scrolling. Check placement in Preview at your target screen size. Images are embedded in the project and published HTML and omitted when printing. Large pictures count towards the project size limit.
+
+In **Pages**, select the paint bucket beside a page to override its background. Choose **Use app setting**, **No picture** or **Custom picture**. The color override works independently. Edit a **Collection** slot to customize the Add button label and color. Uncheck the custom color option to follow the project default again. In House Estimator the Rooms page has a Collection, so it includes **Add Room**. House info uses a fixed Schema slot, so it has no Add button.
+
+### Formula rules
+
+- Use identifiers such as SqrFt or HouseData. Names are unique ignoring case. The grid binds addresses and field names to UUIDs. A category field has its own ID. A saved instance carries a fresh UUID, the parent schema UUID and the placement UUID.
+- Use `=IF(B7="yes",B6,0)`, `=SUM(Rooms.SqrFt)` or `=SUM(ALL(Rooms.Kitchen.SqrFt))`. The first aggregate includes every matching instance in the document, across pages and placements. A direct reference like `HouseData.Type` needs one instance. Category membership is flat in this release.
+- Use the **ƒx** buttons for boolean behavior, validation and fill. For example, enter `=Value > 0` under Data validation or `=IF(Value > 100,"#e1f3e9","#ffffff")` under Fill color. A validation failure shows a message but allows saving a draft. Hidden and disabled fields still participate in calculations.
+- Supported functions are SUM, ALL, COUNT, AVERAGE, MIN, MAX, ABS, ROUND, IF, AND, OR and NOT. Use double quotes for strings. Comparisons support =, <>, <, >, <= and >=. No range operands inside formulas, indirect addressing, custom scripts or arbitrary JS. Empty numeric inputs contribute zero. Empty numeric aggregates return zero. Numbers use floating point. Currency display uses USD and does not implement accounting-grade decimal arithmetic.
+- Cell properties in Studio use one sample of each schema. Preview uses the actual page placements and starting collection entries. The status bar opens project checks. Runtime-only reference or arithmetic errors can still occur as data changes.
+
+### Limits and compatibility
+
+The grid expands on scroll up to 256 columns and 5,000 rows. Keep a sheetlet within 25,000 bounding grid positions and 8,000 stored cells. Only styled or populated cells persist. The player crops the empty perimeter and preserves gaps. Merges are limited to 32 columns and 50 rows. A document can hold 500 instances. Stay below 16 MiB per JSON file and 2 MiB per image.
+
+The project ID and data version identify compatible customer files. Keep the editable project for each release. Increase the data version in Project settings for breaking changes. There is no migration wizard or historical version store. Older versions are rejected when incompatible. Keep an original copy before applying a new release. Loaded data can recalculate with newer rules.

@@ -1,0 +1,211 @@
+{
+  "id": "e0582344-22ae-48d2-987c-a9ef03a7a744",
+  "name": "Event Planner",
+  "format": 1,
+  "version": 1,
+  "about": "Budget for food, a venue and event extras.",
+  "schemas": [
+    {
+      "id": "d8fd21f8-ba22-48dc-9d78-e0efeee33fd6",
+      "name": "Event",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46,
+        "4": 46,
+        "5": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Guests",
+          "color": "#f8f0fa",
+          "ink": "#663972",
+          "bold": true
+        },
+        {
+          "id": "e7c9164d-db28-4fc1-9b00-efd805596529",
+          "x": 1,
+          "y": 0,
+          "name": "Guests",
+          "type": "Number",
+          "value": 50,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>0",
+              "refs": [
+                {
+                  "cell": "e7c9164d-db28-4fc1-9b00-efd805596529"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Catering per guest",
+          "color": "#f8f0fa",
+          "ink": "#663972",
+          "bold": true
+        },
+        {
+          "id": "2e6bb4a7-8fbb-4ab3-99ea-b50110f4f68b",
+          "x": 1,
+          "y": 1,
+          "name": "Food",
+          "type": "Currency",
+          "value": 25,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Venue hire",
+          "color": "#f8f0fa",
+          "ink": "#663972",
+          "bold": true
+        },
+        {
+          "id": "1da66f63-38e8-413a-892d-ed374ba2c2ae",
+          "x": 1,
+          "y": 2,
+          "name": "Venue",
+          "type": "Currency",
+          "value": 600,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Other costs",
+          "color": "#f8f0fa",
+          "ink": "#663972",
+          "bold": true
+        },
+        {
+          "id": "d2cc89b4-8645-41b2-921f-6f02855021e2",
+          "x": 1,
+          "y": 3,
+          "name": "Extras",
+          "type": "Currency",
+          "value": 150,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "label": "Total cost",
+          "color": "#663972",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "19196c61-283c-4793-83aa-814d4ad707dc",
+          "x": 1,
+          "y": 4,
+          "name": "Total",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#663972",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*@1+@2+@3,2)",
+              "refs": [
+                {
+                  "cell": "e7c9164d-db28-4fc1-9b00-efd805596529"
+                },
+                {
+                  "cell": "2e6bb4a7-8fbb-4ab3-99ea-b50110f4f68b"
+                },
+                {
+                  "cell": "1da66f63-38e8-413a-892d-ed374ba2c2ae"
+                },
+                {
+                  "cell": "d2cc89b4-8645-41b2-921f-6f02855021e2"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "label": "Cost per guest",
+          "color": "#663972",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "1734f202-ff26-43c0-ba14-3ce3110400db",
+          "x": 1,
+          "y": 5,
+          "name": "Share",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#663972",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0/MAX(1,@1),2)",
+              "refs": [
+                {
+                  "cell": "19196c61-283c-4793-83aa-814d4ad707dc"
+                },
+                {
+                  "cell": "e7c9164d-db28-4fc1-9b00-efd805596529"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [],
+  "variables": [],
+  "pages": [
+    {
+      "id": "5b2fa744-9917-4ee7-b83b-eb243480fdfb",
+      "name": "Event Planner",
+      "slots": [
+        {
+          "id": "c9d96bb8-21bb-4ef8-9736-5dcfe6cd95e9",
+          "kind": "Schema",
+          "target": "d8fd21f8-ba22-48dc-9d78-e0efeee33fd6",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#663972",
+      "background": "#f8f0fa",
+      "button": "#663972",
+      "accent": "#663972"
+    }
+  }
+}

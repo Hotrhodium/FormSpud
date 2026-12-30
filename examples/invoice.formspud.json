@@ -1,0 +1,378 @@
+{
+  "id": "f650f990-d213-4f31-b3d8-017aef9da06d",
+  "name": "Invoice Maker",
+  "format": 1,
+  "version": 1,
+  "about": "Itemize work, apply tax and print a client invoice.",
+  "schemas": [
+    {
+      "id": "21f53d1c-80af-417f-9a13-3055d2261efe",
+      "name": "Client",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Invoice number",
+          "color": "#eff2fa",
+          "ink": "#364681",
+          "bold": true
+        },
+        {
+          "id": "618a678d-b921-4631-847d-9c2097116643",
+          "x": 1,
+          "y": 0,
+          "name": "InvoiceNo",
+          "type": "Text",
+          "value": "INV-001",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Bill to",
+          "color": "#eff2fa",
+          "ink": "#364681",
+          "bold": true
+        },
+        {
+          "id": "c7b7fea6-6130-4b0c-983f-2d4e8896b3b8",
+          "x": 1,
+          "y": 1,
+          "name": "BillTo",
+          "type": "Text",
+          "value": "Maple Studio",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Payment due",
+          "color": "#eff2fa",
+          "ink": "#364681",
+          "bold": true
+        },
+        {
+          "id": "4ccd1ec3-edaa-4151-9ba6-54c7d366c101",
+          "x": 1,
+          "y": 2,
+          "name": "Due",
+          "type": "Date",
+          "value": "",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        }
+      ]
+    },
+    {
+      "id": "6f8ab1e4-3b24-4068-bccf-a6c860bdaf89",
+      "name": "LineItem",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Description",
+          "color": "#eff2fa",
+          "ink": "#364681",
+          "bold": true
+        },
+        {
+          "id": "073df349-26db-4450-ab0b-3bdd0294a770",
+          "x": 1,
+          "y": 0,
+          "name": "Description",
+          "type": "Text",
+          "value": "Design work",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Hours or units",
+          "color": "#eff2fa",
+          "ink": "#364681",
+          "bold": true
+        },
+        {
+          "id": "3c49f85f-95ad-4dbf-85f9-21f8f3077cf5",
+          "x": 1,
+          "y": 1,
+          "name": "Units",
+          "type": "Number",
+          "value": 6,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>0",
+              "refs": [
+                {
+                  "cell": "3c49f85f-95ad-4dbf-85f9-21f8f3077cf5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Unit rate",
+          "color": "#eff2fa",
+          "ink": "#364681",
+          "bold": true
+        },
+        {
+          "id": "4297dec8-b165-446b-ad79-3b1bb3ae7127",
+          "x": 1,
+          "y": 2,
+          "name": "Price",
+          "type": "Currency",
+          "value": 80,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "4297dec8-b165-446b-ad79-3b1bb3ae7127"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Line total",
+          "color": "#364681",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "c96ce0d7-b595-42d3-9016-540a2aa94ee1",
+          "x": 1,
+          "y": 3,
+          "name": "Amount",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#364681",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*@1,2)",
+              "refs": [
+                {
+                  "cell": "3c49f85f-95ad-4dbf-85f9-21f8f3077cf5"
+                },
+                {
+                  "cell": "4297dec8-b165-446b-ad79-3b1bb3ae7127"
+                }
+              ]
+            }
+          },
+          "align": "right",
+          "fieldId": "05ee6012-ce5a-4527-97eb-217f6c839907"
+        }
+      ],
+      "categoryId": "f1d20f5b-c888-4366-aef3-dbf228ea14ea"
+    },
+    {
+      "id": "cfd1ca63-3263-4b7a-915f-0dac2dfba90c",
+      "name": "Totals",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Subtotal",
+          "color": "#364681",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "9b93fd1f-01d7-447c-a497-af5612352b1a",
+          "x": 1,
+          "y": 0,
+          "name": "Subtotal",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#364681",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "SUM(@0)",
+              "refs": [
+                {
+                  "category": "f1d20f5b-c888-4366-aef3-dbf228ea14ea",
+                  "field": "05ee6012-ce5a-4527-97eb-217f6c839907"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Tax rate (%)",
+          "color": "#eff2fa",
+          "ink": "#364681",
+          "bold": true
+        },
+        {
+          "id": "05ff41ff-b660-4884-a567-b61f66f2e982",
+          "x": 1,
+          "y": 1,
+          "name": "Tax",
+          "type": "Number",
+          "value": 5,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133",
+          "required": true,
+          "message": "Check this value",
+          "rules": {
+            "valid": {
+              "code": "@0>=0",
+              "refs": [
+                {
+                  "cell": "05ff41ff-b660-4884-a567-b61f66f2e982"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Total due",
+          "color": "#364681",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "4d521ccb-2769-4e6c-b5d9-e563459df0f1",
+          "x": 1,
+          "y": 2,
+          "name": "DueAmount",
+          "type": "Currency",
+          "value": "",
+          "bold": true,
+          "color": "#364681",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*(1+@1/100),2)",
+              "refs": [
+                {
+                  "cell": "9b93fd1f-01d7-447c-a497-af5612352b1a"
+                },
+                {
+                  "cell": "05ff41ff-b660-4884-a567-b61f66f2e982"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "f1d20f5b-c888-4366-aef3-dbf228ea14ea",
+      "name": "Items",
+      "fields": [
+        {
+          "id": "05ee6012-ce5a-4527-97eb-217f6c839907",
+          "name": "Amount",
+          "type": "Currency"
+        }
+      ]
+    }
+  ],
+  "variables": [],
+  "pages": [
+    {
+      "id": "875d166f-6c30-4146-92cc-e9b5f4bc0601",
+      "name": "Invoice Maker",
+      "slots": [
+        {
+          "id": "f25859a3-0a99-4be5-b19e-dcd8c6424170",
+          "kind": "Schema",
+          "target": "21f53d1c-80af-417f-9a13-3055d2261efe",
+          "alignment": "left"
+        },
+        {
+          "id": "c091810f-bc31-485d-9f7c-86918ae7ce0d",
+          "kind": "Collection",
+          "target": "f1d20f5b-c888-4366-aef3-dbf228ea14ea",
+          "title": "Items",
+          "addLabel": "Add line item",
+          "initial": [
+            {
+              "id": "134d9cf5-f988-4a0b-8d38-3edf78805df0",
+              "schemaId": "6f8ab1e4-3b24-4068-bccf-a6c860bdaf89"
+            }
+          ]
+        },
+        {
+          "id": "116650a2-12e0-41fb-9314-23c519722bf3",
+          "kind": "Schema",
+          "target": "cfd1ca63-3263-4b7a-915f-0dac2dfba90c",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#364681",
+      "background": "#eff2fa",
+      "button": "#364681",
+      "accent": "#364681"
+    }
+  }
+}

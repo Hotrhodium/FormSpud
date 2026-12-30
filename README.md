@@ -1,0 +1,73 @@
+[![FormSpud — Build apps with spreadsheet skills](docs/images/formspud.svg)](https://formspud.com/)
+
+<p align="center">
+  <strong><a href="https://formspud.com/">Open Studio</a></strong> &nbsp; · &nbsp;
+  <a href="https://formspud.com/downloads/FormSpud-Studio.html">Download offline Studio</a> &nbsp; · &nbsp;
+  <a href="examples/README.md">Explore 12 templates</a> &nbsp; · &nbsp;
+  <a href="docs/guide.md">Read the guide</a>
+</p>
+
+**FormSpud turns a form you design on a spreadsheet grid into a single HTML app.** Build a quote calculator, invoice or survey using familiar cell references and formulas. Give the finished file to a customer or put it on your website. They can open it in a browser, enter values and save their work.
+
+Studio runs in your browser. You can build and publish offline, without an account or a server. Start with a blank grid or a FormSpud project. Excel and Google Sheets file import is currently unsupported.
+
+## Try a working app
+
+| Live demo | Try this | Editable project |
+| --- | --- | --- |
+| [House Estimator](https://formspud.com/#try/house-estimator) | Add a kitchen under **Rooms** and watch **Estimate** update the flooring chart. | [JSON](examples/HouseEstimator.formspud.json) |
+| [Visitor Survey](https://formspud.com/#try/visitor-survey) | Toggle follow-up and see which answers appear in the response. | [JSON](examples/Survey.formspud.json) |
+| [Invoice Maker](https://formspud.com/#try/invoice) | Add a line item, adjust the tax rate and print the invoice. | [JSON](examples/invoice.formspud.json) |
+| [Monthly Budget](https://formspud.com/#try/budget) | Add an expense and see how much of your income remains. | [JSON](examples/budget.formspud.json) |
+
+[Browse all 12 templates →](examples/README.md)
+
+## From a cell to an app
+
+Open the [House Estimator](https://formspud.com/#try/house-estimator), choose **Use template**, then select **Kitchen** in the sidebar. Cell B8 calculates area with `=B4 * D4`. Change the length in B4 from 15 to 20 and the area changes from 180 to 240 square feet.
+
+[![Kitchen in FormSpud Studio with the area formula selected, the grid on the left and cell properties on the right](docs/images/studio.png)](docs/guide.md#enter-formulas-and-copy-cells)
+
+A kitchen is a reusable form, called a **schema**. The **Rooms** page lets customers add as many entries as they need. The formula `=SUM(Rooms.SqrFt)` adds the areas of every room, including rooms added after publication.
+
+Select **Preview** to try the app. Choose **Save JSON** to keep the editable project and **Publish** to download the customer-facing HTML. The app includes its own calculation engine and images.
+
+[![The published House Estimator with two kitchens and a bathroom, showing 500 square feet and a flooring breakdown](docs/images/estimate.png)](https://formspud.com/#try/house-estimator)
+
+## What to keep and what to share
+
+| File | Purpose |
+| --- | --- |
+| `.formspud.json` | Keep this editable project. Reopen it in Studio to change formulas, layout or branding. |
+| `.html` | Share the published app. It works as a local file or a static web page. |
+| Document `.json` | Save one person's entries and reopen them in a compatible copy of the app. |
+
+**Shared files are readable.** Hidden calculations still exist in the published HTML. **Save filled HTML** embeds the entire document, including hidden answers. Keep credentials and private keys off the page.
+
+[Workflows](docs/workflows.md) let you select fields for a separate response. People review the answers before downloading a file, opening an email draft or sending JSON to your webhook. The included templates use local downloads.
+
+## Run it locally
+
+Download [offline Studio](https://formspud.com/downloads/FormSpud-Studio.html) or open [dist/index.html](dist/index.html) from a local checkout in current desktop Chrome or Edge. No installation is needed.
+
+To build from source, install Rust with rustup, Node.js with npm, and Python 3.11 or later.
+
+```sh
+git clone https://github.com/Hotrhodium/FormSpud.git
+cd FormSpud
+rustup target add wasm32-unknown-unknown
+npm ci --ignore-scripts
+python3 scripts/build.py
+```
+
+The [Rust engine](crates/engine) runs as WebAssembly. The [TypeScript editor and player](web) share the project format and renderer. The build produces portable Studio in `dist/index.html` and a static website in `build/site/`.
+
+## Explore and contribute
+
+- [Studio guide](docs/guide.md) — Design a form, write formulas and [add your branding](docs/guide.md#brand-the-application).
+- [Workflows and webhooks](docs/workflows.md) — Connect a button to a response and test it with a local receiver.
+- [Development guide](docs/development.md) — Explore the code, run tests and verify a build.
+- [Hosting guide](docs/hosting.md) — Serve your own copy or [add a template](docs/hosting.md#add-a-template).
+- [Contributing](CONTRIBUTING.md) — Share a template, propose a change or [report a bug](https://github.com/Hotrhodium/FormSpud/issues/new).
+
+FormSpud is licensed under [Apache 2.0](LICENSE). See the [dependency audit](audit/README.md) and [third-party notices](audit/NOTICES.txt).

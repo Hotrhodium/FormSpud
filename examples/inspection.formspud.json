@@ -1,0 +1,279 @@
+{
+  "id": "20bc9471-4616-4eb6-992f-c8195c0b20b9",
+  "name": "Site Inspection",
+  "format": 1,
+  "version": 1,
+  "about": "Run a safety checklist and export a site report.",
+  "schemas": [
+    {
+      "id": "2c27d1f3-ca0c-44b1-b043-1d0a691c8896",
+      "name": "Inspection",
+      "widths": {
+        "0": 238,
+        "1": 320
+      },
+      "heights": {
+        "0": 46,
+        "1": 46,
+        "2": 46,
+        "3": 46,
+        "4": 46,
+        "5": 46,
+        "6": 46,
+        "7": 46
+      },
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Site",
+          "color": "#f8eef7",
+          "ink": "#774170",
+          "bold": true
+        },
+        {
+          "id": "ede6c97a-297b-436d-b012-250b05c5e03b",
+          "x": 1,
+          "y": 0,
+          "name": "Location",
+          "type": "Text",
+          "value": "Workshop",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Inspected by",
+          "color": "#f8eef7",
+          "ink": "#774170",
+          "bold": true
+        },
+        {
+          "id": "989f8359-5c6b-4b8d-a4e6-59e5f46fdb4f",
+          "x": 1,
+          "y": 1,
+          "name": "Inspector",
+          "type": "Text",
+          "value": "",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Inspection date",
+          "color": "#f8eef7",
+          "ink": "#774170",
+          "bold": true
+        },
+        {
+          "id": "efc05f8c-82f1-45ac-b199-acd20a5a22bb",
+          "x": 1,
+          "y": 2,
+          "name": "Visited",
+          "type": "Date",
+          "value": "",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Exits clear",
+          "color": "#f8eef7",
+          "ink": "#774170",
+          "bold": true
+        },
+        {
+          "id": "fc05f9e9-b2a7-4fbf-85bc-55e922cf0dd2",
+          "x": 1,
+          "y": 3,
+          "name": "Access",
+          "type": "Boolean",
+          "value": false,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "label": "Tools stored",
+          "color": "#f8eef7",
+          "ink": "#774170",
+          "bold": true
+        },
+        {
+          "id": "bcd0b646-e5f9-4946-bcd4-1497ccc5a828",
+          "x": 1,
+          "y": 4,
+          "name": "Tools",
+          "type": "Boolean",
+          "value": false,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "label": "Lights working",
+          "color": "#f8eef7",
+          "ink": "#774170",
+          "bold": true
+        },
+        {
+          "id": "0c73e659-204d-4c76-b2e6-d13669590ef0",
+          "x": 1,
+          "y": 5,
+          "name": "Lights",
+          "type": "Boolean",
+          "value": false,
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "label": "Notes",
+          "color": "#f8eef7",
+          "ink": "#774170",
+          "bold": true
+        },
+        {
+          "id": "b677dcf6-0e86-418f-8686-7436444d93d9",
+          "x": 1,
+          "y": 6,
+          "name": "Notes",
+          "type": "Text",
+          "value": "",
+          "bold": false,
+          "color": "#ffffff",
+          "ink": "#253133"
+        },
+        {
+          "x": 0,
+          "y": 7,
+          "label": "Status",
+          "color": "#774170",
+          "ink": "#ffffff",
+          "bold": true
+        },
+        {
+          "id": "0b977dbf-9668-4a42-afc3-8ee956f726da",
+          "x": 1,
+          "y": 7,
+          "name": "Status",
+          "type": "Text",
+          "value": "",
+          "bold": true,
+          "color": "#774170",
+          "ink": "#ffffff",
+          "rules": {
+            "value": {
+              "code": "IF(AND(@0,@1,@2),\"Complete\",\"Review needed\")",
+              "refs": [
+                {
+                  "cell": "fc05f9e9-b2a7-4fbf-85bc-55e922cf0dd2"
+                },
+                {
+                  "cell": "bcd0b646-e5f9-4946-bcd4-1497ccc5a828"
+                },
+                {
+                  "cell": "0c73e659-204d-4c76-b2e6-d13669590ef0"
+                }
+              ]
+            }
+          },
+          "align": "right"
+        }
+      ]
+    }
+  ],
+  "categories": [],
+  "variables": [],
+  "pages": [
+    {
+      "id": "b31d6525-cc91-4503-bda8-45938f346660",
+      "name": "Site Inspection",
+      "slots": [
+        {
+          "id": "add17670-8ae4-40f7-8aa5-b8390f591b8d",
+          "kind": "Schema",
+          "target": "2c27d1f3-ca0c-44b1-b043-1d0a691c8896",
+          "alignment": "left"
+        },
+        {
+          "id": "7f850c67-7220-4440-a5e3-9a8a6c93453c",
+          "kind": "Button",
+          "target": "662849c8-92be-46d0-bacf-453c95d08687",
+          "title": "Download report",
+          "alignment": "left"
+        }
+      ]
+    }
+  ],
+  "branding": {
+    "theme": {
+      "header": "#774170",
+      "background": "#f8eef7",
+      "button": "#774170",
+      "accent": "#774170"
+    }
+  },
+  "workflows": [
+    {
+      "id": "662849c8-92be-46d0-bacf-453c95d08687",
+      "name": "Inspection report",
+      "format": "JSON",
+      "delivery": {
+        "kind": "Download"
+      },
+      "sources": [
+        {
+          "schemaId": "2c27d1f3-ca0c-44b1-b043-1d0a691c8896",
+          "key": "Inspection",
+          "fields": [
+            {
+              "cellId": "ede6c97a-297b-436d-b012-250b05c5e03b",
+              "key": "Location"
+            },
+            {
+              "cellId": "989f8359-5c6b-4b8d-a4e6-59e5f46fdb4f",
+              "key": "Inspector"
+            },
+            {
+              "cellId": "efc05f8c-82f1-45ac-b199-acd20a5a22bb",
+              "key": "Visited"
+            },
+            {
+              "cellId": "fc05f9e9-b2a7-4fbf-85bc-55e922cf0dd2",
+              "key": "Access"
+            },
+            {
+              "cellId": "bcd0b646-e5f9-4946-bcd4-1497ccc5a828",
+              "key": "Tools"
+            },
+            {
+              "cellId": "0c73e659-204d-4c76-b2e6-d13669590ef0",
+              "key": "Lights"
+            },
+            {
+              "cellId": "b677dcf6-0e86-418f-8686-7436444d93d9",
+              "key": "Notes"
+            },
+            {
+              "cellId": "0b977dbf-9668-4a42-afc3-8ee956f726da",
+              "key": "Status"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
