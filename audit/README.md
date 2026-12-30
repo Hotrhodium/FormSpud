@@ -64,6 +64,10 @@ The [README banner](../docs/images/formspud.svg) reuses FormSpud’s original lo
 
 The chart editor uses original icons and inline SVG, HTML and CSS. The [screenshot](../docs/images/chart-editor.png) was captured in Chrome using the bundled House Estimator starting entries. No new third-party code, fonts, images or services were added. The offline chart tests use the existing Playwright Core and Chrome setup. The checksums below cover the rebuilt local files.
 
+## 2026-12-30 Studio favicon
+
+Studio embeds the existing FormSpud potato logo as a tab icon in both the hosted and offline builds. The icon uses original project artwork.
+
 ## Rechecking
 
 1. Inspect the lockfiles and compare `cargo tree --locked --target wasm32-unknown-unknown` with the previous release.

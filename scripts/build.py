@@ -60,13 +60,14 @@ def notices():
     return html.escape(content)
 
 
-def page(title, css, script, assets):
+def page(title, css, script, assets, favicon=None):
     assert "</script" not in script.lower()
     digest = b64(hashlib.sha256(script.encode()).digest())
+    icon = f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{b64(favicon)}">\n' if favicon else ""
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{digest}' 'wasm-unsafe-eval'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>{title}</title><style>{base}{css}</style></head><body>
+{icon}<title>{title}</title><style>{base}{css}</style></head><body>
 <div id="root"></div><div id="preview" hidden></div><dialog id="dialog"></dialog><div id="toast" role="status"></div>
 <div id="licenses" hidden>{licenses}</div>{assets}<script>{script}</script></body></html>'''
 
@@ -128,7 +129,8 @@ def studio(hosted):
     library = json.dumps(dict(hosted=hosted, catalog=included, projects=stock), separators=(",", ":"))
     css = Path("web/studio.css").read_text() + Path("web/home.css").read_text()
     result = page("FormSpud · Build apps with spreadsheet skills", css, script,
-                  embed("library", b64(library.encode())) + embed("wasm", wasm) + embed("shell", b64(shell.encode())))
+                  embed("library", b64(library.encode())) + embed("wasm", wasm) + embed("shell", b64(shell.encode())),
+                  favicon=Path("web/favicon.svg").read_bytes())
     if hosted:
         result = result.replace("connect-src 'none'", "connect-src 'self'", 1)
     return result.encode()
