@@ -35,12 +35,7 @@ Object.assign(paths, {
   image: 'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M17 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
   clear: 'M3 13l11-11 8 8-11 11H9zM8 8l8 8M10 21h11',
 });
-const logo = `<svg width="39" height="41" viewBox="0 0 45 48" fill="none" aria-hidden="true">
-<g stroke="#203f33" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.15">
-<path d="M22 16C20 8 13 14 11 4q10-2 12 10Q24 1 36 3q0 11-13 11" fill="#87bf64"/>
-<path d="M9 22Q12 13 23 13C33 12 36 19 37 24Q45 42 26 44C13 47-3 40 9 22Z" fill="#ffce6b"/>
-<path d="M8 30q2 13 24 11-11 6-21 0-5-5-3-11" fill="#edaf50" stroke="none"/>
-<path d="M16 26v2m12-2v2m-9 3q3 4 6 0" stroke-width="2.5"/><path d="M14 21l1-1m18 15v.5m-19 2h1" stroke="#b47636" stroke-width="1.7"/></g></svg>`;
+const logo = '<img width="42" height="42" alt="" src="data:image/svg+xml;base64,__SPUD_LOGO__">';
 const root = $('#root');
 let p: Project,
   section = 'Schemas',

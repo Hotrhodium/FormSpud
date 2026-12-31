@@ -110,9 +110,9 @@ function showHome() {
  ${bundled.hosted ? `<a class="outline studio-download" download="FormSpud-Studio.html" href="./downloads/FormSpud-Studio.html">${icon('save')} Download Studio</a>` : btn('about', 'About FormSpud', 'info', 'quiet')}</div></header>
  <main>
  <section class="intro"><div class="wrap"><div class="pitch"><h1>Build apps with<br><em>spreadsheet skills.</em></h1>
- <p>Create forms and calculators, then share them as a single HTML file. No account or coding required.</p>
+ <p>Turn formulas and lookup tables into calculators, estimators, and business apps. <span>Share one HTML file that works offline.</span></p>
  <div class="start">${btn('new', 'New project', 'plus', 'primary')}${btn('open', 'Open project', 'open', 'outline')}</div>
- </div>${heroArt()}</div></section>
+ </div><img class="hero-art" alt="" width="568" height="368" src="data:image/svg+xml;base64,__SPUD_HERO__"></div></section>
  <section id="library" class="wrap"><div id="resume"></div><header><h2>Template library</h2>
  <div class="search">${icon('search', 19)}<input type="search" aria-label="Search templates" placeholder="Search templates…" value="${esc(query)}"></div></header>
  <div class="filters"><div class="chips"></div><div class="grow"></div><select aria-label="Difficulty"><option value="">All levels</option>${choice(['Beginner', 'Intermediate', 'Advanced'], level)}</select></div>
@@ -238,9 +238,10 @@ async function homeAction(action: string) {
   if (a === 'learn')
     dialog(
       'How FormSpud works',
-      `<p><b>1. Start from a template</b><br>Try a finished app, then choose Use template to get your own editable copy. Edits in the trial are temporary.</p>
- <p><b>2. Design your app</b><br>Pages organize forms. Each form is a schema. Type text for labels, numbers for inputs or = for a formula. Use Branding for colors and background pictures.</p>
- <p><b>3. Save and share</b><br>Save JSON downloads the editable project. Open it here to keep working. Publish creates an HTML file you can send to customers or host yourself.</p>${btn('close', 'Got it', 'check', 'primary')}`,
+      `<p><b>1. Try a working app</b><br>Change the hours in a service quote and watch the total update. Choose Use template to edit your own copy, or start a new project.</p>
+ <p><b>2. Build the calculations</b><br>Design each grid under Schemas. Type text for labels, numbers for inputs, or = to start a formula. Add lookup tables for rates, arrange grids on pages, and choose your branding.</p>
+ <p><b>3. Keep the project and share the app</b><br>Save JSON downloads your editable project. Publish creates one standalone HTML file. Send it to a customer to use offline or put it on your website.</p>
+ <p>FormSpud is open source and runs in your browser. No account required.</p>${btn('close', 'Got it', 'check', 'primary')}`,
     );
   if (a === 'privacy')
     dialog(
@@ -381,43 +382,6 @@ function manageRecovery() {
 }
 
 // Original vector artwork. Keep the home page usable in a single offline file.
-function heroArt() {
-  return `<svg class="hero-art" viewBox="0 0 510 295" aria-hidden="true" fill="none">
- <defs><pattern id="checks" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#bed6c9" stroke-width="1.2"/></pattern>
- <radialGradient id="fade"><stop offset=".45" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
- <mask id="gridFade"><ellipse cx="254" cy="148" rx="258" ry="150" fill="url(#fade)"/></mask></defs>
- <path d="M0 0H510V295H0Z" mask="url(#gridFade)" fill="url(#checks)"/>
- <g stroke="#214938" stroke-linejoin="round" stroke-linecap="round">
- <g transform="rotate(-9 188 125)" stroke-width="2.6">
- <rect x="84" y="40" width="215" height="161" rx="12" fill="#bcd7b0"/>
- <rect x="78" y="33" width="215" height="161" rx="12" fill="#fffef9"/>
- <path d="M78 66V45q0-12 12-12h191q12 0 12 12v21z" fill="#247152"/>
- <path d="M79 67h213v25H79zM79 92h30v101H90q-11 0-11-11z" stroke="none" fill="#e3f1df"/>
- <path d="M110 66v127m61-127v127m61-127v127M79 92h213M79 117h213M79 142h213M79 167h213" stroke="#9dbbad" stroke-width="1.3"/>
- <path d="M110 92h61v25h-61Z" fill="#b7e4bf" stroke="#22734c" stroke-width="2"/>
- <path d="M168 114h6v6h-6Z" fill="#22734c" stroke="none"/>
- <g stroke="none" fill="#fff7df"><circle cx="96" cy="49" r="3.5"/><circle cx="108" cy="49" r="3.5"/><circle cx="120" cy="49" r="3.5"/></g>
- <path d="M121 131h32m-32 24h21m43-50h31" stroke="#92b0a1" stroke-width="4"/>
- </g>
- <g transform="rotate(6 319 170)" stroke-width="2.7">
- <rect x="223" y="108" width="207" height="148" rx="13" fill="#bedbb8"/>
- <rect x="218" y="101" width="207" height="148" rx="13" fill="white"/>
- <path d="M218 132v-18q0-13 13-13h181q13 0 13 13v18z" fill="#ffda89"/>
- <path d="M238 117h48" stroke-width="5"/><path d="M392 117h14" stroke-width="3"/>
- <path d="M242 151h38m-38 12h57" stroke="#a7c2b4" stroke-width="5"/>
- <path d="M241 185h57v17h-57z" fill="#dceee2" stroke="#abc6b5" stroke-width="1.3"/>
- <path d="M241 218h56" stroke="#287356" stroke-width="10"/>
- <path d="M320 222v-32h17v32z" fill="#ffcb61"/><path d="M346 222v-52h17v52z" fill="#85bc72"/><path d="M372 222v-72h17v72z" fill="#39916b"/>
- </g>
- <path d="M324 43c50-17 76 0 74 37m-14-13 14 15 11-18" stroke-width="3"/>
- <path d="M46 98v15m-7-8h14M455 179v16m-8-8h16M312 265v14m-7-7h14" stroke-width="3"/>
- <path d="M435 46q1 16 15 17-14 2-15 17-2-15-15-17 13-1 15-17zM62 195q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12Z" stroke-width="2" fill="#ffd076"/>
- <ellipse cx="165" cy="257" rx="75" ry="9" stroke="none" fill="#d3e7d4"/>
- <g transform="translate(99 130) rotate(-5 60 65) scale(2.85)">${logo.slice(logo.indexOf('<g'), logo.lastIndexOf('</svg>')).replace('2.15', '1.3')}</g>
- <path d="M190 214q14 4 29-12" stroke-width="3.4"/><path d="M112 211q-14 6-21-5" stroke-width="3.4"/>
- <g transform="rotate(26 223 191)" stroke-width="2.4"><path d="M216 146h14v72l-7 17-7-17z" fill="#ffcb5d"/><path d="M216 153v-8q7-7 14 0v8Z" fill="#f99068"/><path d="M216 218h14l-7 17z" fill="#ffefce"/><path d="M221 230h4" stroke-width="4"/></g>
- </g></svg>`;
-}
 const drawings: Record<string, string> = {
   'house-estimator':
     'M10 39L49 8l39 31-5 6-34-26-34 26z M21 41v40h56V41L49 19z M31 81V53h15v28 M56 49h12v13H56z M65 19V9h10v18',
@@ -436,8 +400,8 @@ const drawings: Record<string, string> = {
   converter: 'M10 64L65 9l22 22-55 55zM21 53l9 9M32 42l6 6M43 31l9 9M54 20l6 6',
 };
 function templateArt(t: Template) {
-  const palette = ['mint', 'peach', 'sky', 'butter', 'sky', 'rose'][catalog.indexOf(t) % 6];
-  return `<div aria-hidden="true" class="sample-art ${palette}"><svg viewBox="0 0 96 96" width="90" height="90" fill="var(--art)" stroke="#233f37" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="${Object.hasOwn(drawings, t.id) ? drawings[t.id] : drawings.invoice}"/></svg><div class="mini-sheet">${t.rows
+  const palette = ['butter', 'sky', 'peach', 'violet', 'peach', 'sky'][catalog.indexOf(t) % 6];
+  return `<div aria-hidden="true" class="sample-art ${palette}"><svg viewBox="0 0 96 96" width="90" height="90" fill="var(--art)" stroke="#17294a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="${Object.hasOwn(drawings, t.id) ? drawings[t.id] : drawings.invoice}"/></svg><div class="mini-sheet">${t.rows
     .slice(0, 3)
     .map(([name, value]) => `<div><span>${esc(name)}</span><b>${esc(value)}</b></div>`)
     .join('')}</div></div>`;

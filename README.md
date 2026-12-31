@@ -7,7 +7,7 @@
   <a href="docs/guide.md">Read the guide</a>
 </p>
 
-**FormSpud turns a form you design on a spreadsheet grid into a single HTML app.** Build a quote calculator, invoice or survey using familiar cell references and formulas. Give the finished file to a customer or put it on your website. They can open it in a browser, enter values and save their work.
+**FormSpud turns spreadsheet formulas and lookup tables into standalone web apps.** Build a project estimator, invoice calculator or inventory tool in a familiar grid. Publish one HTML file and send it to a customer or host it on your website. They can open it in a browser, run calculations and save their work offline.
 
 Studio runs in your browser. You can build and publish offline, without an account or a server. Start with a blank grid or a FormSpud project. Excel and Google Sheets file import is currently unsupported.
 
@@ -18,8 +18,8 @@ Studio runs in your browser. You can build and publish offline, without an accou
 | Live demo | Try this | Editable project |
 | --- | --- | --- |
 | [House Estimator](https://formspud.com/#try/house-estimator) | Add a kitchen under **Rooms** and watch **Estimate** update the flooring chart. | [JSON](examples/HouseEstimator.formspud.json) |
-| [Visitor Survey](https://formspud.com/#try/visitor-survey) | Toggle follow-up and see which answers appear in the response. | [JSON](examples/Survey.formspud.json) |
 | [Invoice Maker](https://formspud.com/#try/invoice) | Add a line item, adjust the tax rate and print the invoice. | [JSON](examples/invoice.formspud.json) |
+| [Service Quote](https://formspud.com/#try/quote) | Price labor, materials and discounts for a job. | [JSON](examples/quote.formspud.json) |
 | [Monthly Budget](https://formspud.com/#try/budget) | Add an expense and see how much of your income remains. | [JSON](examples/budget.formspud.json) |
 
 [Browse all 12 templates →](examples/README.md)

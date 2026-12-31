@@ -1,7 +1,7 @@
 /* Project launcher and template gallery */
 #home {
-  color: #193a30;
-  background: #fffefa;
+  color: #152646;
+  background: #f6f8fc;
   min-height: 100dvh;
 }
 #home .wrap {
@@ -9,8 +9,9 @@
   margin: auto;
 }
 .home-top {
-  background: #fffefa;
-  border-bottom: 1px solid #dfe7df;
+  background: var(--night);
+  color: white;
+  border-bottom: 1px solid #ffffff21;
 }
 .home-top .wrap,
 .wordmark,
@@ -43,41 +44,52 @@
   gap: 8px;
   white-space: nowrap;
   border-radius: 8px;
-  color: var(--deep);
   text-decoration: none;
 }
 .intro {
-  background: linear-gradient(115deg, #f2f8ef, #eef6ea 70%, #edf6ea);
-  border-bottom: 1px solid #dce8db;
+  position: relative;
+  isolation: isolate;
+  color: white;
+  background: radial-gradient(ellipse 55% 130% at 77% 60%, #203c72, transparent), var(--night);
+}
+.intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(#a9c8ff11 1px, transparent 1px),
+    linear-gradient(90deg, #a9c8ff11 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to right, transparent 20%, black 70%);
 }
 .intro .wrap {
   justify-content: space-between;
-  min-height: 354px;
-  gap: 20px;
+  gap: 18px;
 }
 .pitch {
-  padding-block: 40px;
-  min-width: 46%;
+  padding-block: clamp(48px, 4.6vw, 72px);
 }
 .pitch h1 {
-  font-size: clamp(41px, 4.35vw, 64px);
-  line-height: 1.06;
+  font-size: clamp(38px, 4.55vw, 61px);
+  line-height: 1.065;
   letter-spacing: -0.054em;
-  font-weight: 700;
+  font-weight: 750;
 }
 .pitch em {
-  color: #23734f;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  font-size: 1.065em;
+  color: var(--amber);
+  font-style: normal;
 }
 .pitch p {
-  max-width: 452px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: #486155;
-  margin: 17px 0 25px;
+  max-width: 475px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: #d3def4;
+  margin: 19px 0 26px;
+}
+@media (min-width: 1041px) {
+  .pitch p span {
+    display: block;
+  }
 }
 .start {
   gap: 12px;
@@ -89,8 +101,8 @@
 }
 .hero-art {
   width: 47%;
-  max-height: 334px;
-  margin-right: 2.5%;
+  height: auto;
+  margin-block: 24px;
 }
 #library {
   padding: 36px 0 70px;
@@ -102,7 +114,7 @@
 }
 .search {
   position: relative;
-  color: #72857e;
+  color: #566681;
   width: min(314px, 46%);
 }
 .search svg {
@@ -114,7 +126,7 @@
   padding-left: 41px;
   height: 42px;
   border-radius: 9px;
-  color: #294539;
+  color: #152646;
 }
 .filters {
   gap: 16px;
@@ -125,20 +137,20 @@
   flex-wrap: wrap;
 }
 .chips button {
-  border: 1px solid #dce3de;
+  border: 1px solid #dae1ed;
   border-radius: 40px;
   padding: 7px 15px;
   font-size: 13px;
-  color: #496057;
+  color: #42516a;
 }
 .chips button[aria-pressed='true'] {
-  background: #184f3e;
-  border-color: #184f3e;
+  background: var(--night);
+  border-color: var(--night);
   color: white;
 }
 .filters select {
   width: auto;
-  color: #465a51;
+  color: #42516a;
   padding: 7px 12px;
   font-size: 13px;
 }
@@ -151,11 +163,11 @@
   grid-column: 1/-1;
 }
 .template {
-  border: 1px solid #dae3dc;
+  border: 1px solid #dae1ed;
   border-radius: 15px;
   overflow: hidden;
   background: white;
-  box-shadow: 0 2px 4px #25452908;
+  box-shadow: 0 2px 4px #15264608;
   display: flex;
   flex-direction: column;
 }
@@ -174,8 +186,6 @@
   outline-offset: -4px;
 }
 .sample-art {
-  --paper: #deefe5;
-  --art: #96cd98;
   display: flex;
   gap: 5%;
   align-items: center;
@@ -183,29 +193,29 @@
   height: 150px;
   isolation: isolate;
   background-color: var(--paper);
-  background-image: radial-gradient(#14413417 0.8px, transparent 1px);
+  background-image: radial-gradient(#15264617 0.8px, transparent 1px);
   background-size: 14px 14px;
 }
+.sample-art.violet {
+  --paper: #eae6ff;
+  --art: #b7a7fa;
+}
 .sample-art.peach {
-  --paper: #fff0d9;
-  --art: #ffbc78;
+  --paper: #ffe6d9;
+  --art: #ff9c75;
 }
 .sample-art.sky {
   --paper: #e4ecfb;
   --art: #a8bef1;
 }
 .sample-art.butter {
-  --paper: #fcf4d3;
-  --art: #ffcb60;
-}
-.sample-art.rose {
-  --paper: #f4e8f4;
-  --art: #dea9d6;
+  --paper: #fff0c2;
+  --art: #ffc34c;
 }
 .sample-art svg {
   transform: rotate(-9deg);
   width: 21%;
-  filter: drop-shadow(3px 4px 0 #14352b21);
+  filter: drop-shadow(3px 4px 0 #15264621);
   transition: transform 0.2s;
 }
 .cover:hover svg {
@@ -213,14 +223,14 @@
 }
 .mini-sheet {
   width: 54%;
-  border: 1.6px solid #345448;
+  border: 1.6px solid #152646;
   border-radius: 9px;
   overflow: hidden;
   background: white;
-  box-shadow: 3px 4px #243e3224;
+  box-shadow: 3px 4px #15264624;
   transform: rotate(3deg);
   font-size: 12px;
-  color: #254336;
+  color: #152646;
 }
 .mini-sheet > div {
   display: flex;
@@ -229,7 +239,7 @@
   gap: 4px;
 }
 .mini-sheet > div + div {
-  border-top: 1px solid #dbe2de;
+  border-top: 1px solid #dae1ed;
 }
 .mini-sheet > div:last-child {
   background: var(--paper);
@@ -251,12 +261,12 @@
   letter-spacing: -0.55px;
 }
 .summary small {
-  color: #55695d;
+  color: #566681;
   font-size: 12px;
 }
 .summary p {
   margin: 6px 0 18px;
-  color: #576961;
+  color: #566681;
   flex: 1;
 }
 .summary footer {
@@ -274,7 +284,7 @@
   border-top: 1px solid var(--line);
   padding: 18px 0;
   flex-wrap: wrap;
-  color: #55695d;
+  color: #566681;
   font-size: 13px;
 }
 #home > footer span {
@@ -287,13 +297,13 @@
   padding: 12px 18px;
   gap: 6px;
   flex-wrap: wrap;
-  background: #f7faf5;
+  background: #f6f8fc;
   overflow-wrap: anywhere;
 }
 .trial {
   padding: 10px 4vw;
   gap: 8px;
-  background: #edf6e9;
+  background: #ffedbb;
   flex-wrap: wrap;
 }
 .trial b {
@@ -387,7 +397,8 @@
 }
 @media (max-width: 610px) {
   .hero-art {
-    display: none;
+    width: min(90%, 315px);
+    margin: 0 0 17px;
   }
   .cards {
     grid-template-columns: 1fr;
@@ -405,6 +416,14 @@
   }
   .intro .wrap {
     min-height: 0;
+    flex-direction: column;
+    gap: 0;
+  }
+  .pitch {
+    padding-bottom: 16px;
+  }
+  .pitch p {
+    margin: 14px 0 18px;
   }
   .start button {
     padding: 10px;
@@ -443,16 +462,14 @@
   }
 }
 
-.home-top .studio-download:hover {
-  background: var(--soft);
-}
 @media (max-width: 360px) {
   .wordmark {
     font-size: 18px;
     gap: 3px;
   }
-  .wordmark svg {
+  .wordmark img {
     width: 30px;
+    height: 30px;
   }
   .studio-download svg {
     display: none;
@@ -472,7 +489,8 @@
 #home .repo:hover {
   text-decoration: underline;
 }
-.home-top .repo {
+#home .home-top .repo {
+  color: white;
   padding: 8px;
   white-space: nowrap;
 }

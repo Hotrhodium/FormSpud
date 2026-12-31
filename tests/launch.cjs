@@ -63,16 +63,28 @@ async function test() {
       await (await task).saveAs(path.join(out, file));
     };
     const go = (file) => page.goto(pathToFileURL(path.join(out, file)).href);
+    const checkArtwork = async () => {
+      for (const selector of ['.wordmark img', '.hero-art']) {
+        const image = loc(selector);
+        await image.evaluate((el) => el.decode());
+        assert.match(await image.getAttribute('src'), /^data:image\/svg\+xml;base64,/);
+      }
+    };
     await page.goto(origin);
     await loc('[data-template=invoice]').waitFor();
     assert.equal(await loc('.template').count(), entries.length);
     assert.equal(requests.filter((u) => u.endsWith('.formspud.json')).length, 0);
     assert.ok(await loc('a[download]').evaluate((el) => el.clientWidth >= el.scrollWidth));
+    await checkArtwork();
     await page.screenshot({ path: path.join(out, 'home.png') });
     await save('offline.html', () => page.click('a[download]'));
     assert.ok(
       fs.readFileSync(path.join(out, 'offline.html')).equals(fs.readFileSync('dist/index.html')),
     );
+    await go('offline.html');
+    await checkArtwork();
+    await page.goto(origin);
+    await loc('[data-template=invoice]').waitFor();
     await page.setViewportSize({ width: 390, height: 820 });
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     await loc('.search input').fill('charts');

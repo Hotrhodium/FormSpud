@@ -80,6 +80,10 @@ The compact clipboard reader uses original TypeScript and the browser paste even
 
 Rust path remapping and the binary check use the existing compiler and Python standard library. The HTTP-only redirect uses an original JavaScript module with no imported code. The new crawler policy is plain text. No new external packages or artwork were added. See [hosting](../docs/hosting.md#cloudflare-deployment) for the two route configurations and [development](../docs/development.md#check-a-release) for verification steps.
 
+## FormSpud 1.1.2 · Studio design
+
+The navy and amber theme, potato mascot, spreadsheet illustration and repository banner are original FormSpud artwork under Apache-2.0. Studio embeds the local SVGs from `web/` in both editions. Documentation screenshots use the bundled House Estimator. No third-party fonts, illustrations, libraries or network services were added.
+
 ## Rechecking
 
 1. Inspect the lockfiles and compare `cargo tree --locked --target wasm32-unknown-unknown` with the previous release.

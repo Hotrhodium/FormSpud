@@ -1,4 +1,4 @@
-const release = '1.1.1';
+const release = '1.1.2';
 function compatibleRelease(v: unknown) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
   const [major, minor] = release.split('.').map(Number);

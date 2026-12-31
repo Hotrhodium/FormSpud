@@ -31,35 +31,6 @@
     "version": 2
   },
   {
-    "id": "visitor-survey",
-    "name": "Visitor Survey",
-    "category": "Forms",
-    "description": "Collect feedback and ask for an email only when needed.",
-    "level": "Beginner",
-    "tags": [
-      "Survey",
-      "Feedback",
-      "Conditional fields",
-      "Workflows"
-    ],
-    "file": "Survey",
-    "rows": [
-      [
-        "Experience",
-        "Excellent"
-      ],
-      [
-        "Follow up",
-        "Yes"
-      ],
-      [
-        "Review answers",
-        "→"
-      ]
-    ],
-    "version": 1
-  },
-  {
     "id": "invoice",
     "name": "Invoice Maker",
     "category": "Business",
@@ -88,29 +59,29 @@
     "version": 1
   },
   {
-    "id": "paint",
-    "name": "Paint Calculator",
-    "category": "Calculators",
-    "description": "Plan paint quantities and cost for a room.",
+    "id": "quote",
+    "name": "Service Quote",
+    "category": "Business",
+    "description": "Price labor, materials and discounts for a job.",
     "level": "Beginner",
     "tags": [
-      "Construction",
-      "Materials",
-      "Home improvement"
+      "Estimate",
+      "Contractor",
+      "Construction"
     ],
-    "file": "paint",
+    "file": "quote",
     "rows": [
       [
-        "Wall area",
-        "800 sq ft"
+        "Labor",
+        "$600"
       ],
       [
-        "Coats",
-        "2"
+        "Materials",
+        "$250"
       ],
       [
-        "Paint needed",
-        "4.57 gal"
+        "Quote total",
+        "$765"
       ]
     ],
     "version": 1
@@ -145,113 +116,29 @@
     "version": 1
   },
   {
-    "id": "inspection",
-    "name": "Site Inspection",
-    "category": "Forms",
-    "description": "Run a safety checklist and export a site report.",
+    "id": "paint",
+    "name": "Paint Calculator",
+    "category": "Calculators",
+    "description": "Plan paint quantities and cost for a room.",
     "level": "Beginner",
     "tags": [
-      "Checklist",
-      "Operations",
-      "Workflows"
+      "Construction",
+      "Materials",
+      "Home improvement"
     ],
-    "file": "inspection",
+    "file": "paint",
     "rows": [
       [
-        "Exits clear",
-        "Yes"
+        "Wall area",
+        "800 sq ft"
       ],
       [
-        "Tools stored",
-        "Yes"
+        "Coats",
+        "2"
       ],
       [
-        "Status",
-        "Complete"
-      ]
-    ],
-    "version": 1
-  },
-  {
-    "id": "quote",
-    "name": "Service Quote",
-    "category": "Business",
-    "description": "Price labor, materials and discounts for a job.",
-    "level": "Beginner",
-    "tags": [
-      "Estimate",
-      "Contractor",
-      "Construction"
-    ],
-    "file": "quote",
-    "rows": [
-      [
-        "Labor",
-        "$600"
-      ],
-      [
-        "Materials",
-        "$250"
-      ],
-      [
-        "Quote total",
-        "$765"
-      ]
-    ],
-    "version": 1
-  },
-  {
-    "id": "tip",
-    "name": "Tip & Bill Split",
-    "category": "Finance",
-    "description": "Split a restaurant bill and tip between friends.",
-    "level": "Beginner",
-    "tags": [
-      "Dining",
-      "Personal",
-      "Calculator"
-    ],
-    "file": "tip",
-    "rows": [
-      [
-        "Bill",
-        "$120"
-      ],
-      [
-        "Tip",
-        "$24"
-      ],
-      [
-        "Per person",
-        "$36"
-      ]
-    ],
-    "version": 1
-  },
-  {
-    "id": "event",
-    "name": "Event Planner",
-    "category": "Planning",
-    "description": "Budget for food, a venue and event extras.",
-    "level": "Beginner",
-    "tags": [
-      "Budgeting",
-      "Hospitality",
-      "Guests"
-    ],
-    "file": "event",
-    "rows": [
-      [
-        "Guests",
-        "50"
-      ],
-      [
-        "Per guest",
-        "$40"
-      ],
-      [
-        "Total cost",
-        "$2,000"
+        "Paint needed",
+        "4.57 gal"
       ]
     ],
     "version": 1
@@ -313,6 +200,34 @@
     "version": 1
   },
   {
+    "id": "event",
+    "name": "Event Planner",
+    "category": "Planning",
+    "description": "Budget for food, a venue and event extras.",
+    "level": "Beginner",
+    "tags": [
+      "Budgeting",
+      "Hospitality",
+      "Guests"
+    ],
+    "file": "event",
+    "rows": [
+      [
+        "Guests",
+        "50"
+      ],
+      [
+        "Per guest",
+        "$40"
+      ],
+      [
+        "Total cost",
+        "$2,000"
+      ]
+    ],
+    "version": 1
+  },
+  {
     "id": "converter",
     "name": "Length Converter",
     "category": "Calculators",
@@ -336,6 +251,91 @@
       [
         "Meters",
         "3.6576"
+      ]
+    ],
+    "version": 1
+  },
+  {
+    "id": "tip",
+    "name": "Tip & Bill Split",
+    "category": "Finance",
+    "description": "Split a restaurant bill and tip between friends.",
+    "level": "Beginner",
+    "tags": [
+      "Dining",
+      "Personal",
+      "Calculator"
+    ],
+    "file": "tip",
+    "rows": [
+      [
+        "Bill",
+        "$120"
+      ],
+      [
+        "Tip",
+        "$24"
+      ],
+      [
+        "Per person",
+        "$36"
+      ]
+    ],
+    "version": 1
+  },
+  {
+    "id": "inspection",
+    "name": "Site Inspection",
+    "category": "Forms",
+    "description": "Run a safety checklist and export a site report.",
+    "level": "Beginner",
+    "tags": [
+      "Checklist",
+      "Operations",
+      "Workflows"
+    ],
+    "file": "inspection",
+    "rows": [
+      [
+        "Exits clear",
+        "Yes"
+      ],
+      [
+        "Tools stored",
+        "Yes"
+      ],
+      [
+        "Status",
+        "Complete"
+      ]
+    ],
+    "version": 1
+  },
+  {
+    "id": "visitor-survey",
+    "name": "Visitor Survey",
+    "category": "Forms",
+    "description": "Collect feedback and ask for an email only when needed.",
+    "level": "Beginner",
+    "tags": [
+      "Survey",
+      "Feedback",
+      "Conditional fields",
+      "Workflows"
+    ],
+    "file": "Survey",
+    "rows": [
+      [
+        "Experience",
+        "Excellent"
+      ],
+      [
+        "Follow up",
+        "Yes"
+      ],
+      [
+        "Review answers",
+        "→"
       ]
     ],
     "version": 1

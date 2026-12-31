@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 568 368" fill="none" font-family="Arial, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+  <!-- A selected spreadsheet formula -->
+  <g transform="translate(29 51) rotate(-6)">
+    <rect x="4" y="9" width="296" height="225" rx="15" fill="#07152e" opacity=".6"/>
+    <rect width="296" height="225" rx="15" fill="#f1f5ff" stroke="#091732" stroke-width="3"/>
+    <rect x="12" y="12" width="272" height="36" rx="7" fill="white" stroke="#c8d4ea"/>
+    <text x="23" y="37" font-size="21" fill="#425d9b" font-family="Georgia,serif" font-style="italic">fx</text>
+    <path d="M52 18v23" stroke="#d6dff0"/>
+    <text x="65" y="37" font-family="monospace" font-size="19" font-weight="bold" fill="#152953">=B2 * B3</text>
+    <path d="M12 59H284V212H12Z" fill="#e3eafa"/>
+    <path d="M44 84H284V212H44Z" fill="white"/>
+    <path d="M12 59H284V212H12ZM12 84H284M12 116H284M12 148H284M12 180H284M44 59V212M154 59V212M229 59V212" stroke="#bdcae3"/>
+    <g font-size="13" fill="#425578" text-anchor="middle" font-weight="bold">
+      <text x="99" y="76">A</text><text x="191" y="76">B</text><text x="256" y="76">C</text>
+      <text x="28" y="105">1</text><text x="28" y="137">2</text><text x="28" y="169">3</text><text x="28" y="201">4</text>
+    </g>
+    <path d="M154 116h75v64h-75z" fill="#e7eeff" stroke="#5274c9" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M154 180h75v32h-75z" fill="#ffeba8" stroke="#e99900" stroke-width="2.5"/>
+    <path d="M225 208h8v8h-8z" fill="#f9a914"/>
+    <g font-size="15" fill="#1b3159">
+      <text x="55" y="105" font-weight="bold">Project</text>
+      <text x="55" y="137">Hours</text><text x="55" y="169">Rate</text><text x="55" y="201" font-weight="bold">Total</text>
+      <g text-anchor="end" font-weight="bold">
+        <text x="218" y="137">40</text><text x="218" y="169">$60</text><text x="218" y="201">$2,400</text>
+      </g>
+    </g>
+  </g>
+  <!-- Export path -->
+  <g stroke="#ffc34c" stroke-width="4">
+    <path d="M357 55Q423 29 451 98" stroke-dasharray="6 10"/>
+    <path d="M433 91l20 12 5-22M20 101l-12-5M24 83l-9-13M176 297l-14 11M198 307l-6 17"/>
+  </g>
+  <path d="M512 42q1 18 17 19-16 2-17 19-3-17-18-19 15-2 18-19M110 297q1 12 11 13-10 2-11 13-2-11-12-13 10-1 12-13" fill="#ffcb61"/>
+  <!-- Standalone app -->
+  <g transform="translate(281 118) rotate(4)">
+    <rect x="1" y="9" width="232" height="211" rx="16" fill="#06132e" opacity=".55"/>
+    <rect width="232" height="211" rx="16" fill="#fffdf7" stroke="#0b1935" stroke-width="3"/>
+    <path d="M1.5 42V16Q2 2 16 1.5H216Q230 2 230.5 16V42Z" fill="#ffca5a"/>
+    <g fill="#1b2b49">
+      <circle cx="19" cy="22" r="4"/><circle cx="32" cy="22" r="4"/><circle cx="45" cy="22" r="4"/>
+      <text x="74" y="27" font-size="16" font-weight="bold">Estimate.html</text>
+      <text x="21" y="74" font-size="14" font-weight="bold" fill="#5a6a85">Project estimate</text>
+      <text x="19" y="114" font-size="37" font-weight="bold" letter-spacing="-1">$2,400</text>
+    </g>
+    <path d="M23 133h183M23 161h183M23 189h183" stroke="#dde4f1" stroke-width="1.5"/>
+    <g fill="#7898ea">
+      <rect x="24" y="167" width="21" height="22" rx="3"/><rect x="54" y="152" width="21" height="37" rx="3"/>
+      <rect x="84" y="158" width="21" height="31" rx="3"/><rect x="114" y="140" width="21" height="49" rx="3"/>
+      <rect x="144" y="122" width="21" height="67" rx="3" fill="#ffb625"/>
+    </g>
+  </g>
+  <g transform="translate(425 208) rotate(-9 65 65)">
+    <g transform="translate(-10 25) rotate(-21 12 56) scale(.91 .84)" stroke="#101d38" stroke-width="3">
+      <rect width="23" height="106" rx="5" fill="#ffbb2f"/>
+      <path d="M0 19V5Q0 0 5 0H18Q23 0 23 5V19Z" fill="#ff9480"/>
+      <path d="M0 16H23V27H0Z" fill="#d9e5fb"/>
+      <path d="M8 31V99" stroke="#ffeb94" stroke-width="5"/>
+      <path d="M0 104h23l-11.5 25Z" fill="#ffe5ab"/>
+      <path d="M8 121h7l-3.5 8z" fill="#101d38"/>
+    </g>
+    <g transform="scale(2.08)"><!--MASCOT--></g>
+    <ellipse cx="7" cy="91" rx="12" ry="11" fill="#ffcf5c" stroke="#101d38" stroke-width="4"/>
+  </g>
+</svg>

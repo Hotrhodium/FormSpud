@@ -1,3 +1,79 @@
+/* Only Studio loads this palette. Published apps keep their own brand settings. */
+:where(#root, #home, dialog, .trial) {
+  --night: #101d38;
+  --amber: #ffc34c;
+  --green: #244c98;
+  --deep: #16356c;
+  --mint: #e6eeff;
+  --line: #dae1ed;
+  --muted: #566681;
+  --soft: #f6f8fc;
+  --accent: #345fc0;
+  color: #182a4a;
+  button:hover,
+  .icon:hover,
+  .custom:hover {
+    background: #edf2fc;
+  }
+  button:focus-visible,
+  summary:focus-visible {
+    outline-color: var(--accent);
+  }
+  .primary {
+    border-color: var(--deep);
+  }
+  .primary:hover {
+    background: var(--deep);
+  }
+  .outline,
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    border-color: #c6d0e0;
+  }
+  .icon,
+  .quiet {
+    color: #42516a;
+  }
+  .icon.on {
+    background: var(--mint);
+  }
+}
+.top .quiet,
+.home-top .quiet {
+  color: #e1eaff;
+}
+.top .outline,
+:is(.home-top, .intro) .outline {
+  color: white;
+  border-color: #7485a6;
+  background: #ffffff06;
+}
+.top button:hover,
+.home-top button:hover,
+:is(.home-top, .intro) .outline:hover {
+  background: #ffffff19;
+}
+.top .primary,
+.intro .primary {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--night);
+}
+.top .primary:hover,
+.intro .primary:hover {
+  background: #ffd477;
+}
+.top :focus-visible,
+.home-top :focus-visible,
+.start :focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.top .project:before,
+.top .tools i {
+  background: #ffffff40;
+}
 #root {
   height: 100dvh;
   overflow: hidden;
@@ -8,7 +84,8 @@
 }
 .top {
   height: var(--top);
-  border-bottom: 1px solid var(--line);
+  background: var(--night);
+  color: white;
   padding: 0 24px 0 20px;
   gap: 0;
   justify-content: start;
@@ -20,7 +97,7 @@
   min-width: calc(var(--side) - 20px);
   font-size: 23px;
   letter-spacing: -1px;
-  color: #173f32;
+  color: white;
 }
 .brand b {
   font-weight: 750;
@@ -76,14 +153,14 @@
   gap: 21px;
   width: var(--side);
   padding: 26px 13px 13px;
-  background: #f8faf9;
+  background: #f6f8fc;
   border-right: 1px solid var(--line);
   overflow: auto;
 }
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 1.15px;
-  color: #707c76;
+  color: #566681;
   font-weight: 650;
   font-size: 11px;
   display: flex;
@@ -101,7 +178,7 @@
   justify-content: start;
   gap: 11px;
   margin: 2px 0;
-  color: #43524b;
+  color: #42516a;
   height: 40px;
 }
 .sidebar nav svg {
@@ -109,8 +186,8 @@
   height: 18px;
 }
 .sidebar nav .active {
-  background: #dfefe6;
-  color: #155a42;
+  background: #ffedbb;
+  color: #16356c;
   font-weight: 600;
 }
 .sidebar .schemaList {
@@ -133,15 +210,15 @@
   text-overflow: ellipsis;
 }
 .schemaList button:not(.chosen) svg {
-  color: #6c7972;
+  color: #566681;
 }
 .schemaList button .grow,
 .schemaList .chosen svg:last-child {
   margin-left: auto;
 }
 .sidebar .schemaList .chosen {
-  background: #e3f1e9;
-  color: #165d44;
+  background: #ecf2ff;
+  color: #16356c;
   font-weight: 600;
 }
 .sidebar .schemaList .chosen svg:last-child {
@@ -189,7 +266,7 @@
   overflow: hidden;
 }
 .sheetHeader .icon[title='Schema settings'] {
-  color: #71817a;
+  color: #566681;
 }
 .sheetHeader .icon[title='Schema settings'] svg {
   width: 15px;
@@ -200,8 +277,8 @@
 .badge {
   font-size: 12px;
   padding: 4px 9px;
-  color: #26634f;
-  background: #eaf4ee;
+  color: #16356c;
+  background: #ecf2ff;
   gap: 6px;
   border-radius: 6px;
   margin-left: 5px;
@@ -259,7 +336,7 @@
   height: 43px;
   padding: 0;
   gap: 0;
-  border-bottom: 1px solid #d4ddd8;
+  border-bottom: 1px solid #dae1ed;
 }
 .formula strong {
   display: grid;
@@ -273,7 +350,7 @@
 .formula em,
 .eq button,
 .fx {
-  color: #76837d;
+  color: #566681;
   font:
     italic 17px Georgia,
     serif;
@@ -295,22 +372,22 @@
   flex: 1;
   overflow: auto;
   outline: none;
-  scrollbar-color: #cdd6d1 #fafbfa;
+  scrollbar-color: #c5cee0 #f6f8fc;
   scrollbar-width: thin;
   user-select: none;
 }
 .canvas .sheet {
   cursor: cell;
-  --line: #e1e6e4;
+  --line: #dae1ed;
 }
 .sheet th {
   font-size: 12px;
   font-weight: 500;
-  background: #f5f7f6;
-  color: #69766f;
+  background: #f6f8fc;
+  color: #566681;
   position: sticky;
-  border-right: 1px solid #d9e0dc;
-  border-bottom: 1px solid #d9e0dc;
+  border-right: 1px solid #dae1ed;
+  border-bottom: 1px solid #dae1ed;
 }
 .sheet thead th {
   top: 0;
@@ -331,8 +408,8 @@
   right: 5px;
   bottom: 5px;
   border: 6px solid transparent;
-  border-right-color: #c0ccc5;
-  border-bottom-color: #c0ccc5;
+  border-right-color: #c5cee0;
+  border-bottom-color: #c5cee0;
 }
 th i {
   display: block;
@@ -354,8 +431,8 @@ th i[data-resize^='y'] {
   cursor: row-resize;
 }
 .sheet th.mark {
-  background: #d9efe2;
-  color: #125e40;
+  background: #e2ebff;
+  color: #16356c;
   font-weight: 600;
 }
 .sheet td span {
@@ -367,11 +444,11 @@ th i[data-resize^='y'] {
 .sheet td span svg {
   float: right;
   margin-top: 2px;
-  color: #67766f;
+  color: #566681;
 }
 .sheet td.selected {
   z-index: 2;
-  outline: 2px solid #16875a;
+  outline: 2px solid #2f5dba;
   outline-offset: -1px;
 }
 .sheet td.selected:after {
@@ -379,13 +456,13 @@ th i[data-resize^='y'] {
   position: absolute;
   width: 7px;
   height: 7px;
-  background: #16875a;
+  background: #2f5dba;
   border: 1px solid white;
   right: -5px;
   bottom: -5px;
 }
 .sheet td.inRange {
-  box-shadow: inset 0 0 0 500px #13885218;
+  box-shadow: inset 0 0 0 500px #2f5dba18;
 }
 .status {
   height: 41px;
@@ -427,7 +504,7 @@ th i[data-resize^='y'] {
 }
 .inspector header b {
   color: var(--green);
-  background: #e6f3eb;
+  background: #ecf2ff;
   font-size: 12px;
   padding: 4px 9px;
   border-radius: 5px;
@@ -443,7 +520,7 @@ th i[data-resize^='y'] {
   margin-bottom: 11px;
 }
 .inspector .field > span {
-  color: #48534f;
+  color: #42516a;
 }
 .toggle,
 .validation {
@@ -458,7 +535,7 @@ th i[data-resize^='y'] {
 .toggle [role='switch'] {
   padding: 0;
   border-radius: 16px;
-  background: #c6d0ca;
+  background: #c5cee0;
   width: 32px;
   height: 19px;
   justify-content: start;
@@ -473,7 +550,7 @@ th i[data-resize^='y'] {
   transform: translateX(2px);
 }
 .toggle [aria-checked='true'] {
-  background: #218358;
+  background: #2f5dba;
 }
 .toggle [aria-checked='true']:before {
   transform: translateX(15px);
@@ -484,7 +561,7 @@ th i[data-resize^='y'] {
 .fx {
   font-size: 15px;
   padding: 1px 5px;
-  color: #84908a;
+  color: #7a89a5;
 }
 .live,
 .eq button {
@@ -494,13 +571,13 @@ th i[data-resize^='y'] {
   font-size: 13px;
   padding: 6px 0;
   margin-top: 9px;
-  color: #45574d;
+  color: #42516a;
   width: 100%;
 }
 .eq {
   display: flex;
   align-items: center;
-  border: 1px solid #d4dcd8;
+  border: 1px solid #dae1ed;
   border-radius: 6px;
 }
 .eq input:not([type='checkbox']),
@@ -515,11 +592,11 @@ th i[data-resize^='y'] {
 }
 .result {
   font-size: 12px;
-  color: #748078;
+  color: #566681;
   margin-top: 7px;
 }
 .result strong {
-  color: #24583f;
+  color: #16356c;
   margin-left: 4px;
 }
 .palette {
@@ -535,7 +612,7 @@ th i[data-resize^='y'] {
   width: 26px;
   height: auto;
   padding: 0;
-  border: 1px solid #132d2320;
+  border: 1px solid #15264620;
   color: var(--green);
 }
 .palette .picked {
@@ -545,7 +622,7 @@ th i[data-resize^='y'] {
 .listpage {
   flex: 1;
   overflow: auto;
-  background: #fafbfaff;
+  background: #f6f8fcff;
   padding: 38px 5vw;
 }
 .listpage > div {
@@ -561,7 +638,7 @@ th i[data-resize^='y'] {
   color: var(--muted);
 }
 .slot b {
-  color: #23332a;
+  color: #152646;
 }
 .slot span {
   overflow: hidden;
@@ -649,16 +726,16 @@ th i[data-resize^='y'] {
   }
 }
 .canvas .sheet td.ref-target {
-  outline: 2px dashed #286bce;
+  outline: 2px dashed #b26300;
   outline-offset: -2px;
-  box-shadow: inset 0 0 0 500px #287bde18;
+  box-shadow: inset 0 0 0 500px #ffb32330;
 }
 .sheet td.copied:before {
   content: '';
   position: absolute;
   inset: 2px;
   pointer-events: none;
-  border: 0 dashed #188763;
+  border: 0 dashed #2f5dba;
 }
 .sheet .copied.north:before {
   border-top-width: 2px;
@@ -735,7 +812,7 @@ dialog:has(.branding) {
   font-size: 13px;
 }
 .tone > div {
-  border: 1px solid #d4dcd8;
+  border: 1px solid #dae1ed;
   border-radius: 6px;
   padding: 4px 7px;
   gap: 6px;
@@ -789,7 +866,7 @@ dialog:has(.branding) {
   overflow: hidden;
   border: 1px solid var(--line);
   font-size: 13px;
-  box-shadow: 0 3px 9px #17342809;
+  box-shadow: 0 3px 9px #15264609;
 }
 .mock > div {
   background: var(--app-header);
@@ -873,10 +950,10 @@ dialog:has(.branding) {
   align-items: center;
   gap: 4px;
   padding: 8px 2px;
-  color: #475850;
+  color: #42516a;
   font-size: 12px;
   font-weight: 500;
-  border: 1px solid #d4dcd8;
+  border: 1px solid #dae1ed;
   border-radius: 6px;
 }
 .slot-alignment span:hover {
@@ -932,7 +1009,7 @@ dialog:has(.branding) {
   color: var(--green);
 }
 .flow-node b {
-  color: #23332a;
+  color: #152646;
 }
 .flow-node div {
   min-width: 0;
@@ -1012,7 +1089,7 @@ dialog:has(.flow-editor) {
   padding: 5px 12px;
   font-size: 13px;
   overflow-wrap: anywhere;
-  border-top: 1px solid #eef1ef;
+  border-top: 1px solid #f0f3f9;
 }
 .map-row label {
   display: flex;
@@ -1303,7 +1380,7 @@ dialog:has(.chart-editor) footer {
   max-height: calc(100dvh - 395px);
   min-height: 110px;
   margin: 16px 0 8px;
-  border: 1px solid #d3dfd9;
+  border: 1px solid #dae1ed;
   border-radius: 8px;
 }
 .data-scroll table {
@@ -1332,13 +1409,13 @@ dialog:has(.chart-editor) footer {
   color: var(--muted);
   font-weight: 500;
   font-size: 13px;
-  background: #f6f9f7;
+  background: #f6f8fc;
 }
 .data-scroll thead th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #eef5f0;
+  background: #ecf2ff;
   color: var(--deep);
   height: 60px;
 }
@@ -1372,7 +1449,7 @@ dialog:has(.chart-editor) footer {
 }
 .data-scroll table .computed {
   padding: 8px 12px;
-  background: #f6faf8;
+  background: #f6f8fc;
   color: var(--deep);
 }
 .column-actions {

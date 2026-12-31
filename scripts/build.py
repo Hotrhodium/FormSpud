@@ -129,7 +129,12 @@ shell = page("<!--TITLE-->", "", compile_ts("runtime", RUNTIME) + """
 const {project,doc}=JSON.parse(utf.decode(decode(encoded('payload'))));
 player($('#root'),project,doc);""",
              embed("wasm", "<!--WASM-->") + embed("payload", "<!--DATA-->") + embed("shell", "<!--SHELL-->"))
+# Inline the original artwork for both hosted and file:// Studio before hashing the script.
+logo = Path("web/favicon.svg").read_bytes()
+mark = logo.split(b">", 1)[1].split(b"</svg>")[0]
+hero = Path("web/hero.svg").read_bytes().replace(b"<!--MASCOT-->", mark)
 script = compile_ts("studio", STUDIO)
+script = script.replace("__SPUD_LOGO__", b64(logo)).replace("__SPUD_HERO__", b64(hero))
 catalog = json.loads(Path("examples/catalog.json").read_text())
 projects = {}
 files = {}
@@ -169,7 +174,11 @@ def studio(hosted):
     css = Path("web/studio.css").read_text() + Path("web/home.css").read_text()
     result = page("FormSpud · Build apps with spreadsheet skills", css, script,
                   embed("library", b64(library.encode())) + embed("wasm", wasm) + embed("shell", b64(shell.encode())),
-                  favicon=Path("web/favicon.svg").read_bytes())
+                  favicon=logo)
+    result = result.replace("<title>", '<meta name="theme-color" content="#101d38">'
+                            '<meta name="description" content="Build calculators, estimators, and business apps '
+                            'with spreadsheet formulas and lookup tables. Publish a single HTML file that works '
+                            'offline. Free and open source."><title>', 1)
     if hosted:
         result = result.replace("connect-src 'none'", "connect-src 'self'", 1)
     return result.encode()

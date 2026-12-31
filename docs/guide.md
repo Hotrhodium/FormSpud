@@ -64,7 +64,7 @@ The editor uses starting entries when available. Values marked **Sample data** o
 
 ### Enter formulas and copy cells
 
-Select a cell and type `=`. Click a cell or use the arrow keys. The blue outline tracks the reference while the green selection stays on the destination. Moving again replaces the current reference. Type an operator such as `+` and pick a second operand. Press **Enter** to apply, **Tab** to apply and move across, or **Escape** to cancel. This works in the formula bar and the inspector's single-line equation field.
+Select a cell and type `=`. Click a cell or use the arrow keys. The dashed amber outline tracks the reference while the solid blue outline stays on the destination. Moving again replaces the current reference. Type an operator such as `+` and pick a second operand. Press **Enter** to apply, **Tab** to apply and move across, or **Escape** to cancel. This works in the formula bar and the inspector's single-line equation field.
 
 Press **F4** to cycle the current address through the four lock combinations. Dollar signs can also be typed directly.
 
