@@ -1,12 +1,13 @@
 {
   "name": "formspud",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "license": "Apache-2.0",
   "scripts": {
     "build": "python3 scripts/build.py",
     "preview:site": "npm run build && npx --yes wrangler@4.173.1 dev --local",
     "deploy:check": "npm run build && npx --yes wrangler@4.173.1 deploy --dry-run",
+    "deploy:redirect": "npx --yes wrangler@4.173.1 deploy --config wrangler.redirect.jsonc",
     "deploy": "npm run build && npx --yes wrangler@4.173.1 deploy"
   },
   "devDependencies": {

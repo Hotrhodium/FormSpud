@@ -8,7 +8,7 @@
     "not_found_handling": "none"
   },
   "routes": [
-    { "pattern": "formspud.com/*", "zone_name": "formspud.com" },
-    { "pattern": "www.formspud.com/*", "zone_name": "formspud.com" }
+    { "pattern": "https://formspud.com/*", "zone_name": "formspud.com" },
+    { "pattern": "https://www.formspud.com/*", "zone_name": "formspud.com" }
   ]
 }

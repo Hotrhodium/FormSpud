@@ -76,6 +76,10 @@ The table editor, global calculations, grid operations, clipboard reader and for
 
 The compact clipboard reader uses original TypeScript and the browser paste event. The change adds no dependencies or external assets. The regression tests use synthetic examples. A separate local Chrome check replayed a user-supplied clipboard capture. The capture and recovered calculator are excluded from the repository and site.
 
+## FormSpud 1.1.1 · Build privacy and hosting
+
+Rust path remapping and the binary check use the existing compiler and Python standard library. The HTTP-only redirect uses an original JavaScript module with no imported code. The new crawler policy is plain text. No new external packages or artwork were added. See [hosting](../docs/hosting.md#cloudflare-deployment) for the two route configurations and [development](../docs/development.md#check-a-release) for verification steps.
+
 ## Rechecking
 
 1. Inspect the lockfiles and compare `cargo tree --locked --target wasm32-unknown-unknown` with the previous release.

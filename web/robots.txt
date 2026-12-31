@@ -1,0 +1,8 @@
+# Welcome to FormSpud!
+# Search engines, archivists, AI crawlers and curious bots are welcome.
+# Feel free to explore our public pages, templates and downloads.
+# Please be gentle with request rates. Happy crawling!
+# Source code lives at https://github.com/Hotrhodium/FormSpud
+
+User-agent: *
+Allow: /

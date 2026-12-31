@@ -32,6 +32,7 @@ The [prebuilt HTML](../dist/index.html) works without development tools. For cha
 rustup target add wasm32-unknown-unknown
 npm ci --ignore-scripts
 python3 scripts/build.py
+node tests/hosting.mjs
 cargo test --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 ```
@@ -47,6 +48,8 @@ Run `node tests/workflows.cjs` with the same tools for workflow testing. It star
 Run `node tests/launch.cjs` to serve the staged site on a temporary loopback port, exercise all templates, check browser recovery, test the offline gallery and verify background image round trips.
 
 ### Check a release
+
+The release build [remaps Rust source paths](https://doc.rust-lang.org/rustc/remap-source-paths.html) for the workspace, home directory, Cargo registry and toolchain. It rejects WebAssembly that still contains a known local prefix before packaging Studio and the example apps. `node tests/hosting.mjs` verifies the distributed engine bytes, robots.txt, redirects and embedding headers. Older downloaded HTML files keep their original embedded engines. Republish from the editable project to update them.
 
 Run `sha256sum -c audit/SHA256SUMS` from the repository root after building. The manifest includes the generated site ZIP, which Git ignores. Rebuilding with different compiler or compression versions can change the outputs. The [audit log](../audit/README.md) records the release tools and dependency licenses.
 

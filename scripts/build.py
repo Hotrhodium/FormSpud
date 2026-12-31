@@ -82,13 +82,44 @@ def embed(key, data):
     return f'<script type="application/octet-stream" id="{key}">{data}</script>'
 
 
+def build_wasm():
+    # Apply remaps to dependencies as well as our crates. Keep both lexical
+    # and resolved paths for checkouts and toolchains reached via symlinks.
+    home = Path.home()
+    roots = {
+        home: "/build/home",
+        Path.cwd(): "/build/formspud",
+        Path(os.environ.get("CARGO_HOME", home / ".cargo")): "/build/cargo",
+        Path(os.environ.get("RUSTUP_HOME", home / ".rustup")): "/build/rustup",
+        Path(subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip()): "/build/rust",
+    }
+    prefixes = {}
+    for root, label in roots.items():
+        for path in (root.absolute(), root.resolve()):
+            if path != path.parent:
+                prefixes[str(path)] = label
+
+    # rustc uses the last matching prefix. Cargo's encoded form supports spaces.
+    env = os.environ.copy()
+    existing = env.get("CARGO_ENCODED_RUSTFLAGS")
+    flags = existing.split("\x1f") if existing else env.get("RUSTFLAGS", "").split()
+    for prefix in sorted(prefixes, key=len):
+        flags.append(f"--remap-path-prefix={prefix}={prefixes[prefix]}")
+    env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
+    subprocess.run([
+        "cargo", "build", "--locked", "--release", "--target", TARGET, "-p", "formspud-wasm"
+    ], check=True, env=env)
+    binary = Path("target", TARGET, "release/formspud_wasm.wasm").read_bytes()
+    normalized = binary.replace(b"\\", b"/")
+    if any(os.fsencode(path).replace(b"\\", b"/") + b"/" in normalized for path in prefixes):
+        raise RuntimeError("A local build path remains in WebAssembly. Check the Rust path mappings.")
+    return b64(binary)
+
+
 Path("build").mkdir(exist_ok=True)
 Path("dist").mkdir(exist_ok=True)
 licenses = notices()
-subprocess.run([
-    "cargo", "build", "--locked", "--release", "--target", TARGET, "-p", "formspud-wasm"
-], check=True)
-wasm = b64(Path("target", TARGET, "release/formspud_wasm.wasm").read_bytes())
+wasm = build_wasm()
 base = Path("web/base.css").read_text()
 
 
@@ -149,6 +180,7 @@ Path("dist/index.html").write_bytes(offline)
 files["index.html"] = studio(True)
 files["downloads/FormSpud-Studio.html"] = offline
 files["_headers"] = Path("web/_headers").read_bytes()
+files["robots.txt"] = Path("web/robots.txt").read_bytes()
 directory = Path("build/site")
 # Wrangler uploads the entire directory. Never silently include stale templates,
 # local files or symlinks, and leave unexpected files intact for review.
