@@ -68,6 +68,10 @@ The chart editor uses original icons and inline SVG, HTML and CSS. The [screensh
 
 Studio embeds the existing FormSpud potato logo as a tab icon in both the hosted and offline builds. The icon uses original project artwork.
 
+## 2026-12-30 · FormSpud 1.0.0
+
+The table editor, global calculations, grid operations, clipboard reader and formula functions use original TypeScript and Rust with existing browser APIs. No new third-party code or assets were added. The [tables screenshot](../docs/images/tables.png) comes from the bundled House Estimator in Chrome. The data tests use synthetic HTML and text payloads with the existing Playwright Core installation. The build regenerates the MIT dependency inventory, notices and offline exports.
+
 ## Rechecking
 
 1. Inspect the lockfiles and compare `cargo tree --locked --target wasm32-unknown-unknown` with the previous release.

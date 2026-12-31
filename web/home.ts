@@ -100,12 +100,13 @@ function enterEditor(recover: boolean) {
   lastDraft = '';
   window.scrollTo(0, 0);
 }
+const repoLink = 'https://github.com/Hotrhodium/FormSpud';
 function showHome() {
   root.hidden = true;
   launch.hidden = false;
   document.title = 'FormSpud · Build apps with spreadsheet skills';
   launch.innerHTML = `<header class="home-top"><div class="wrap"><div class="wordmark">${logo}FormSpud</div>
- <nav>${btn('templates', 'Templates')}${btn('learn', 'How it works')}</nav><div class="grow"></div>
+ <nav>${btn('templates', 'Templates')}${btn('learn', 'How it works')}<a class="repo" target="_blank" rel="noopener" href="${repoLink}">GitHub ↗</a></nav><div class="grow"></div>
  ${bundled.hosted ? `<a class="outline studio-download" download="FormSpud-Studio.html" href="./downloads/FormSpud-Studio.html">${icon('save')} Download Studio</a>` : btn('about', 'About FormSpud', 'info', 'quiet')}</div></header>
  <main>
  <section class="intro"><div class="wrap"><div class="pitch"><h1>Build apps with<br><em>spreadsheet skills.</em></h1>
@@ -116,7 +117,7 @@ function showHome() {
  <div class="search">${icon('search', 19)}<input type="search" aria-label="Search templates" placeholder="Search templates…" value="${esc(query)}"></div></header>
  <div class="filters"><div class="chips"></div><div class="grow"></div><select aria-label="Difficulty"><option value="">All levels</option>${choice(['Beginner', 'Intermediate', 'Advanced'], level)}</select></div>
  <div id="notice" role="status"></div><div class="cards"></div></section></main>
- <footer class="wrap"><span>FormSpud · Open source · Apache 2.0</span>${btn('learn', 'How it works')}${btn('privacy', 'Privacy & local files')}${btn('about', 'Licenses')}</footer>`;
+ <footer class="wrap"><span><a class="repo" href="${repoLink}" target="_blank" rel="noopener">FormSpud ${release} · GitHub ↗</a> · Apache 2.0</span>${btn('learn', 'How it works')}${btn('privacy', 'Privacy & local files')}${btn('about', 'Licenses')}</footer>`;
   $('.search input', launch).oninput = (e) => {
     query = (e.target as HTMLInputElement).value;
     showCards();

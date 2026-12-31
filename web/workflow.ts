@@ -47,13 +47,13 @@ function publishedWorkflows(p: Project) {
   );
   return (p.workflows || []).filter((w) => used.has(w.id));
 }
-function invalidCell(p: Project, m: Cell & { valid?: boolean; error?: string }) {
+function invalidCell(p: Project, m: Cell & { valid?: boolean; error?: string }, results: Results) {
   const value = m.value ?? '';
   return (
     m.error ||
     m.valid === false ||
     (m.required && value === '') ||
-    (m.type === 'List' && value !== '' && !listValues(p, m).includes(String(value)))
+    (m.type === 'List' && value !== '' && !listValues(p, m, results).includes(String(value)))
   );
 }
 function responseData(p: Project, d: Doc, r: Results, w: Workflow, sample = false) {
@@ -76,7 +76,7 @@ function responseData(p: Project, d: Doc, r: Results, w: Workflow, sample = fals
         if (!result) throw Error('Could not calculate the selected fields.');
         const m = { ...cell, ...result };
         if (m.visible === false || m.enabled === false) continue;
-        if (!sample && invalidCell(p, m)) {
+        if (!sample && invalidCell(p, m, r)) {
           const page = p.pages.find((a) => byId(a.slots, instance.slotId));
           throw Error(
             `Check ${cell.name || addr(cell)} in ${schema.name} on ${page?.name}. ${m.error || m.message || 'Enter a valid value before continuing.'}`,

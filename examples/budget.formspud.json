@@ -2,6 +2,16 @@
   "id": "160048e0-64d4-4b9e-a669-569e9d035e5f",
   "name": "Monthly Budget",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "34ad4e03-dc0b-4dba-a77e-d411bc514065",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Track expenses by category and see what’s left.",
   "schemas": [

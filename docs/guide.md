@@ -81,11 +81,46 @@ Within a Studio project, copies carry formulas, input settings, labels, styles, 
 
 An address pointing to a label or blank cell remains a draft. The target keeps its inactive state. Activate the target to bind its UUID before publishing. Deleting an already linked cell breaks the reference, even if another cell later occupies its position.
 
+### Edit rows and columns
+
+Click a header to select a row or column. Shift-click another header to extend the selection. Use the side panel or right-click for insert, delete, resize, clear contents and clear formatting. The toolbar can style the selection. Clear contents keeps field IDs. Delete removes the selected rows or columns. Undo restores the previous grid and links.
+
+When you insert a row above B5, references to that cell follow it to B6, even `$B$5`. Locks only control copying. Inserting inside a range or merge expands it. Deleting part shrinks it. Deleting a referenced field produces `#REF!`.
+
+### Paste from a spreadsheet
+
+Select a destination cell and press **Ctrl+V** or **Command+V**. Studio reads HTML table cells when available and falls back to tab-separated text. It can import fills, text colors, bold, italic, alignment, size, simple borders and merged cells. Formulas require formula metadata or text starting with `=`. If the clipboard supplies only the displayed answer, that is all Studio receives. The paste notice counts formulas received from HTML. Conditional formatting rules, charts and macros are skipped.
+
+Relative R1C1 references move with the pasted block. Absolute coordinates and A1 addresses are checked against the destination block. When the clipboard omits the original location, paste at the original coordinates for the most reliable results. Review `#REF!` for references outside the block. An unknown name shows `#NAME?` until you define it. Unsupported functions show `#UNSUPPORTED!`. Select the cell to review the formula. Save JSON keeps the draft. Fix the problems listed in **Project checks** before publishing.
+
+### Tables and lookups
+
+Open the [House Estimator](https://formspud.com/#try/house-estimator), choose **Use template** and select **Tables**. Change the labor cost for Carpet. Its **Price** recalculates from `=This.MaterialsCost+This.LaborCost`. In Preview, choose Carpet in a room to see the updated price.
+
+Use **New table** to paste a tab-separated block with column headings. The table editor imports data values. Click a heading to change its type, set an optional unique key, move the column, or write a formula for every row. Column names and optional row names share one namespace per table. References follow their IDs when renamed or moved. A List cell can use a table column as its options.
+
+| Goal | Formula |
+| --- | --- |
+| Find a price | `=LOOKUP(FlooringCosts.Price,FlooringCosts.Material,"Tile")` |
+| Search to the left by price | `=XLOOKUP(4.5,FlooringCosts.Price,FlooringCosts.Material)` |
+| Read one named intersection | `=FlooringCosts.Carpet.Price` |
+| Choose row and column by text | `=INTERSECT(FlooringCosts,"Tile","LaborCost")` |
+| Match two criteria in a table called Rates | `=LOOKUP(Rates.Price,Rates.Material,"Oak",Rates.Grade,"Premium")` |
+| Search across a row named Codes and return the corresponding entry from Prices | `=LOOKUP(Rates.Prices,Rates.Codes,"A17")` |
+
+FormSpud's `LOOKUP` takes the result first, then pairs of search fields and criteria. Use either rows or columns from one table. `XLOOKUP` takes the search value, search field and result field. Exact matches ignore case. Zero matches return `#N/A` and ambiguous matches return `#MULTIPLE!`. Use `IFERROR` to supply a fallback when appropriate. Text arguments to `INTERSECT` need updating if you rename the matching row or column.
+
+### Global Workspace
+
+This grid exists once per document. Give an active cell a name such as `TotalSqrFt` and enter `=SUM(Rooms.SqrFt)`. Any schema can read `=Global.TotalSqrFt`. You can also use the short name if a local field does not have that name. Select a rectangle and choose **Name range** to use it elsewhere, for example `=SUM(Global.Fees)`. Ranges keep their rectangular positions. Empty and inactive cells count as blanks.
+
+Studio reports circular calculations as `#CYCLE!` with the chain of fields. This includes loops through a table or the workspace. `IFERROR` cannot hide a cycle. Preview with real inputs to exercise conditional branches. The workspace and tables are embedded in the app and stay off customer pages and out of saved input records. Anyone with the HTML can inspect the embedded data. Keep secrets elsewhere.
+
 ### Position a slot
 
 Under **Pages**, click the pencil on a slot and choose **Slot alignment**. **Full width** follows the browser width with a small margin on each side. **Left**, **Center**, and **Right** position the entire block within that space. Cell text keeps its own alignment. Large tables can scroll inside their slot on narrow screens.
 
-Projects saved before this setting was added use full width for forms, collections, text and charts. Images retain their original size on the left unless you select Full width. Republish an existing project to put the new layout into a downloaded app.
+Republish a project to put layout changes into a downloaded app.
 
 ### Brand the application
 
@@ -100,11 +135,17 @@ In **Pages**, select the paint bucket beside a page to override its background. 
 - Use identifiers such as SqrFt or HouseData. Names are unique ignoring case. The grid binds addresses and field names to UUIDs. A category field has its own ID. A saved instance carries a fresh UUID, the parent schema UUID and the placement UUID.
 - Use `=IF(B7="yes",B6,0)`, `=SUM(Rooms.SqrFt)` or `=SUM(ALL(Rooms.Kitchen.SqrFt))`. The first aggregate includes every matching instance in the document, across pages and placements. A direct reference like `HouseData.Type` needs one instance. Category membership is flat in this release.
 - Use the **ƒx** buttons for boolean behavior, validation and fill. For example, enter `=Value > 0` under Data validation or `=IF(Value > 100,"#e1f3e9","#ffffff")` under Fill color. A validation failure shows a message but allows saving a draft. Hidden and disabled fields still participate in calculations.
-- Supported functions are SUM, ALL, COUNT, AVERAGE, MIN, MAX, ABS, ROUND, IF, AND, OR and NOT. Use double quotes for strings. Comparisons support =, <>, <, >, <= and >=. No range operands inside formulas, indirect addressing, custom scripts or arbitrary JS. Empty numeric inputs contribute zero. Empty numeric aggregates return zero. Numbers use floating point. Currency display uses USD and does not implement accounting-grade decimal arithmetic.
+- Join text with `=OwnerFirstName&" "&OwnerLastName` or `TEXTJOIN`. Other text functions include CONCAT, LEN, LEFT, RIGHT, TRIM, UPPER, LOWER and SUBSTITUTE.
+- Use SUM, ALL, COUNT, AVERAGE, MIN, MAX, ABS, ROUND, IF, IFERROR, AND, OR and NOT. Ranges such as `=SUM(A1:A10)` are supported. Conditional functions include SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIF and AVERAGEIFS. Pass FILTER or UNIQUE to another function, for example `=SUM(FILTER(FlooringCosts.Price,FlooringCosts.Price>5))`. See [Tables and lookups](#tables-and-lookups) for LOOKUP, XLOOKUP and INTERSECT.
+- Comparisons support =, <>, <, >, <= and >=. Indirect addressing, scripts and arbitrary JS are unsupported. Empty numeric inputs contribute zero. Empty numeric aggregates return zero. Numbers use floating point. Currency display uses USD and does not implement accounting-grade decimal arithmetic.
 - Cell properties in Studio use one sample of each schema. Preview uses the actual page placements and starting collection entries. The status bar opens project checks. Runtime-only reference or arithmetic errors can still occur as data changes.
 
 ### Limits and compatibility
 
 The grid expands on scroll up to 256 columns and 5,000 rows. Keep a sheetlet within 25,000 bounding grid positions and 8,000 stored cells. Only styled or populated cells persist. The player crops the empty perimeter and preserves gaps. Merges are limited to 32 columns and 50 rows. A document can hold 500 instances. Stay below 16 MiB per JSON file and 2 MiB per image.
 
-The project ID and data version identify compatible customer files. Keep the editable project for each release. Increase the data version in Project settings for breaking changes. There is no migration wizard or historical version store. Older versions are rejected when incompatible. Keep an original copy before applying a new release. Loaded data can recalculate with newer rules.
+Tables support up to 128 columns and 5,000 rows each, with 50,000 table cells across the project. A range can include up to 8,000 positions.
+
+**FormSpud 1.0.0** starts the versioned file format. Unversioned development files cannot be imported. The `formspudVersion` field records the software release. Major versions indicate breaking changes, minor versions add compatible features such as new functions, and patches fix bugs. A reader accepts earlier minor versions within its major and any patch of a supported minor. Use a newer Studio for projects saved with a newer minor release.
+
+**Your app’s data version** is independent. The project ID and data version identify compatible customer files. Keep the editable project for each release. Increase the data version in Project settings for breaking changes. There is no migration wizard or historical version store. Older versions are rejected when incompatible. Keep an original copy before applying a new release. Loaded data can recalculate with newer rules.

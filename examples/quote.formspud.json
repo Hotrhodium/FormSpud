@@ -2,6 +2,16 @@
   "id": "53be073c-ea41-4c3d-914b-eefd71820864",
   "name": "Service Quote",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "03c2284b-b471-4194-880d-45fdf2818c02",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Price labor, materials and discounts for a job.",
   "schemas": [

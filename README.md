@@ -11,6 +11,8 @@
 
 Studio runs in your browser. You can build and publish offline, without an account or a server. Start with a blank grid or a FormSpud project. Excel and Google Sheets file import is currently unsupported.
 
+**[FormSpud 1.0.0](docs/guide.md#limits-and-compatibility)** is the first versioned release. Explore [tables and lookups](docs/guide.md#tables-and-lookups), the [Global Workspace](docs/guide.md#global-workspace) and [spreadsheet paste](docs/guide.md#paste-from-a-spreadsheet). Start with a bundled template or a new project. Unversioned development files are unsupported.
+
 ## Try a working app
 
 | Live demo | Try this | Editable project |
@@ -29,6 +31,10 @@ Open the [House Estimator](https://formspud.com/#try/house-estimator), choose **
 [![Kitchen in FormSpud Studio with the area formula selected, the grid on the left and cell properties on the right](docs/images/studio.png)](docs/guide.md#enter-formulas-and-copy-cells)
 
 A kitchen is a reusable form, called a **schema**. The **Rooms** page lets customers add as many entries as they need. The formula `=SUM(Rooms.SqrFt)` adds the areas of every room, including rooms added after publication.
+
+Under **Tables**, open **FlooringCosts**. Change a labor cost to update the calculated Price for that material. Each room uses the table for its flooring choices and price lookup. In **Global Workspace**, the named cell TotalSqrFt adds up the rooms for the estimate.
+
+[![FlooringCosts with a material key and a calculated Price column](docs/images/tables.png)](docs/guide.md#tables-and-lookups)
 
 On **Pages**, edit the chart under **Estimate** to try a donut, pie, line or vertical bar chart. The [chart guide](docs/guide.md#chart-your-data) shows how to group, sort and summarize entries.
 

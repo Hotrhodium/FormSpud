@@ -24,9 +24,10 @@ function setInput(c: Cell, value: string) {
   }
   if (!c.id) {
     activate(c);
-    c.type = value.trim() !== '' && (value.startsWith('=') || !isNaN(Number(value))) ? 'Number' : 'Text';
+    c.type = value.startsWith('=') ? formulaKind(value) : 'Number';
   }
   assign(c, value, active(), p);
+  if (c.rules?.value && formulaKind(value) === 'Text' && c.type === 'Number') c.type = 'Text';
 }
 function property(k: string, v: string) {
   mutate(() => {
@@ -53,7 +54,7 @@ function property(k: string, v: string) {
     if (k === 'type') {
       c.type = v as Kind;
       if (v === 'List') {
-        c.list = p.variables.find((a) => Array.isArray(a.value))?.id;
+        c.list = listSources()[0]?.id;
         c.value = '';
       } else if (v === 'Boolean') c.value = false;
       else if (v === 'Number' || v === 'Currency')
@@ -83,6 +84,9 @@ function run(action: string) {
 async function execute(action: string) {
   const [a, id, extra] = action.split(':'),
     s = active();
+  if (a === 'data') return tableAction(id, extra);
+  if (a === 'range') return rangeDialog(id);
+  if (a === 'axis') return axisAction(id);
   if (a === 'copyCells') toolbarCopy();
   if (a === 'pasteCells') pasteCells();
   if (a === 'workflow') workflowForm(id);
@@ -106,7 +110,7 @@ async function execute(action: string) {
   if (a === 'about')
     dialog(
       'FormSpud Studio',
-      '<p>Local edition · 0.1.0 · Apache-2.0</p><details><summary>License notices</summary><pre>' +
+      `<p>Version ${release} · Apache-2.0</p><details><summary>License notices</summary><pre>` +
         esc(encoded('licenses')) +
         '</pre></details>',
     );
@@ -129,6 +133,7 @@ async function execute(action: string) {
     namedForm('New project', '', (v) => replaceProject(blank(v), 'new'), 'Create project');
   if (a === 'open') replaceProject(await readJSON(await pickFile()));
   if (a === 'save') {
+    p.formspudVersion = release;
     download(p.name + '.formspud.json', JSON.stringify(p, null, 2));
     saved = JSON.stringify(p);
     notify('Project JSON download requested');
@@ -173,6 +178,7 @@ async function execute(action: string) {
   }
   if (a === 'section') {
     section = id;
+    selectAt(0, 0);
     render(true);
   }
   if (a === 'schema') {
@@ -240,6 +246,7 @@ async function execute(action: string) {
       }
     });
   if (a === 'undo' || a === 'redo') {
+    headerSelection = undefined;
     const from = a === 'undo' ? historyBack : historyForward,
       to = a === 'undo' ? historyForward : historyBack;
     if (!from.length) return;
@@ -334,14 +341,22 @@ async function execute(action: string) {
 =SUM(ALL(Rooms.Kitchen.SqrFt))
 =HouseData.Type &lt;&gt; "Apartment"</pre>
  <p>Use a category for all matching instances. A direct schema reference needs exactly one instance.</p>
- <p><b>Functions</b></p><p>SUM, ALL, COUNT, AVERAGE, MIN, MAX, ABS, ROUND, IF, AND, OR, NOT. Dynamic references and ranges are unsupported.</p>
+ <p><b>Functions</b></p><p>SUM, ALL, COUNT, AVERAGE, MIN, MAX, ABS, ROUND, IF, IFERROR, AND, OR, NOT, SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIF, AVERAGEIFS, UNIQUE and FILTER.</p>
+ <pre>=FirstName &amp; " " &amp; LastName
+=SUM(A1:A10)
+=SUM(Global.Expenses)
+=SUMIF(Rooms.FlooringType,"Tile",Rooms.SqrFt)
+=LOOKUP(Costs.Price,Costs.Material,Material,Costs.Grade,Grade)
+=XLOOKUP(SKU,Costs.SKU,Costs.Price)
+=INTERSECT(Rates,Method,Zone)
+=Costs.Oak.Price</pre><p>LOOKUP takes the result column followed by search column and value pairs. Use rows for horizontal search. Each match must be unique. Use This.Price in a calculated column.</p><p>Text functions include CONCAT, TEXTJOIN, LEN, LEFT, RIGHT, UPPER, LOWER, TRIM and SUBSTITUTE.</p>
  <p>For validation and formatting, <b>Value</b> refers to this cell.</p><pre>=IF(Value &gt; 50, "#e1f3e9", "#ffffff")</pre>`,
     );
   if (a === 'help')
     dialog(
       'Working in FormSpud',
       `<p>Use the project name menu to start fresh or edit project settings. Save JSON downloads your editable project. Open it to continue later.</p>
- <p>Click a cell and type, or double-click to edit in the formula bar. Text starts as a label. Numbers and formulas create active cells. Drag to format or merge a range. Drag headers to resize.</p><p>Use the pencil to assign a category. Create pages and add slots to place your forms, repeat collections and build charts.</p>
+ <p>Click a cell and type, or double-click to edit in the formula bar. Text starts as a label. Numbers and formulas create active cells. Drag to format or merge a range. Click or Shift-click headers to select rows or columns. Right-click to insert or delete. Drag edges to resize.</p><p>Use the pencil to assign a category. Create pages and add slots to place your forms, repeat collections and build charts.</p>
  <p>Workflows let a button collect selected answers for a file, an email draft or a webhook. Preview uses temporary data and never sends answers. Publish downloads an HTML app that works offline. Sending to a webhook requires a connection.</p><pre>Ctrl C    Copy cells (drag or Shift + arrows)
 Ctrl V    Paste cells and adjust references
 Ctrl S    Save project
@@ -361,6 +376,15 @@ root.onclick = (e) => {
 };
 function commit(el: HTMLInputElement) {
   const k = el.id === 'formula' ? 'value' : el.dataset.prop;
+  if (el.dataset.entry && el.isConnected && el.defaultValue !== el.value) {
+    try {
+      updateEntries(el, [[el.value]]);
+    } catch (err) {
+      fail(err);
+      render();
+    }
+    return;
+  }
   if (!k || !el.isConnected) return;
   if (el.tagName === 'INPUT' && el.value === el.defaultValue) return;
   try {
@@ -378,6 +402,7 @@ root.onchange = (e) => {
 root.addEventListener(
   'pointerdown',
   (e) => {
+    if (!(e.target as HTMLElement).closest('[data-xy]')) lastClick = '';
     const focused = document.activeElement as HTMLInputElement;
     if (
       focused === e.target ||
@@ -394,7 +419,13 @@ root.addEventListener(
     block = true;
     commit(focused);
     block = false;
-    if (td) {
+    if (t.dataset.entry) {
+      e.preventDefault();
+      $<HTMLInputElement>(`[data-entry="${t.dataset.entry}"]`)?.select();
+    } else if (t.hasAttribute('data-row') || t.hasAttribute('data-col')) {
+      e.preventDefault();
+      selectHeader(t, e.shiftKey);
+    } else if (td) {
       selectAt(...coords(td));
       render();
       $('.canvas').focus();
@@ -429,16 +460,28 @@ root.onmousedown = (e) => {
     };
     return;
   }
+  if (e.button === 0 && (el.hasAttribute('data-row') || el.hasAttribute('data-col'))) {
+    e.preventDefault();
+    selectHeader(el, e.shiftKey);
+    return;
+  }
   if (!td || e.button !== 0 || !td.isConnected) return;
   e.preventDefault();
   const [x, y] = coords(td);
-  if (td.dataset.xy === lastClick && performance.now() - lastTime < 350) {
+  if (
+    !headerSelection &&
+    x === point.x &&
+    y === point.y &&
+    td.dataset.xy === lastClick &&
+    performance.now() - lastTime < 350
+  ) {
     lastClick = '';
     $<HTMLInputElement>('#formula').select();
     return;
   }
   lastTime = performance.now();
   lastClick = td.dataset.xy!;
+  headerSelection = undefined;
   if (e.shiftKey) end = { x, y };
   else selectAt(x, y);
   dragging = true;
@@ -496,6 +539,20 @@ document.addEventListener('keydown', (e) => {
     run('save');
     return;
   }
+  if (el.dataset.entry && (e.key === 'Enter' || e.key === 'Tab')) {
+    e.preventDefault();
+    const inputs = $$<HTMLInputElement>('[data-entry]');
+    const [y, x] = el.dataset.entry.split(',').map(Number);
+    const next =
+      e.key === 'Tab'
+        ? inputs[inputs.indexOf(el) + (e.shiftKey ? -1 : 1)]?.dataset.entry
+        : `${y + (e.shiftKey ? -1 : 1)},${x}`;
+    commit(el);
+    (
+      $<HTMLInputElement>(`[data-entry="${next}"]`) || $<HTMLInputElement>(`[data-entry="${y},${x}"]`)
+    )?.select();
+    return;
+  }
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) {
     if (!mod && !e.altKey && !e.shiftKey && isFormula(el) && formulaKey(el, e.key)) {
       e.preventDefault();
@@ -528,14 +585,20 @@ document.addEventListener('keydown', (e) => {
     run(e.key === 'y' || e.shiftKey ? 'redo' : 'undo');
     return;
   }
-  if (!active() || section !== 'Schemas' || el.tagName === 'BUTTON') return;
+  if (!active() || !editingGrid() || el.tagName === 'BUTTON') return;
   if (e.key === 'Escape') {
     clearCopy();
     return;
   }
   const c = current();
+  if (headerSelection && ['Backspace', 'Delete'].includes(e.key)) {
+    e.preventDefault();
+    run('axis:clear');
+    return;
+  }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'].includes(e.key)) {
     e.preventDefault();
+    headerSelection = undefined;
     const dx =
       e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey)
         ? -1
@@ -572,40 +635,6 @@ document.addEventListener('keydown', (e) => {
       f.value = e.key;
       f.setSelectionRange(1, 1);
     }
-  }
-});
-document.addEventListener('paste', (e) => {
-  if (!gridClipboard()) return;
-  const raw = e.clipboardData?.getData('text/plain').replace(/\r/g, '');
-  if (copied && (e.clipboardData?.getData(clipFormat) === copied.token || raw === copied.text)) {
-    e.preventDefault();
-    try {
-      pasteCells();
-    } catch (err) {
-      fail(err);
-    }
-    return;
-  }
-  if (!raw) return;
-  e.preventDefault();
-  try {
-    if (raw.length > 100000) throw Error('Select a smaller area');
-    mutate(() => {
-      raw
-        .replace(/\r/g, '')
-        .trimEnd()
-        .split('\n')
-        .forEach((row, j) =>
-          row.split('\t').forEach((v, i) => {
-            const x = point.x + i,
-              y = point.y + j,
-              c = findCell(active(), x, y);
-            if (!c || (c.x === x && c.y === y)) setInput(c || { x, y }, v);
-          }),
-        );
-    });
-  } catch (err) {
-    fail(err);
   }
 });
 window.addEventListener('beforeunload', (e) => {

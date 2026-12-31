@@ -15,6 +15,7 @@ FormSpud builds two applications from the same TypeScript and Rust sources. Stud
 | [web/home.ts](../web/home.ts), [web/home.css](../web/home.css) | Launcher, template search, trials, adoption and opt-in browser recovery |
 | [web/model.ts](../web/model.ts) | Project checks and binding human references to UUIDs |
 | [web/studio.ts](../web/studio.ts), [web/forms.ts](../web/forms.ts), [web/events.ts](../web/events.ts), [web/sheet.ts](../web/sheet.ts), [web/branding.ts](../web/branding.ts) | Framework-free authoring UI, commands, grid and history |
+| [web/dataEditor.ts](../web/dataEditor.ts), [web/structure.ts](../web/structure.ts), [web/clipboard.ts](../web/clipboard.ts) | Named ranges, tables, structural edits and HTML or TSV paste |
 | [web/shared.ts](../web/shared.ts) | Shared format types, sheet renderer, WASM adapter and single-file publisher |
 | [web/player.ts](../web/player.ts) | Document lifecycle, page rendering and collection operations |
 | [web/charts.ts](../web/charts.ts), [web/chartEditor.ts](../web/chartEditor.ts) | Shared chart aggregation and SVG rendering, plus Studio controls and live preview |
@@ -37,7 +38,9 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 
 For the optional integration suite, put playwright-core 1.62.1 on the Node module path and set CHROME to the local Chrome executable if it differs from /usr/bin/google-chrome. Run `node tests/browser.cjs`. It runs offline, exercises the UI and saves disposable output under build/test. The test harness uses a separate, automated Chrome session. Only use it with the project's own test fixtures.
 
-Run `node tests/charts.cjs` for offline checks of the chart editor, source selection, grouped calculations, old projects, responsive rendering, saved JSON and published HTML.
+Run `node tests/data.cjs` to cover bidirectional and multi-criteria lookups, named ranges, structural edits, synthetic spreadsheet clipboard payloads, cycles, version checks and offline publication.
+
+Run `node tests/charts.cjs` for offline checks of the chart editor, source selection, grouped calculations, optional chart defaults, responsive rendering, saved JSON and published HTML.
 
 Run `node tests/workflows.cjs` with the same tools for workflow testing. It starts temporary loopback receivers, tests downloaded and locally hosted HTML, and checks confirmation, request contents and failure behavior. It does not launch an email app.
 
@@ -46,3 +49,8 @@ Run `node tests/launch.cjs` to serve the staged site on a temporary loopback por
 ### Check a release
 
 Run `sha256sum -c audit/SHA256SUMS` from the repository root after building. The manifest includes the generated site ZIP, which Git ignores. Rebuilding with different compiler or compression versions can change the outputs. The [audit log](../audit/README.md) records the release tools and dependency licenses.
+
+
+## Versioning
+
+Follow the [compatibility policy](guide.md#limits-and-compatibility). Keep package.json, package-lock.json, the Rust package versions, Cargo.lock and the release string in web/shared.ts synchronized. The build checks the software versions and requires versioned catalog projects. Preserve fixtures from 1.0.0 when introducing a new minor version. Test opening them and saving a compatible document. A future incompatible format needs an explicit migration path from this baseline. Template catalog revisions and the author-controlled data version are separate counters.

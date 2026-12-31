@@ -79,6 +79,8 @@ async function test() {
     assert.equal(await loc('[data-xy="1,7"]').innerText(), '180');
     await enter('#formula', '=INDIRECT("A1")');
     assert.match(await loc('#toast').innerText(), /Unsupported/);
+    assert.equal(await loc('[data-xy="1,7"]').innerText(), '#UNSUPPORTED!');
+    await act('undo');
     await act('fx:color');
     await loc('#dialog textarea').fill('=IF(Value > 100, "#ffbbbb", "#ffffff")');
     await submit();
@@ -196,7 +198,7 @@ async function test() {
     await fillCell(0, 6, 'Label');
     await fillCell(1, 6, '=A7');
     assert.equal(await draft(), '=A7');
-    assert.match(await cell(1, 6).innerText(), /ERROR/);
+    assert.equal(await cell(1, 6).innerText(), '#REF!');
     await cell(0, 6).click();
     assert.equal(await loc('[data-act=activate]').getAttribute('aria-checked'), 'false');
     await act('activate');

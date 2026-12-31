@@ -1,12 +1,12 @@
 function validateDoc(p: Project, d: Doc) {
-  if (d?.projectId !== p.id || d.format !== 1)
+  if (d?.projectId !== p.id || d.format !== 1 || !compatibleRelease(d.formspudVersion))
     throw Error('This file belongs to another application or format.');
   if (d.version !== p.version)
     throw Error('Incompatible project version. Open with the original release.');
   const slots = p.pages.flatMap((page) => page.slots);
   if (!uuid(d.id) || !Array.isArray(d.instances) || d.instances.length > 500 || !byId(p.pages, d.pageId))
     throw Error('Invalid document or missing page');
-  const ids = new Set<string>();
+  const ids = new Set<string>([p.global.id, ...p.tables.flatMap((t) => t.rows.map((row) => row.id))]);
   for (const i of d.instances) {
     const slot = byId(slots, i.slotId),
       s = byId(p.schemas, i.schemaId);
@@ -50,7 +50,20 @@ function uuid(id: unknown) {
     typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
   );
 }
-function listValues(p: Project, c: Cell) {
+function listValues(p: Project, c: Cell, results?: Results) {
+  for (const t of p.tables) {
+    const col = byId(t.columns, c.list);
+    if (col)
+      return [
+        ...new Set(
+          t.rows
+            .map((row) =>
+              String((col.rules ? results?.cells[row.id]?.[col.id]?.value : row.values[col.id]) ?? ''),
+            )
+            .filter(Boolean),
+        ),
+      ];
+  }
   const v = byId(p.variables, c.list)?.value;
   return Array.isArray(v) ? v : [];
 }
@@ -75,13 +88,13 @@ function player(
       const hidden = m.visible === false,
         value = m.value ?? '';
       let html = esc(c.label || '');
-      const bad = invalidCell(p, m);
+      const bad = invalidCell(p, m, r);
       if (c.id && !hidden) {
         const attrs = `${m.enabled === false ? 'disabled' : ''} data-rec="${i.id}" data-field="${c.id}" aria-label="${esc(c.name || addr(c))}"`;
-        if (cell?.error) html = '#ERROR';
+        if (cell?.error) html = errorLabel(cell.error);
         else if (c.rules?.value || m.editable === false) html = esc(display(c, value));
         else if (c.type === 'List')
-          html = `<select ${attrs}><option value="">Select…</option>${choice(listValues(p, c), value)}</select>`;
+          html = `<select ${attrs}><option value="">Select…</option>${choice(listValues(p, c, r), value)}</select>`;
         else if (c.type === 'Boolean')
           html = `<input ${attrs} type="checkbox" ${value === true ? 'checked' : ''}>`;
         else
@@ -274,6 +287,7 @@ function player(
         dirty = false;
       }
       if (a === 'copy' || a === 'save') {
+        d.formspudVersion = release;
         const file = p.name + ' - Data.json',
           data = JSON.stringify(d, null, 2);
         if (a === 'save' && 'showSaveFilePicker' in window)
@@ -306,7 +320,7 @@ function player(
       if (a === 'info') {
         dialog(
           p.name,
-          `${p.branding?.publisher ? '<b>' + esc(p.branding.publisher) + '</b>' : ''}<p class="prose">${esc(p.about)}</p>${p.branding?.license ? '<h3>Application license</h3><p class="prose">' + esc(p.branding.license) + '</p>' : ''}<p>Version ${p.version} · Created with FormSpud</p><details><summary>Open-source notices</summary><pre>${esc(encoded('licenses'))}</pre></details>`,
+          `${p.branding?.publisher ? '<b>' + esc(p.branding.publisher) + '</b>' : ''}<p class="prose">${esc(p.about)}</p>${p.branding?.license ? '<h3>Application license</h3><p class="prose">' + esc(p.branding.license) + '</p>' : ''}<p>Data version ${p.version} · Created with FormSpud ${release}</p><details><summary>Open-source notices</summary><pre>${esc(encoded('licenses'))}</pre></details>`,
         );
         return;
       }

@@ -12,8 +12,14 @@ from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parent.parent)
 TARGET = "wasm32-unknown-unknown"
+RELEASE = json.loads(Path("package.json").read_text())["version"]
+if not re.fullmatch(r"\d+\.\d+\.\d+", RELEASE) or f"const release = '{RELEASE}';" not in Path("web/shared.ts").read_text():
+    raise ValueError("Studio and package release versions must match")
+for manifest in Path("crates").glob("*/Cargo.toml"):
+    if tomllib.loads(manifest.read_text())["package"]["version"] != RELEASE:
+        raise ValueError(f"Check release version in {manifest}")
 RUNTIME = ["shared", "workflow", "charts", "player"]
-STUDIO = RUNTIME + ["model", "studio", "chartEditor", "forms", "sheet", "branding", "workflowEditor", "home", "events"]
+STUDIO = RUNTIME + ["model", "studio", "dataEditor", "structure", "clipboard", "chartEditor", "forms", "sheet", "branding", "workflowEditor", "home", "events"]
 
 
 def b64(data):
@@ -110,6 +116,8 @@ for entry in catalog:
                        for row in entry["rows"])):
         raise ValueError(f"Invalid template metadata for {key}")
     project = json.loads(Path(f"examples/{stem}.formspud.json").read_bytes())
+    if not project.get("formspudVersion"):
+        raise ValueError(f"Unversioned project in catalog: {stem}")
     if any(w["delivery"]["kind"] != "Download" for w in project.get("workflows", [])):
         raise ValueError(f"{key} includes an external destination")
     projects[key] = project

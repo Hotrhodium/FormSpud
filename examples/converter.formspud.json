@@ -2,6 +2,16 @@
   "id": "632aa4db-461d-4a64-abed-033e2457ba63",
   "name": "Length Converter",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "40c842b3-d8d5-4d0d-ba32-6659fca11f8e",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Convert between metric and imperial lengths.",
   "schemas": [

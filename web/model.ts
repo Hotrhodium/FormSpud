@@ -5,11 +5,11 @@ function same(a?: string, b?: string) {
 function named<T extends { name?: string }>(a: T[], name: string) {
   return a.find((o) => same(o.name, name));
 }
-function unique(a: { name?: string; id?: string }[], name: string, id?: string) {
+function unique(a: { name?: string; id?: string }[], name: string, id?: string, tableField = false) {
   if (
     !/^[A-Za-z_][A-Za-z0-9_]{0,47}$/.test(name) ||
-    /^(true|false|this|value)$/i.test(name) ||
-    /^(?:[A-Z]|[A-I][A-Z])[1-9]\d*$/i.test(name)
+    (!tableField && /^(true|false|this|value)$/i.test(name)) ||
+    (!tableField && /^(?:[A-Z]|[A-I][A-Z])[1-9]\d*$/i.test(name))
   )
     throw Error('Use an identifier like FloorArea, not an address or reserved word.');
   if (a.some((x) => same(x.name, name) && (!id || x.id !== id)))
@@ -23,6 +23,9 @@ function blank(name: string): Project {
     id: uid(),
     name,
     format: 1,
+    formspudVersion: release,
+    global: { ...schema('Global'), ranges: [] },
+    tables: [],
     version: 1,
     about: '',
     categories: [],
@@ -70,76 +73,182 @@ function bindAddress(s: Schema, r: Ref, x: number, y: number) {
   }
 }
 // Store bound references alongside the expression. The display string is regenerated from IDs.
-function compile(p: Project, s: Schema | undefined, raw: string, cell?: Cell): Rule {
-  const refs: Ref[] = [],
-    src = raw.trim().replace(/^=/, '');
-  const code = src.replace(/"(?:[^"]|"")*"|[A-Za-z_$][A-Za-z0-9_.$]*|@/g, (word, offset) => {
-    if (
-      word.startsWith('"') ||
-      /^(true|false)$/i.test(word) ||
-      /^\s*\(/.test(src.slice(offset + word.length))
-    )
-      return word;
-    const parts = word.split('.');
-    if (parts.length > 1 && same(parts.at(-1), 'value')) parts.pop();
-    const token = parts.at(-1)!,
-      r: Ref = {},
-      first = parts[0];
-    const g = parts.length > 1 && named(p.categories, first);
-    const v = parts.length === 1 && !named(s?.cells || [], first) && named(p.variables, first);
-    if (parts.length > 3 || word === '@') throw Error('Invalid reference');
-    if (g && parts.length === 2) {
-      const f = named(g.fields, token);
-      if (!f) throw Error('Unknown shared field ' + token);
-      r.category = g.id;
-      r.field = f.id;
-    } else if (v) {
-      r.variable = v.id;
+function sheets(project: Project) {
+  return [...project.schemas, project.global];
+}
+function tableSheet(t: DataTable): Schema {
+  return {
+    id: t.id,
+    name: t.name,
+    cells: t.columns.map((column, x) => ({ ...column, x, y: 0 })),
+    widths: {},
+    heights: {},
+  };
+}
+function rectangle(a: Position, b: Position): Rect {
+  const area = {
+    x: Math.min(a.x, b.x),
+    y: Math.min(a.y, b.y),
+    w: Math.abs(a.x - b.x) + 1,
+    h: Math.abs(a.y - b.y) + 1,
+  };
+  checkArea(area);
+  return area;
+}
+function checkArea(area: Rect) {
+  if (
+    ![area.x, area.y, area.w, area.h].every(Number.isInteger) ||
+    area.x < 0 ||
+    area.y < 0 ||
+    area.w < 1 ||
+    area.h < 1 ||
+    area.x + area.w > 256 ||
+    area.y + area.h > 5000 ||
+    area.w * area.h > 8000
+  )
+    throw Error('Choose a range of up to 8,000 cells inside the sheet.');
+}
+function areaName(a: Rect, r: Ref = {}) {
+  return (
+    refAddress(a, r) +
+    ':' +
+    refAddress({ x: a.x + a.w - 1, y: a.y + a.h - 1 }, { lockX: r.endLockX, lockY: r.endLockY })
+  );
+}
+function resolveWord(p: Project, s: Schema | undefined, word: string, cell?: Cell): Ref {
+  const parts = word.split('.');
+  const first = parts[0];
+  const local = parts.length === 1 && named(s?.cells || [], first);
+  const t = !local && named(p.tables, first);
+  if (t) {
+    if (parts.length === 1) return { table: t.id };
+    const row = named(t.rows, parts[1]);
+    const column = named(t.columns, parts.at(-1)!);
+    if (parts.length === 2 && (row || column)) return { table: t.id, row: row?.id, column: column?.id };
+    if (parts.length === 3 && row && column) return { table: t.id, row: row.id, column: column.id };
+    return { unresolved: word };
+  }
+  if (parts.length > 1 && same(parts.at(-1), 'value') && !(same(first, 'This') && byId(p.tables, s?.id)))
+    parts.pop();
+  const token = parts.at(-1)!;
+  if (parts.length > 3 || word === '@') throw Error('Invalid reference');
+  const g = parts.length > 1 && named(p.categories, first);
+  if (g && parts.length === 2) {
+    const f = named(g.fields, token);
+    return f ? { category: g.id, field: f.id } : { unresolved: word };
+  }
+  if (!local && parts.length === 1) {
+    const v = named(p.variables, first);
+    if (v) return { variable: v.id };
+    const global = named(p.global.cells, first);
+    if (global?.id) return { schema: p.global.id, cell: global.id };
+  }
+  if (!local && (parts.length === 1 || same(first, 'Global'))) {
+    const range = named(p.global.ranges || [], token);
+    if (range) return { range: range.id, schema: p.global.id };
+  }
+  let target = s;
+  const ref: Ref = {};
+  if (parts.length > 1 && !same(first, 'This')) {
+    target = named(sheets(p), parts[parts.length - 2]);
+    if (!target || (parts.length === 3 && (!g || target.categoryId !== g.id)))
+      return { unresolved: word };
+    ref.schema = target.id;
+    if (g) ref.category = g.id;
+  }
+  const [start, finish] = token.split(':').map(parseAddress);
+  if (start && target && !byId(p.tables, target.id)) {
+    if (token.includes(':') && !finish) return { unresolved: word };
+    ref.lockX = start.lockX;
+    ref.lockY = start.lockY;
+    if (finish) {
+      ref.area = rectangle(start, finish);
+      ref.endLockX = finish.lockX;
+      ref.endLockY = finish.lockY;
     } else {
-      let target = s;
-      if (parts.length > 1 && !same(first, 'This')) {
-        target = named(p.schemas, parts[parts.length - 2]);
-        if (!target || (parts.length === 3 && (!g || target.categoryId !== g.id)))
-          throw Error('Unknown schema in ' + word);
-        r.schema = target.id;
-        if (g) r.category = g.id;
-        if (/\bALL\s*\(\s*$/i.test(src.slice(0, offset))) r.all = true;
-      }
-      const address = parseAddress(token);
-      if (address && target) {
-        r.address = true;
-        if (address.lockX) r.lockX = true;
-        if (address.lockY) r.lockY = true;
-        bindAddress(target, r, address.x, address.y);
-      } else {
-        const self = same(token, 'Value') && parts.length === 1;
-        const c = self ? cell : target?.cells.find((c) => c.id && same(c.name, token));
-        if (!c?.id) throw Error('Unknown or inactive cell: ' + word);
-        r.cell = c.id;
-        if (self) r.self = true;
-      }
+      ref.address = true;
+      bindAddress(target, ref, start.x, start.y);
     }
-    refs.push(r);
-    return '@' + (refs.length - 1);
-  });
+    return ref;
+  }
+  const self = parts.length === 1 && same(token, 'Value');
+  const c = self ? cell : named(target?.cells || [], token);
+  if (!c?.id) return { unresolved: word };
+  if (self) ref.self = true;
+  ref.cell = c.id;
+  return ref;
+}
+function compile(p: Project, s: Schema | undefined, raw: string, cell?: Cell): Rule {
+  if (raw.length > 8192) throw Error('Formula too long');
+  const refs: Ref[] = [];
+  const src = raw.trim().replace(/^=/, '').replace(/[“”]/g, '"');
+  const code = src.replace(
+    /"(?:[^"]|"")*"|[A-Za-z_$][A-Za-z0-9_.$]*(?::\$?[a-zA-Z]{1,2}\$?\d+)?|@/g,
+    (word, offset) => {
+      if (
+        word.startsWith('"') ||
+        /^(true|false)$/i.test(word) ||
+        /^\s*\(/.test(src.slice(offset + word.length))
+      )
+        return word;
+      const r = resolveWord(p, s, word, cell);
+      if (/\bALL\s*\(\s*$/i.test(src.slice(0, offset))) r.all = true;
+      refs.push(r);
+      return '@' + (refs.length - 1);
+    },
+  );
   engine({ check: code });
   return { code, refs };
 }
+function draftFormula(p: Project, s: Schema, raw: string, c?: Cell): Rule {
+  try {
+    return compile(p, s, raw, c);
+  } catch (err: any) {
+    return { code: '', refs: [], raw, issue: err.message };
+  }
+}
+function rulesIn(s: Schema) {
+  const rules: { rule: Rule; cell?: Cell }[] = [];
+  if (s.allow) rules.push({ rule: s.allow });
+  for (const cell of s.cells)
+    for (const rule of Object.values(cell.rules || {})) rules.push({ rule, cell });
+  return rules;
+}
+function ruleSheets(project: Project) {
+  return [...sheets(project), ...project.tables.map(tableSheet)];
+}
 function source(p: Project, s: Schema | undefined, rule?: Rule): string {
   if (!rule) return '';
+  if (rule.raw) return rule.raw;
   return (
     '=' +
     rule.code.replace(/"(?:[^"]|"")*"|@(\d+)/g, (token, n) => {
       if (token.startsWith('"')) return token;
       const r = rule.refs[n];
       if (!r) return '#REF!';
+      if (r.unresolved) return r.unresolved;
+      if (r.external) return r.external;
+      if (r.table) {
+        const t = byId(p.tables, r.table);
+        if (!t) return '#REF!';
+        return [
+          t.name,
+          r.row && (byId(t.rows, r.row)?.name || '#REF!'),
+          r.column && (byId(t.columns, r.column)?.name || '#REF!'),
+        ]
+          .filter(Boolean)
+          .join('.');
+      }
+      if (r.range) return 'Global.' + (byId(p.global.ranges || [], r.range)?.name || '#REF!');
       if (r.variable) return byId(p.variables, r.variable)?.name || '#REF!';
       const g = byId(p.categories, r.category);
       if (r.field) return g?.name + '.' + (byId(g?.fields || [], r.field)?.name || '#REF!');
-      const target = r.schema ? byId(p.schemas, r.schema) : s,
+      const target = r.schema ? byId(sheets(p), r.schema) : s,
         c = byId(target?.cells || [], r.cell);
+      if (r.area) return (r.schema ? (target?.name || '#REF!') + '.' : '') + areaName(r.area, r);
       if (r.self) return 'Value';
       if (r.pending && target) return (r.schema ? target.name + '.' : '') + refAddress(r.pending, r);
+      if (c?.id && c.name && !r.schema && byId(p.tables, s?.id)) return 'This.' + c.name;
       if (!c || !c.id || (r.category && (!g || target?.categoryId !== g.id))) return '#REF!';
       return (
         (g ? g.name + '.' : '') +
@@ -152,7 +261,8 @@ function source(p: Project, s: Schema | undefined, rule?: Rule): string {
 function assign(c: Cell, value: string, s: Schema, p: Project) {
   c.rules ??= {};
   if (value.trim().startsWith('=')) {
-    c.rules.value = compile(p, s, value, c);
+    c.rules.value = draftFormula(p, s, value, c);
+    if (c.rules.value.issue) notify(c.rules.value.issue);
     return;
   }
   delete c.rules.value;
@@ -170,6 +280,11 @@ function checkStructure(p: Project) {
     p?.format === 1 && typeof p.name === 'string' && Number.isInteger(p.version),
     'Open a FormSpud project JSON file.',
   );
+  check(
+    compatibleRelease(p.formspudVersion) && p.global?.name === 'Global' && Array.isArray(p.tables),
+    'Open a versioned FormSpud 1.x project supported by this Studio release. Pre-release files cannot be imported.',
+  );
+  check(p.version >= 1 && Number.isSafeInteger(p.version));
   const ids = new Set<string>();
   function register(o: { id?: string }) {
     check(uuid(o.id) && !ids.has(o.id!), 'Missing or duplicate UUID');
@@ -184,7 +299,45 @@ function checkStructure(p: Project) {
   );
   checkBranding(p);
   checkWorkflows(p, register);
-  const names = [...p.schemas, ...p.categories, ...p.variables];
+  const names = [...sheets(p), ...p.categories, ...p.variables, ...p.tables, ...(p.global.ranges || [])];
+  for (const area of p.global.ranges || []) checkArea(area);
+  check(!p.global.categoryId && !p.global.allow);
+  check(p.tables.length <= 128);
+  let stored = 0;
+  for (const t of p.tables) {
+    check(t.columns.length > 0 && t.columns.length <= 128 && t.rows.length <= 5000);
+    stored += t.columns.length * t.rows.length;
+    check(stored <= 50000, 'Keep lookup tables under 50,000 cells per project.');
+    const fields = new Set<string>();
+    function tableName(name: string) {
+      unique([], name, undefined, true);
+      if (fields.has(name.toLowerCase())) throw Error(name + ' is already in use in this table.');
+      fields.add(name.toLowerCase());
+    }
+    for (const column of t.columns) {
+      register(column);
+      tableName(column.name);
+      check(kinds.includes(column.type) && column.type !== 'List');
+      if (column.rules)
+        check(typeof column.rules.value.code === 'string' && Array.isArray(column.rules.value.refs));
+    }
+    if (t.key) check(byId(t.columns, t.key), 'Missing key column.');
+    for (const row of t.rows) {
+      register(row);
+      check(typeof row.name === 'string');
+      if (row.name) tableName(row.name);
+      for (const [k, v] of Object.entries(row.values)) {
+        const column = byId(t.columns, k);
+        check(
+          column &&
+            (v === '' ||
+              typeof v ===
+                (numericField(column) ? 'number' : column.type === 'Boolean' ? 'boolean' : 'string')),
+          'Invalid table data.',
+        );
+      }
+    }
+  }
   for (const o of names) {
     check(typeof o.name === 'string');
     register(o);
@@ -196,13 +349,16 @@ function checkStructure(p: Project) {
       unique(g.fields, f.name, f.id);
       check(kinds.includes(f.type));
     }
-  for (const s of p.schemas) {
+  for (const s of sheets(p)) {
     check(s.widths && s.heights && Array.isArray(s.cells) && s.cells.length <= 8000);
     const covered = new Set<number>();
     for (const c of s.cells) {
       if (c.id) {
         register(c);
-        if (c.name) unique(s.cells, c.name, c.id);
+        if (c.name) {
+          unique(s.cells, c.name, c.id);
+          if (s === p.global) unique(names, c.name);
+        }
         check(kinds.includes(c.type!));
       }
       check(!c.name || typeof c.name === 'string');
@@ -220,6 +376,8 @@ function checkStructure(p: Project) {
           c.y < 5000 &&
           (c.h ?? 1) > 0 &&
           (c.w ?? 1) > 0 &&
+          c.x + (c.w ?? 1) <= 256 &&
+          c.y + (c.h ?? 1) <= 5000 &&
           (c.h ?? 1) <= 50 &&
           (c.w ?? 1) <= 32,
       );
@@ -241,12 +399,19 @@ function checkStructure(p: Project) {
     syncFields(p, s);
   }
   // Only drafts can bind by coordinates. Deleted UUIDs must stay broken.
-  for (const s of p.schemas) {
-    for (const rule of [s.allow, ...s.cells.flatMap((c) => Object.values(c.rules || {}))]) {
-      if (!rule) continue;
+  for (const s of ruleSheets(p)) {
+    for (const { rule, cell } of rulesIn(s)) {
       for (const ref of rule.refs) {
+        if (ref.area) checkArea(ref.area);
+        if (ref.unresolved) {
+          const next = resolveWord(p, cell ? s : undefined, ref.unresolved, cell);
+          if (!next.unresolved) {
+            delete ref.unresolved;
+            Object.assign(ref, next);
+          }
+        }
         if (!ref.pending) continue;
-        const target = ref.schema ? byId(p.schemas, ref.schema) : s;
+        const target = ref.schema ? byId(sheets(p), ref.schema) : s;
         const { x, y } = ref.pending;
         check(Number.isInteger(x) && Number.isInteger(y));
         if (target) bindAddress(target, ref, x, y);
@@ -281,15 +446,19 @@ function inspect(p: Project) {
   const errors: string[] = [],
     instances = p.schemas.map((s) => makeInst('', s.id, s.id));
   const r = calculate(p, instances);
-  for (const s of p.schemas) {
+  for (const s of ruleSheets(p)) {
     const g = group(p, s);
     if (s.categoryId && (!g || missing(s, g).length)) errors.push(s.name + ': missing category fields');
     const test = (rule: Rule, c?: Cell) => {
       try {
-        for (const ref of rule.refs)
+        if (rule.issue) throw Error(rule.issue);
+        for (const ref of rule.refs) {
+          if (ref.unresolved) throw Error('#NAME? Unknown name ' + ref.unresolved);
+          if (ref.external) throw Error('#REF! Review pasted reference ' + ref.external);
           if (ref.pending) throw Error('Activate ' + addr(ref.pending) + ' to use it in a formula');
+        }
         const src = source(p, s, rule);
-        if (src.includes('#REF!')) throw Error('Broken reference');
+        if (src.replace(/"(?:[^"]|"")*"/g, '').includes('#REF!')) throw Error('Broken reference');
         engine({ check: rule.code });
       } catch (e: any) {
         errors.push(s.name + ' ' + (c ? addr(c) : '') + ': ' + e.message);
@@ -299,11 +468,26 @@ function inspect(p: Project) {
     for (const c of s.cells)
       if (c.id) {
         for (const rule of Object.values(c.rules || {})) test(rule, c);
-        if (c.type === 'List' && !listValues(p, c).length)
+        if (c.type === 'List' && !listValues(p, c, r).length)
           errors.push(s.name + ' ' + addr(c) + ': choose a list');
         const err = r.cells[s.id]?.[c.id]?.error;
         if (err) errors.push(s.name + ' ' + addr(c) + ': ' + err);
       }
+  }
+  for (const t of p.tables) {
+    const seen = new Set<string>();
+    for (const [index, row] of t.rows.entries()) {
+      const values = r.cells[row.id];
+      for (const col of t.columns) {
+        const error = values?.[col.id]?.error;
+        if (error) errors.push(`${t.name} · ${row.name || index + 1} · ${col.name} · ${error}`);
+      }
+      if (t.key) {
+        const v = String(values?.[t.key]?.value ?? '').toLowerCase();
+        if (!v || seen.has(v)) errors.push(t.name + ' · Key values must be filled in and unique');
+        seen.add(v);
+      }
+    }
   }
   for (const page of p.pages)
     for (const sl of page.slots) {

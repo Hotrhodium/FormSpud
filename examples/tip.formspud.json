@@ -2,6 +2,16 @@
   "id": "8b0f3b82-14c3-4861-a17e-fae2cd3f1d3a",
   "name": "Tip & Bill Split",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "9dbc0d5d-baa2-4a2f-81d7-b6bace3878fa",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Split a restaurant bill and tip between friends.",
   "schemas": [

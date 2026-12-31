@@ -2,6 +2,16 @@
   "id": "e0582344-22ae-48d2-987c-a9ef03a7a744",
   "name": "Event Planner",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "9aa2e5c5-07b6-438b-bb34-0cde4f66869f",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Budget for food, a venue and event extras.",
   "schemas": [

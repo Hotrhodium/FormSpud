@@ -463,3 +463,16 @@
     display: none;
   }
 }
+
+#home .repo {
+  color: var(--deep);
+  font-weight: 500;
+  text-decoration: none;
+}
+#home .repo:hover {
+  text-decoration: underline;
+}
+.home-top .repo {
+  padding: 8px;
+  white-space: nowrap;
+}

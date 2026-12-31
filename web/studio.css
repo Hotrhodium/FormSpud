@@ -1260,3 +1260,155 @@ dialog:has(.chart-editor) footer {
     max-width: none;
   }
 }
+
+.data-page {
+  flex: 1;
+  min-width: 0;
+  padding: 30px clamp(20px, 3vw, 56px);
+  overflow: auto;
+}
+.data-page nav {
+  display: flex;
+  gap: 5px;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+  margin: 20px 0 26px;
+}
+.data-page nav button {
+  border-radius: 6px 6px 0 0;
+  border-bottom: 3px solid transparent;
+  padding: 11px 15px;
+  color: var(--muted);
+}
+.data-page nav .on {
+  background: var(--mint);
+  color: var(--deep);
+  border-color: var(--accent);
+}
+.data-page header {
+  flex-wrap: wrap;
+}
+.data-page h2 {
+  overflow-wrap: anywhere;
+}
+.data-page footer {
+  color: var(--muted);
+  font-size: 13px;
+}
+.data-page .warn {
+  color: #ab4114;
+}
+.data-scroll {
+  overflow: auto;
+  max-height: calc(100dvh - 395px);
+  min-height: 110px;
+  margin: 16px 0 8px;
+  border: 1px solid #d3dfd9;
+  border-radius: 8px;
+}
+.data-scroll table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+  text-align: left;
+}
+.data-scroll th,
+.data-scroll td {
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  padding: 0;
+  background: white;
+}
+.data-scroll tr:last-child td {
+  border-bottom: none;
+}
+.data-scroll tr > :last-child {
+  border-right: none;
+  width: 40px;
+  text-align: center;
+}
+.data-scroll th {
+  padding: 0 10px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+  background: #f6f9f7;
+}
+.data-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #eef5f0;
+  color: var(--deep);
+  height: 60px;
+}
+.data-scroll thead th button {
+  text-align: left;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 600;
+  min-width: 132px;
+  padding: 6px 2px;
+}
+.data-scroll thead th small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.data-scroll table td input {
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 12px;
+  min-width: 145px;
+}
+.data-scroll table td input:focus {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.data-scroll tr > :first-child {
+  text-align: center;
+  width: 40px;
+}
+.data-scroll table .computed {
+  padding: 8px 12px;
+  background: #f6faf8;
+  color: var(--deep);
+}
+.column-actions {
+  display: flex;
+  margin-top: 16px;
+}
+.column-actions button:last-child {
+  color: #ab4114;
+}
+.table-example {
+  margin-top: 25px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.table-example code {
+  display: block;
+  color: var(--deep);
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.table-example p {
+  margin-bottom: 0;
+}
+.ranges button {
+  width: 100%;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.ranges .eyebrow {
+  margin-bottom: 8px;
+}
+.canvas th[data-col],
+.canvas th[data-row] {
+  cursor: pointer;
+}

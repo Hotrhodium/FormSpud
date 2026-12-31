@@ -9,6 +9,8 @@
       "Real estate",
       "Construction",
       "Collections",
+      "Tables",
+      "Global workspace",
       "Charts"
     ],
     "file": "HouseEstimator",
@@ -26,7 +28,7 @@
         "$39,000"
       ]
     ],
-    "version": 1
+    "version": 2
   },
   {
     "id": "visitor-survey",

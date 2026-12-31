@@ -2,6 +2,16 @@
   "id": "b6c00a58-56d9-42ac-98a3-dff5c2342a66",
   "name": "Paint Calculator",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "59c66209-58df-4a01-93ad-7bd4284a0a11",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Plan paint quantities and cost for a room.",
   "schemas": [

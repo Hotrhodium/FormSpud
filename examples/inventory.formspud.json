@@ -2,6 +2,16 @@
   "id": "d67e2625-91c9-490f-960e-82c9a50443f3",
   "name": "Stock Count",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "1f179d86-5249-4ed3-a370-46c028369a47",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Calculate inventory value across multiple products.",
   "schemas": [

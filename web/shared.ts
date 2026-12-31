@@ -1,7 +1,29 @@
+const release = '1.0.0';
+function compatibleRelease(v: unknown) {
+  if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
+  const [major, minor] = release.split('.').map(Number);
+  const [sourceMajor, sourceMinor] = v.split('.').map(Number);
+  return sourceMajor === major && sourceMinor <= minor;
+}
+type Position = { x: number; y: number };
+type Rect = Position & { w: number; h: number };
+type NamedArea = Item & Rect;
+type TableColumn = Field & { rules?: { value: Rule } };
+type TableRow = Item & { values: Record<string, Scalar> };
+type DataTable = Item & { columns: TableColumn[]; rows: TableRow[]; key?: string };
 type Item = { id: string; name: string };
 type Kind = 'Text' | 'Number' | 'Currency' | 'List' | 'Boolean' | 'Date';
 type Scalar = string | boolean | number;
 type Ref = {
+  table?: string;
+  column?: string;
+  row?: string;
+  range?: string;
+  area?: Rect;
+  endLockX?: boolean;
+  endLockY?: boolean;
+  unresolved?: string;
+  external?: string;
   schema?: string;
   cell?: string;
   field?: string;
@@ -15,7 +37,7 @@ type Ref = {
   pending?: { x: number; y: number };
   self?: boolean;
 };
-type Rule = { code: string; refs: Ref[] };
+type Rule = { code: string; refs: Ref[]; issue?: string; raw?: string };
 type Field = Item & { type: Kind };
 type Cell = {
   id?: string;
@@ -44,6 +66,7 @@ type Cell = {
   message?: string;
 };
 type Schema = Item & {
+  ranges?: NamedArea[];
   categoryId?: string;
   allow?: Rule;
   cells: Cell[];
@@ -96,8 +119,11 @@ type Branding = {
   picture?: Backdrop;
 };
 type Project = Item & {
+  formspudVersion: string;
   format: number;
   version: number;
+  global: Schema;
+  tables: DataTable[];
   schemas: Schema[];
   categories: Category[];
   variables: (Item & { value: Scalar | string[] })[];
@@ -109,6 +135,7 @@ type Project = Item & {
 };
 type Instance = { id: string; schemaId: string; slotId: string; values: Record<string, Scalar> };
 type Doc = {
+  formspudVersion: string;
   format: number;
   projectId: string;
   version: number;
@@ -239,7 +266,17 @@ function engine(input: unknown) {
   return output;
 }
 function calculate(p: Project, instances: Instance[]): Results {
-  return engine({ schemas: p.schemas, variables: p.variables, instances });
+  // Calculation-only records never enter a customer document or a page slot.
+  const tables = p.tables.map((t) => ({ id: t.id, name: t.name, table: true, cells: t.columns }));
+  const rows = p.tables.flatMap((t) =>
+    t.rows.map((row) => ({ schemaId: t.id, id: row.id, rowName: row.name, values: row.values })),
+  );
+  return engine({
+    schemas: [...p.schemas, p.global, ...tables],
+    variables: p.variables,
+    formCount: instances.length + 1,
+    instances: [...instances, makeInst('', p.global.id, p.global.id), ...rows],
+  });
 }
 function makeInst(slotId: string, schemaId: string, id: string = uid()): Instance {
   return { id, schemaId, slotId, values: {} };
@@ -265,6 +302,7 @@ function fresh(p: Project): Doc {
     ),
   );
   return {
+    formspudVersion: release,
     format: 1,
     projectId: p.id,
     version: p.version,
@@ -341,7 +379,11 @@ function spans(c: Cell) {
 function publish(p: Project, doc?: Doc) {
   // Leave unused workflows and their destinations out of the portable app.
   const workflows = publishedWorkflows(p);
-  const project = { ...p, workflows: workflows.length ? workflows : undefined };
+  const project = {
+    ...p,
+    formspudVersion: release,
+    workflows: workflows.length ? workflows : undefined,
+  };
   const data = base64(JSON.stringify({ project, doc }));
   const urls = [
     ...new Set(
@@ -356,4 +398,12 @@ function publish(p: Project, doc?: Doc) {
     .replace('<!--SHELL-->', encoded('shell'))
     .replace('<!--TITLE-->', () => esc(p.name));
   download(p.name + (doc ? ' - Filled' : '') + '.html', html, 'text/html');
+}
+
+function errorLabel(message: string) {
+  const code = message.match(/#(?:NAME\?|REF!|N\/A|UNSUPPORTED!|CYCLE!|MULTIPLE!)/)?.[0];
+  if (code) return code;
+  if (message.includes('Division by zero')) return '#DIV/0!';
+  if (/Missing (referenced|table|range)|Broken reference|Unknown variable/.test(message)) return '#REF!';
+  return message.includes('Expected') ? '#VALUE!' : '#ERROR';
 }

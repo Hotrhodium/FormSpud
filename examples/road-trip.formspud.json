@@ -2,6 +2,16 @@
   "id": "26849cf5-c9b7-4dba-b9fc-f97546d2d0de",
   "name": "Road Trip Budget",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "9a090210-1fa0-4f8e-a554-c560b8c847e2",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Estimate shared fuel, tolls and lodging costs.",
   "schemas": [

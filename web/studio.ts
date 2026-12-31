@@ -1,4 +1,6 @@
 Object.assign(paths, {
+  tables: 'M3 4h18v16H3zM3 9h18M3 14h18M10 9v11',
+  'global workspace': 'M3 4h18v16H3zM7 16l4-8m1 4h5m-5 5l5-9',
   schemas: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   grid: 'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16',
   schema: 'M3 4h18v16H3zM3 10h18M9 10v10M15 10v10',
@@ -53,9 +55,18 @@ let diag: ReturnType<typeof inspect>,
   saved: string,
   historyBack: string[] = [],
   historyForward: string[] = [];
-const active = () => byId(p.schemas, sid)!;
+const editingGrid = () => section === 'Schemas' || section === 'Global Workspace';
+const active = () => (section === 'Global Workspace' ? p.global : byId(p.schemas, sid)!);
 const current = () => findCell(active(), point.x, point.y) || ({ ...point } as Cell);
-const navItems = ['Schemas', 'Pages', 'Variables', 'Categories', 'Workflows'];
+const navItems = [
+  'Schemas',
+  'Pages',
+  'Variables',
+  'Categories',
+  'Tables',
+  'Global Workspace',
+  'Workflows',
+];
 const box = (label: string, inside: string) =>
   `<label class="field"><span>${esc(label)}</span>${inside}</label>`;
 const input = (name: string, value: unknown = '', extra = '') =>
@@ -98,7 +109,7 @@ function mutate(fn: () => void) {
     oldId = sid;
   try {
     fn();
-    p.schemas.forEach(compact);
+    sheets(p).forEach(compact);
     checkStructure(p);
     diag = inspect(p);
     if (old !== JSON.stringify(p)) {
@@ -123,6 +134,7 @@ function replaceProject(next: Project, mode: 'open' | 'template' | 'resume' | 'n
   )
     return;
   clearCopy();
+  tableId = undefined;
   p = next;
   diag = d;
   enterEditor(mode === 'resume');
@@ -135,6 +147,7 @@ function replaceProject(next: Project, mode: 'open' | 'template' | 'resume' | 'n
   render(true);
 }
 function selectAt(x: number, y: number) {
+  headerSelection = undefined;
   const c = active() && findCell(active(), x, y);
   point = c ? { x: c.x, y: c.y } : { x, y };
   end = { ...point };
@@ -149,10 +162,10 @@ function prog() {
  ${p.schemas.map((a) => `<button class="${s === a && section === 'Schemas' ? 'chosen' : ''}" data-act="schema:${a.id}">${icon('schema', 17)}<span>${esc(a.name)}</span>${s === a && section === 'Schemas' ? icon('right', 14) : ''}</button>`).join('')}
  ${btn('newSchema', 'Add schema', 'plus', 'add-link')}</div>
  <div class="guide">${btn('guide', 'Formula guide', 'book')}${btn('help', 'Help & shortcuts', 'help')}</div></aside>
- ${section === 'Schemas' && s ? sheetEditor(s) : listPage()}</div>`;
+ ${editingGrid() && s ? sheetEditor(s) : section === 'Tables' ? tablePage() : listPage()}</div>`;
 }
 function render(reset = false) {
-  const sc = $('.canvas'),
+  const sc = $('.canvas,.data-scroll'),
     scroll = reset ? [0, 0] : [sc?.scrollLeft || 0, sc?.scrollTop || 0],
     side = $('.schemaList')?.scrollTop || 0,
     main = $('.listpage')?.scrollTop || 0,
@@ -162,6 +175,7 @@ function render(reset = false) {
   updateRecovery();
   $('.schemaList').scrollTop = side;
   if ($('.listpage')) $('.listpage').scrollTop = main;
+  $('.data-scroll')?.scrollTo(...(scroll as [number, number]));
   if ($('.canvas')) {
     $('.canvas').scrollTo(...(scroll as [number, number]));
     $('.inspector').scrollTop = ins;
@@ -176,6 +190,7 @@ function render(reset = false) {
   }
 }
 function range() {
+  if (headerSelection) return headerRect(headerSelection);
   const c = current(),
     last = findCell(active(), end.x, end.y),
     a = Math.min(point.x, end.x),
@@ -191,6 +206,16 @@ function highlight() {
   const { x, y, w, h } = range();
   drawCopy();
   $$('.mark,.selected,.inRange').forEach((t) => t.classList.remove('mark', 'selected', 'inRange'));
+  if (headerSelection) {
+    const { axis, start, count } = headerSelection;
+    for (let i = start; i < start + count; i++)
+      $(`[data-${axis === 'x' ? 'col' : 'row'}="${i}"]`)?.classList.add('mark');
+    for (const td of $$('[data-xy]')) {
+      const i = coords(td)[axis === 'x' ? 0 : 1];
+      if (i >= start && i < start + count) td.classList.add('inRange');
+    }
+    return;
+  }
   $(`[data-col="${point.x}"]`)?.classList.add('mark');
   $(`[data-row="${point.y}"]`)?.classList.add('mark');
   for (let j = y; j < y + h; j++)
@@ -203,15 +228,15 @@ function formula(s: Schema, c: Cell) {
 function grid(s: Schema) {
   return table(s, true, nx, ny, (c) => {
     const calc = diag.r.cells[s.id]?.[c.id!];
-    return `<td data-xy="${c.x},${c.y}" ${spans(c)} style="${styles({ ...c, ...calc })}" title="${esc(calc?.error || c.name || addr(c))}"><span>${esc(calc?.error ? '#ERROR' : c.id ? display(c, calc?.value) : c.label)}${c.type === 'List' ? icon('down', 15) : ''}</span></td>`;
+    return `<td data-xy="${c.x},${c.y}" ${spans(c)} style="${styles({ ...c, ...calc })}" title="${esc(calc?.error || c.name || addr(c))}"><span>${esc(calc?.error ? errorLabel(calc.error) : c.id ? display(c, calc?.value) : c.label)}${c.type === 'List' ? icon('down', 15) : ''}</span></td>`;
   });
 }
 function sheetEditor(s: Schema) {
   const c = current(),
     g = group(p, s),
     issues = diag.errors.length;
-  return `<main class="editor"><div class="sheetHeader"><h1>${esc(s.name)}</h1>${actionIcon('settings', 'edit', 'Schema settings')}${g ? btn('settings', g.name, 'categories', 'badge') : ''}<div class="grow"></div>
- ${actionIcon('copyCells', 'copy', 'Copy cells (Ctrl+C)')}${actionIcon('pasteCells', 'paste', 'Paste cells (Ctrl+V)')}<i></i>${actionIcon('undo', 'undo', 'Undo (Ctrl+Z)')}${actionIcon('redo', 'redo', 'Redo (Ctrl+Y)')}<i></i>${actionIcon('schemaMenu', 'more', 'More schema actions')}</div>
+  return `<main class="editor"><div class="sheetHeader"><h1>${s === p.global ? 'Global Workspace' : esc(s.name)}</h1>${s === p.global ? btn('range', 'Name range', 'plus', 'quiet') : actionIcon('settings', 'edit', 'Schema settings')}${g ? btn('settings', g.name, 'categories', 'badge') : ''}<div class="grow"></div>
+ ${actionIcon('copyCells', 'copy', 'Copy cells (Ctrl+C)')}${actionIcon('pasteCells', 'paste', 'Paste cells (Ctrl+V)')}<i></i>${actionIcon('undo', 'undo', 'Undo (Ctrl+Z)')}${actionIcon('redo', 'redo', 'Redo (Ctrl+Y)')}<i></i>${s === p.global ? '' : actionIcon('schemaMenu', 'more', 'More schema actions')}</div>
  <div class="format"><select data-prop="size" aria-label="Font size">${choice(['10', '11', '12', '13', '14', '15', '16', '18', '20', '22', '24', '28', '32'], c.size || 14)}</select><i></i>
  ${actionIcon('style:bold', 'bold', 'Bold', c.bold)}${actionIcon('style:italic', 'italic', 'Italic', c.italic)}
  ${(['ink', 'color'] as const).map((k, i) => `<label class="icon picker" title="${i ? 'Fill color' : 'Text color'}">${icon(i ? 'fill' : 'ink', 18)}<b style="background:${color(c[k], i ? '#fff' : '#222')}"></b><input type="color" aria-label="${i ? 'Fill' : 'Text'} color" value="${color(c[k], i ? '#ffffff' : '#222222')}" data-prop="${k}"></label>`).join('')}<i></i>
@@ -229,6 +254,8 @@ function inspector(s: Schema, c: Cell) {
     fx = (k: string) => btn('fx:' + k, 'ƒx', '', 'fx' + (rules[k] ? ' live' : ''), 'Formula for ' + k);
   const toggle = (k: 'enabled' | 'visible' | 'required' | 'editable', label: string) =>
     `<div class="toggle">${label}${fx(k)}<div class="grow"></div><button aria-label="${label}" role="switch" aria-checked="${k === 'editable' && rules.value ? false : k === 'required' ? !!c[k] : c[k] !== false}" data-act="toggle:${k}" ${k === 'editable' && rules.value ? 'disabled' : ''}></button></div>`;
+  if (headerSelection)
+    return `<header><h2>${headerTitle(headerSelection)}</h2></header>${headerPanel(headerSelection)}${appearance(c)}`;
   return `<header><h2>Cell properties</h2><b>${addr(c)}</b></header>
  <section><div class="toggle">Active cell<div class="grow"></div><button role="switch" aria-label="Active cell" aria-checked="${!!c.id}" data-act="activate"></button></div>
  ${
@@ -239,24 +266,27 @@ function inspector(s: Schema, c: Cell) {
    c.type === 'List'
      ? box(
          'Options',
-         `<select data-prop="list"><option value="">Choose a variable</option>${options(
-           p.variables.filter((v) => Array.isArray(v.value)),
+         `<select data-prop="list"><option value="">Choose a list or column</option>${options(
+           listSources(),
            c.list,
          )}</select>`,
        )
      : ''
  }
- ${box(rules.value ? 'Equation' : 'Value', `<div class="eq"><button data-act="fx:value" title="Edit formula">ƒx</button>${!rules.value && ['List', 'Boolean'].includes(c.type!) ? `<select data-prop="value"><option value=""></option>${choice(c.type === 'List' ? listValues(p, c) : ['true', 'false'], c.value)}</select>` : input('value', formula(s, c), 'data-prop="value" placeholder="Value or =formula"')}</div>`)}
+ ${box(rules.value ? 'Equation' : 'Value', `<div class="eq"><button data-act="fx:value" title="Edit formula">ƒx</button>${!rules.value && ['List', 'Boolean'].includes(c.type!) ? `<select data-prop="value"><option value=""></option>${choice(c.type === 'List' ? listValues(p, c, diag.r) : ['true', 'false'], c.value)}</select>` : input('value', formula(s, c), 'data-prop="value" placeholder="Value or =formula"')}</div>`)}
  ${rules.value ? `<div class="result">Result <strong>${esc(diag.r.cells[s.id]?.[c.id]?.error || display(c, diag.r.cells[s.id]?.[c.id]?.value))}</strong></div>` : ''}`
      : `${box('Label', input('label', c.label, 'data-prop="label" placeholder="Static text"'))}<p class="hint">Inactive cells keep their formatting and labels. Activate a cell to reference it in formulas.</p>`
  }</section>
  ${
-   c.id
+   c.id && s !== p.global
      ? `<section><div class="eyebrow">Behavior</div>${toggle('enabled', 'Enabled')}${toggle('editable', 'Editable')}${toggle('visible', 'Visible')}${toggle('required', 'Required')}
  <button class="validation" data-act="fx:valid">${icon('ok', 16)}Data validation<div class="grow"></div>${rules.valid ? '1 rule' : ''}${icon('right', 14)}</button></section>`
      : ''
  }
- <section><div class="eyebrow">Appearance</div><div class="toggle">Fill color ${c.id ? fx('color') : ''}</div>
+ ${s === p.global ? rangesPanel() : ''}${appearance(c, c.id ? fx('color') : '')}`;
+}
+function appearance(c: Cell, button = '') {
+  return `<section><div class="eyebrow">Appearance</div><div class="toggle">Fill color ${button}</div>
  <div class="palette">${palette.map((v) => `<button title="${v}" aria-label="${v}" style="background:${v}" class="${(c.color || '#ffffff') === v ? 'picked' : ''}" data-act="color:${v}">${(c.color || '#ffffff') === v ? icon('check', 14) : ''}</button>`).join('')}<label class="custom" title="Custom color">${icon('plus', 15)}<input type="color" data-prop="color" aria-label="Custom fill color" value="${color(c.color, '#ffffff')}"></label></div>
  </section>`;
 }

@@ -2,6 +2,16 @@
   "id": "20bc9471-4616-4eb6-992f-c8195c0b20b9",
   "name": "Site Inspection",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "145f95a0-a2f1-431e-a20d-b3b412152787",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "Run a safety checklist and export a site report.",
   "schemas": [

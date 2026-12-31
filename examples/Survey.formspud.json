@@ -2,6 +2,16 @@
   "id": "83e3658f-db94-4e9c-8102-e283cc94f125",
   "name": "Visitor Survey",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [],
+  "global": {
+    "id": "1198229c-0311-403d-990a-3f96f80d533e",
+    "name": "Global",
+    "cells": [],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "A sample feedback form made with FormSpud.",
   "categories": [],

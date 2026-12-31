@@ -1,6 +1,3 @@
-type Position = { x: number; y: number };
-type Rect = Position & { w: number; h: number };
-
 // A pick belongs to a single span of the draft. Moving it must never change
 // the cell being edited or any earlier operands.
 let pick:
@@ -119,7 +116,7 @@ function clearCopy() {
 }
 function drawCopy() {
   $$('.copied').forEach((t) => t.classList.remove('copied', 'north', 'south', 'west', 'east'));
-  if (!copied || copied.source !== sid) return;
+  if (!copied || copied.source !== active()?.id) return;
   const { x, y, w, h } = copied.area;
   $$('.canvas [data-xy]').forEach((t) => {
     const [i, j] = coords(t);
@@ -153,7 +150,7 @@ function captureCells() {
     for (const rule of Object.values(c.rules || {}))
       for (const ref of rule.refs) {
         if (!ref.address || !ref.cell) continue;
-        const target = byId(ref.schema ? byId(p.schemas, ref.schema)?.cells || [] : s.cells, ref.cell);
+        const target = byId(ref.schema ? byId(sheets(p), ref.schema)?.cells || [] : s.cells, ref.cell);
         if (target) positions.set(ref.cell, { x: target.x, y: target.y });
       }
   }
@@ -167,7 +164,7 @@ function gridClipboard() {
   return (
     !root.hidden &&
     !viewing &&
-    section === 'Schemas' &&
+    editingGrid() &&
     active() &&
     !$<HTMLDialogElement>('#dialog').open &&
     !document.activeElement?.matches('input,textarea,select,[contenteditable]')
@@ -231,15 +228,23 @@ function pasteCells() {
     for (const { c, source, dx, dy } of next) {
       for (const [key, rule] of Object.entries(c.rules || {}))
         for (const ref of rule.refs) {
-          if (ref.address) {
+          if (ref.area) {
+            const first = { x: ref.area.x + (ref.lockX ? 0 : dx), y: ref.area.y + (ref.lockY ? 0 : dy) };
+            const last = {
+              x: ref.area.x + ref.area.w - 1 + (ref.endLockX ? 0 : dx),
+              y: ref.area.y + ref.area.h - 1 + (ref.endLockY ? 0 : dy),
+            };
+            ref.area = rectangle(first, last);
+          } else if (ref.address) {
             const pos = ref.pending || clip.positions.get(ref.cell!);
-            const target = ref.schema ? byId(p.schemas, ref.schema) : s;
+            const target = ref.schema ? byId(sheets(p), ref.schema) : s;
             if (!pos || !target) throw Error('Repair the missing cell reference before copying.');
             bindAddress(target, ref, pos.x + (ref.lockX ? 0 : dx), pos.y + (ref.lockY ? 0 : dy));
           } else if (!ref.schema && ref.cell) {
             if (ref.self || (ref.cell === source.id && key !== 'value')) ref.cell = c.id;
-            else if (clip.source !== sid) {
-              const name = byId(byId(p.schemas, clip.source)?.cells || [], ref.cell)?.name;
+            else if (clip.source === p.global.id && s !== p.global) ref.schema = p.global.id;
+            else if (clip.source !== s.id) {
+              const name = byId(byId(sheets(p), clip.source)?.cells || [], ref.cell)?.name;
               const dest = name && named(s.cells, name);
               if (!dest || !dest.id) throw Error('The destination schema needs a matching named field.');
               ref.cell = dest.id;

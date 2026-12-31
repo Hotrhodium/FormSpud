@@ -2,6 +2,123 @@
   "id": "4b98fbde-e6c0-4135-b55a-0db940775d42",
   "name": "House Estimator",
   "format": 1,
+  "formspudVersion": "1.0.0",
+  "tables": [
+    {
+      "name": "FlooringCosts",
+      "id": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+      "columns": [
+        {
+          "name": "Material",
+          "id": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca",
+          "type": "Text"
+        },
+        {
+          "name": "MaterialsCost",
+          "id": "4dd895fc-bff1-47f2-8bf1-ec2630384169",
+          "type": "Currency"
+        },
+        {
+          "name": "LaborCost",
+          "id": "0b8faa5d-e63c-40d9-b8d3-7a291a8dde2c",
+          "type": "Currency"
+        },
+        {
+          "name": "Price",
+          "id": "2706236c-8e4b-4cee-9e5d-9ff7781b741d",
+          "type": "Currency",
+          "rules": {
+            "value": {
+              "code": "@0 + @1",
+              "refs": [
+                {
+                  "cell": "4dd895fc-bff1-47f2-8bf1-ec2630384169"
+                },
+                {
+                  "cell": "0b8faa5d-e63c-40d9-b8d3-7a291a8dde2c"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "key": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca",
+      "rows": [
+        {
+          "name": "Hardwood",
+          "id": "cb2dd550-acb9-42f6-b8a3-0283e93e3346",
+          "values": {
+            "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca": "Hardwood",
+            "4dd895fc-bff1-47f2-8bf1-ec2630384169": 6,
+            "0b8faa5d-e63c-40d9-b8d3-7a291a8dde2c": 2.5
+          }
+        },
+        {
+          "name": "Carpet",
+          "id": "5ad67fb9-b5a0-4de9-bf99-a7114b0a9a71",
+          "values": {
+            "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca": "Carpet",
+            "4dd895fc-bff1-47f2-8bf1-ec2630384169": 3,
+            "0b8faa5d-e63c-40d9-b8d3-7a291a8dde2c": 1.5
+          }
+        },
+        {
+          "name": "Tile",
+          "id": "184619ee-86d3-415f-b57f-54d42ff34dd4",
+          "values": {
+            "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca": "Tile",
+            "4dd895fc-bff1-47f2-8bf1-ec2630384169": 4,
+            "0b8faa5d-e63c-40d9-b8d3-7a291a8dde2c": 2
+          }
+        },
+        {
+          "name": "Laminate",
+          "id": "2f0ba3e5-6b83-4785-8c51-8aaa6622e093",
+          "values": {
+            "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca": "Laminate",
+            "4dd895fc-bff1-47f2-8bf1-ec2630384169": 2,
+            "0b8faa5d-e63c-40d9-b8d3-7a291a8dde2c": 1
+          }
+        }
+      ]
+    }
+  ],
+  "global": {
+    "id": "078c8eab-5159-4b5b-8392-804c7af67f8e",
+    "name": "Global",
+    "cells": [
+      {
+        "x": 0,
+        "y": 1,
+        "label": "All rooms",
+        "bold": true
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "name": "TotalSqrFt",
+        "type": "Number",
+        "id": "14dbbea3-16dd-4aaa-af8c-b45f98e6fbd6",
+        "rules": {
+          "value": {
+            "code": "SUM(@0)",
+            "refs": [
+              {
+                "category": "1a2f4a39-f6ed-4619-9379-68bb63d392dd",
+                "field": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629"
+              }
+            ]
+          }
+        },
+        "value": "",
+        "color": "#e1f3e9",
+        "bold": true
+      }
+    ],
+    "ranges": [],
+    "widths": {},
+    "heights": {}
+  },
   "version": 1,
   "about": "",
   "categories": [
@@ -23,16 +140,6 @@
     }
   ],
   "variables": [
-    {
-      "id": "fdd775e5-4815-4282-8098-e6a953f75a63",
-      "name": "Flooring",
-      "value": [
-        "Hardwood",
-        "Carpet",
-        "Tile",
-        "Laminate"
-      ]
-    },
     {
       "id": "0161cf6b-2f73-4fa5-81a3-ad0a2fc2d2d4",
       "name": "HouseTypes",
@@ -271,7 +378,7 @@
           "name": "FlooringType",
           "type": "List",
           "value": "Hardwood",
-          "list": "fdd775e5-4815-4282-8098-e6a953f75a63",
+          "list": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca",
           "color": "#ffffff",
           "ink": "#202c28",
           "size": 15,
@@ -295,11 +402,29 @@
           "id": "08f408db-8917-4860-8e93-6c91d23f17b3",
           "name": "Rate",
           "type": "Currency",
-          "value": 8.5,
+          "value": "",
           "color": "#ffffff",
           "ink": "#202c28",
           "size": 15,
-          "bold": false
+          "bold": false,
+          "rules": {
+            "value": {
+              "code": "IF(@2=\"\",0,LOOKUP(@0,@1,@2))",
+              "refs": [
+                {
+                  "table": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+                  "column": "2706236c-8e4b-4cee-9e5d-9ff7781b741d"
+                },
+                {
+                  "table": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+                  "column": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca"
+                },
+                {
+                  "cell": "6ff8ae25-b92b-4451-a779-9f903e9d40f1"
+                }
+              ]
+            }
+          }
         },
         {
           "x": 1,
@@ -498,7 +623,7 @@
           "name": "FlooringType",
           "type": "List",
           "value": "Tile",
-          "list": "fdd775e5-4815-4282-8098-e6a953f75a63",
+          "list": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca",
           "color": "#ffffff",
           "ink": "#202c28",
           "size": 15,
@@ -522,11 +647,29 @@
           "id": "b8605f1c-d3e2-4d3d-8473-d8a883b3efef",
           "name": "Rate",
           "type": "Currency",
-          "value": 6,
+          "value": "",
           "color": "#ffffff",
           "ink": "#202c28",
           "size": 15,
-          "bold": false
+          "bold": false,
+          "rules": {
+            "value": {
+              "code": "IF(@2=\"\",0,LOOKUP(@0,@1,@2))",
+              "refs": [
+                {
+                  "table": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+                  "column": "2706236c-8e4b-4cee-9e5d-9ff7781b741d"
+                },
+                {
+                  "table": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+                  "column": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca"
+                },
+                {
+                  "cell": "c634022b-5f97-4d3b-8cf0-d7e4ee8c8ee2"
+                }
+              ]
+            }
+          }
         },
         {
           "x": 1,
@@ -725,7 +868,7 @@
           "name": "FlooringType",
           "type": "List",
           "value": "Carpet",
-          "list": "fdd775e5-4815-4282-8098-e6a953f75a63",
+          "list": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca",
           "color": "#ffffff",
           "ink": "#202c28",
           "size": 15,
@@ -749,11 +892,29 @@
           "id": "25492762-ec65-4cb6-886f-e87f8e7caa48",
           "name": "Rate",
           "type": "Currency",
-          "value": 4.5,
+          "value": "",
           "color": "#ffffff",
           "ink": "#202c28",
           "size": 15,
-          "bold": false
+          "bold": false,
+          "rules": {
+            "value": {
+              "code": "IF(@2=\"\",0,LOOKUP(@0,@1,@2))",
+              "refs": [
+                {
+                  "table": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+                  "column": "2706236c-8e4b-4cee-9e5d-9ff7781b741d"
+                },
+                {
+                  "table": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+                  "column": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca"
+                },
+                {
+                  "cell": "c979a34b-c7d1-4264-aac3-abe65275be25"
+                }
+              ]
+            }
+          }
         },
         {
           "x": 1,
@@ -952,7 +1113,7 @@
           "name": "FlooringType",
           "type": "List",
           "value": "Tile",
-          "list": "fdd775e5-4815-4282-8098-e6a953f75a63",
+          "list": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca",
           "color": "#ffffff",
           "ink": "#202c28",
           "size": 15,
@@ -976,11 +1137,29 @@
           "id": "0353f600-a211-44e7-a988-bb36d958c220",
           "name": "Rate",
           "type": "Currency",
-          "value": 3,
+          "value": "",
           "color": "#ffffff",
           "ink": "#202c28",
           "size": 15,
-          "bold": false
+          "bold": false,
+          "rules": {
+            "value": {
+              "code": "IF(@2=\"\",0,LOOKUP(@0,@1,@2))",
+              "refs": [
+                {
+                  "table": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+                  "column": "2706236c-8e4b-4cee-9e5d-9ff7781b741d"
+                },
+                {
+                  "table": "ac13c42a-7cce-4ad2-92b3-5a8d4be1e870",
+                  "column": "47793b9c-3d6a-4ef6-b9d6-075fe16fdcca"
+                },
+                {
+                  "cell": "bc7855ba-ca46-4b18-941a-cfbd9f1c0710"
+                }
+              ]
+            }
+          }
         },
         {
           "x": 1,
@@ -1126,11 +1305,11 @@
           "bold": true,
           "rules": {
             "value": {
-              "code": "SUM(@0)",
+              "code": "@0",
               "refs": [
                 {
-                  "category": "1a2f4a39-f6ed-4619-9379-68bb63d392dd",
-                  "field": "c5ae3d20-c389-4a30-8c3a-aa4c29b89629"
+                  "schema": "078c8eab-5159-4b5b-8392-804c7af67f8e",
+                  "cell": "14dbbea3-16dd-4aaa-af8c-b45f98e6fbd6"
                 }
               ]
             }
