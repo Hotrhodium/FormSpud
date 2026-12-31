@@ -42,17 +42,22 @@ async function test() {
       expr + ' · ' + (await cell(3, 0).getAttribute('title')),
     );
   };
-  const paste = (plain, html = '') =>
+  const paste = (plain, html = '', compact) =>
     pg.evaluate(
-      ([plain, html]) => {
+      ([plain, html, compact]) => {
         const clip = new DataTransfer();
         clip.setData('text/plain', plain);
+        if (compact)
+          clip.setData(
+            'application/x-vnd.google-spreadsheet-compact-table+json',
+            JSON.stringify(compact),
+          );
         if (html) clip.setData('text/html', html);
         document.activeElement.dispatchEvent(
           new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: clip }),
         );
       },
-      [plain, html],
+      [plain, html, compact],
     );
   const save = async (a, file) => {
     const request = pg.waitForEvent('download');
@@ -163,6 +168,84 @@ async function test() {
     assert.equal(await cell(1, 8).innerText(), '#NAME?');
     assert.equal(await cell(2, 8).innerText(), '#REF!');
     await act('undo');
+
+    // D20:F22 pasted at A9. D20 is inside the source, A9 and B10 are
+    // outside even though both positions are occupied at the destination.
+    const sheets = {
+      1: 1,
+      2: [195, -8, 203],
+      3: { 1: [1, 1, 1, 1, 1, 1, 1, 1, 1], 3: [5.75, 6, 6, 1, 1, 5, 5, 1, 5] },
+      8: [
+        '=ROUND(R20C[-1])',
+        '=R[-1]C[0]+R9C1+R10C2',
+        '=IFERROR(R1C1,0)',
+        '=IF(FALSE,R1C1,7)',
+        '=SUM(R20C4:R23C4)',
+        '=MissingTotal',
+        '=ROUND(R20C4)',
+        '=R20C4&" A1 and R1C1"',
+      ],
+      9: [0, 6, 1, 2, 3, 4, 5, 7],
+      15: { 1: 3, 2: 3, 3: 'D20:F22', 5: ['D20:F22'] },
+      20: 9,
+    };
+    await cell(0, 8).click();
+    await paste(
+      'cached',
+      '<table><tr><td style="font-weight:bold">6</td><td>6</td><td>6</td></tr><tr><td>1</td><td>1</td><td>5</td></tr><tr><td>5</td><td>1</td><td>5</td></tr></table>',
+      sheets,
+    );
+    assert.equal(await cell(0, 8).innerText(), '5.75');
+    assert.equal(await cell(1, 8).innerText(), '6');
+    assert.equal(await cell(2, 8).innerText(), '6');
+    assert.equal(await cell(2, 10).innerText(), '5.75 A1 and R1C1');
+    for (const [x, y] of [
+      [0, 9],
+      [1, 9],
+      [2, 9],
+      [0, 10],
+    ])
+      assert.equal(await cell(x, y).innerText(), '#REF!');
+    assert.equal(await cell(1, 10).innerText(), '#NAME?');
+    const inspectFormula = async (x, y, expr) => {
+      await cell(x, y).click();
+      assert.equal(await q('#formula').inputValue(), expr);
+    };
+    await inspectFormula(1, 8, '=ROUND(A$9)');
+    await inspectFormula(0, 10, '=SUM(#REF!($D$20:$D$23))');
+    await inspectFormula(0, 9, '=A9+#REF!($A$9)+#REF!($B$10)');
+    await enter(q('#formula'), '=A9+10+#REF!($B$10)');
+    assert.equal(await cell(0, 9).innerText(), '#REF!');
+    await enter(q('#formula'), '=A9+10+A9');
+    assert.equal(await cell(0, 9).innerText(), '21.5');
+    await act('undo');
+    await act('undo');
+    await act('undo');
+    await cell(0, 8).click();
+    await paste('', '', {
+      1: 1,
+      2: [195, -2, 203],
+      3: { 1: [1, 1, 1], 3: [2, 4, 8] },
+      8: ['=R[0]C[-1]*2'],
+      9: [0, 0],
+      15: { 1: 1, 2: 3, 3: 'A1:C1' },
+      20: 3,
+    });
+    assert.equal(await cell(2, 8).innerText(), '8');
+    await act('undo');
+    await cell(0, 8).click();
+    await paste('5\t=A9+Z90\t=IFERROR(A9+Z90,0)\t=SUM(A9:A10)');
+    await inspectFormula(1, 8, '=A9+#REF!(Z90)');
+    await inspectFormula(3, 8, '=SUM(#REF!(A9:A10))');
+    assert.equal(await cell(2, 8).innerText(), '#REF!');
+    await act('undo');
+    await cell(0, 8).click();
+    await paste('42', '', { ...sheets, 2: [-100000000, 203] });
+    assert.equal(await cell(0, 8).innerText(), '42');
+    await act('undo');
+    console.log(
+      'Google Sheets compact paste, address relocation, repeated formulas and external markers passed',
+    );
     await pg.getByRole('button', { name: 'Kitchen', exact: true }).click();
     await fill(1, 7, '=TotalSqrFt+1');
     assert.equal(await cell(1, 7).innerText(), '#CYCLE!');
@@ -176,8 +259,8 @@ async function test() {
     assert.equal(await q('.computed').last().innerText(), '24');
     await save('save', 'v1.json');
     const project = JSON.parse(fs.readFileSync(path.join(out, 'v1.json')));
-    assert.equal(project.formspudVersion, '1.0.0');
-    for (const version of [undefined, '2.0.0', '1.1.0']) {
+    assert.equal(project.formspudVersion, '1.1.0');
+    for (const version of [undefined, '2.0.0', '1.2.0']) {
       const picker = pg.waitForEvent('filechooser');
       await act('open');
       await (
@@ -202,7 +285,7 @@ async function test() {
     assert.match(await q('article').innerText(), /\$4.50/);
     await save('copy', 'v1-doc.json');
     const doc = JSON.parse(fs.readFileSync(path.join(out, 'v1-doc.json')));
-    assert.equal(doc.formspudVersion, '1.0.0');
+    assert.equal(doc.formspudVersion, '1.1.0');
     assert.equal(doc.instances.length, 4);
     assert.deepEqual(errors, []);
     console.log('Rich clipboard, errors, cycles, offline publishing and customer records passed');

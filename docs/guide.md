@@ -89,9 +89,11 @@ When you insert a row above B5, references to that cell follow it to B6, even `$
 
 ### Paste from a spreadsheet
 
-Select a destination cell and press **Ctrl+V** or **Command+V**. Studio reads HTML table cells when available and falls back to tab-separated text. It can import fills, text colors, bold, italic, alignment, size, simple borders and merged cells. Formulas require formula metadata or text starting with `=`. If the clipboard supplies only the displayed answer, that is all Studio receives. The paste notice counts formulas received from HTML. Conditional formatting rules, charts and macros are skipped.
+Select a destination cell and press **Ctrl+V** or **Command+V**. When the browser supplies a Google Sheets compact table, Studio checks the original rectangle, formula positions and value counts. It uses the source addresses to move references with the selection and keeps the row and column locks. For example, `C$3` from B2:D23 becomes `B$2` when pasted at A1. If the map cannot be verified, Studio asks before falling back to HTML or text.
 
-Relative R1C1 references move with the pasted block. Absolute coordinates and A1 addresses are checked against the destination block. When the clipboard omits the original location, paste at the original coordinates for the most reliable results. Review `#REF!` for references outside the block. An unknown name shows `#NAME?` until you define it. Unsupported functions show `#UNSUPPORTED!`. Select the cell to review the formula. Save JSON keeps the draft. Fix the problems listed in **Project checks** before publishing.
+**Outside references require a deliberate repair.** When you paste B2:D23 back at B2, `=C26/C12` becomes `=#REF!(C26)/C12`. C12 stays linked. Replace the entire `#REF!(C26)` marker with the correct cell or value. Entering something at C26 alone cannot clear it. A partly copied range gets one marker for the full original range. Studio blocks publishing until you resolve the markers, even in an unused IF branch or inside IFERROR. Unknown names keep their spelling and show `#NAME?` until defined. Unsupported functions show `#UNSUPPORTED!`. Save JSON keeps the draft.
+
+HTML can provide formulas, fills, text colors, bold, italic, alignment, size, simple borders and merges. Plain text can provide tab-separated data and formulas beginning with `=`. When the source location is unavailable, Studio uses the destination rectangle for A1 and absolute references. Paste at the original coordinates for the most reliable results. Clipboard data containing only answers cannot restore formulas. Conditional formatting rules, charts and macros are skipped.
 
 ### Tables and lookups
 

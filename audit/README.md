@@ -72,6 +72,10 @@ Studio embeds the existing FormSpud potato logo as a tab icon in both the hosted
 
 The table editor, global calculations, grid operations, clipboard reader and formula functions use original TypeScript and Rust with existing browser APIs. No new third-party code or assets were added. The [tables screenshot](../docs/images/tables.png) comes from the bundled House Estimator in Chrome. The data tests use synthetic HTML and text payloads with the existing Playwright Core installation. The build regenerates the MIT dependency inventory, notices and offline exports.
 
+## FormSpud 1.1.0 · Spreadsheet paste
+
+The compact clipboard reader uses original TypeScript and the browser paste event. The change adds no dependencies or external assets. The regression tests use synthetic examples. A separate local Chrome check replayed a user-supplied clipboard capture. The capture and recovered calculator are excluded from the repository and site.
+
 ## Rechecking
 
 1. Inspect the lockfiles and compare `cargo tree --locked --target wasm32-unknown-unknown` with the previous release.

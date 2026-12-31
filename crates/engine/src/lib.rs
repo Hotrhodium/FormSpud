@@ -456,7 +456,12 @@ impl<'a> Engine<'a> {
                         return numeric(x.abs());
                     }
                     let scale = 10f64.powi(
-                        number(values.get(1).ok_or("Missing precision")?)?.clamp(-15., 15.) as i32,
+                        values
+                            .get(1)
+                            .map(number)
+                            .transpose()?
+                            .unwrap_or(0.)
+                            .clamp(-15., 15.) as i32,
                     );
                     return numeric((x * scale).round() / scale);
                 }
@@ -480,6 +485,13 @@ impl<'a> Engine<'a> {
     fn rule(&mut self, i: usize, r: &V) -> ResultV {
         if let Some(error) = r["issue"].as_str() {
             return Err(error.into());
+        }
+        // A broken import needs an explicit repair even inside IFERROR or a dormant IF branch.
+        if let Some(address) = list(&r["refs"])
+            .iter()
+            .find_map(|reference| reference["external"].as_str())
+        {
+            return Err(format!("#REF! Review pasted reference {address}"));
         }
         let e = parse(text(&r["code"]))?;
         let v = self.expr(i, &e, &r["refs"])?;
@@ -579,6 +591,7 @@ mod tests {
         };
         for (s, n) in [
             ("2+3*4", 14.),
+            ("ROUND(7.6)", 8.),
             ("IF(2=2,ROUND(8.127,2),1/0)", 8.13),
             ("SUM(ALL(2),3)", 5.),
         ] {

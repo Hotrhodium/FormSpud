@@ -183,7 +183,7 @@ function compile(p: Project, s: Schema | undefined, raw: string, cell?: Cell): R
   const refs: Ref[] = [];
   const src = raw.trim().replace(/^=/, '').replace(/[“”]/g, '"');
   const code = src.replace(
-    /"(?:[^"]|"")*"|[A-Za-z_$][A-Za-z0-9_.$]*(?::\$?[a-zA-Z]{1,2}\$?\d+)?|@/g,
+    /"(?:[^"]|"")*"|#REF!(?:\([^()"]+\))?|[A-Za-z_$][A-Za-z0-9_.$]*(?::\$?[a-zA-Z]{1,2}\$?\d+)?|@/g,
     (word, offset) => {
       if (
         word.startsWith('"') ||
@@ -191,7 +191,9 @@ function compile(p: Project, s: Schema | undefined, raw: string, cell?: Cell): R
         /^\s*\(/.test(src.slice(offset + word.length))
       )
         return word;
-      const r = resolveWord(p, s, word, cell);
+      const r: Ref = word.startsWith('#REF!')
+        ? { external: word.slice(6, -1) || '#REF!' }
+        : resolveWord(p, s, word, cell);
       if (/\bALL\s*\(\s*$/i.test(src.slice(0, offset))) r.all = true;
       refs.push(r);
       return '@' + (refs.length - 1);
@@ -227,7 +229,7 @@ function source(p: Project, s: Schema | undefined, rule?: Rule): string {
       const r = rule.refs[n];
       if (!r) return '#REF!';
       if (r.unresolved) return r.unresolved;
-      if (r.external) return r.external;
+      if (r.external) return r.external === '#REF!' ? '#REF!' : '#REF!(' + r.external + ')';
       if (r.table) {
         const t = byId(p.tables, r.table);
         if (!t) return '#REF!';

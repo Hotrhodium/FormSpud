@@ -4,9 +4,9 @@ use std::collections::BTreeSet;
 pub(super) fn valid(name: &str, n: usize) -> Result<bool, String> {
     Ok(match name {
         "IF" | "INTERSECT" | "XLOOKUP" | "SUBSTITUTE" => n == 3,
-        "ROUND" | "IFERROR" | "COUNTIF" => n == 2,
+        "IFERROR" | "COUNTIF" => n == 2,
         "ABS" | "ALL" | "NOT" | "TRIM" | "LEN" | "UPPER" | "LOWER" | "UNIQUE" => n == 1,
-        "LEFT" | "RIGHT" => n == 1 || n == 2,
+        "ROUND" | "LEFT" | "RIGHT" => n == 1 || n == 2,
         "TEXTJOIN" => n >= 3,
         "SUMIF" | "AVERAGEIF" | "FILTER" => n == 2 || n == 3,
         "SUMIFS" | "LOOKUP" | "AVERAGEIFS" => n >= 3 && n % 2 == 1,

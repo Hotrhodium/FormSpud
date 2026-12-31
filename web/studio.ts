@@ -274,6 +274,7 @@ function inspector(s: Schema, c: Cell) {
      : ''
  }
  ${box(rules.value ? 'Equation' : 'Value', `<div class="eq"><button data-act="fx:value" title="Edit formula">ƒx</button>${!rules.value && ['List', 'Boolean'].includes(c.type!) ? `<select data-prop="value"><option value=""></option>${choice(c.type === 'List' ? listValues(p, c, diag.r) : ['true', 'false'], c.value)}</select>` : input('value', formula(s, c), 'data-prop="value" placeholder="Value or =formula"')}</div>`)}
+ ${rules.value?.refs.some((ref) => ref.external && ref.external !== '#REF!') ? '<p class="hint">The original selection excluded part of this formula. Replace each entire <strong>#REF!(…)</strong> with the intended reference or value.</p>' : ''}
  ${rules.value ? `<div class="result">Result <strong>${esc(diag.r.cells[s.id]?.[c.id]?.error || display(c, diag.r.cells[s.id]?.[c.id]?.value))}</strong></div>` : ''}`
      : `${box('Label', input('label', c.label, 'data-prop="label" placeholder="Static text"'))}<p class="hint">Inactive cells keep their formatting and labels. Activate a cell to reference it in formulas.</p>`
  }</section>
