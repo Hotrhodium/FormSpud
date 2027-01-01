@@ -2,7 +2,7 @@
 
 # Host FormSpud
 
-[Build the project](development.md#rebuild-and-test) first. To host one calculator or survey, upload the HTML file from **Publish** to a static web host. The rest of this guide covers hosting the entire editor and template library.
+[Build the project](development.md#rebuild-and-test) first. To host one calculator or survey, upload the HTML file from **Publish** to a static web host. The default player uses local files. For account storage, iframe configuration or the parent SDK, see [Embed a FormSpud app](integration.md). The rest of this guide covers hosting the entire editor and template library.
 
 ## Serve the editor
 
@@ -14,7 +14,7 @@ The hosted version loads **examples/catalog.json** on startup, with two embedded
 
 ## Add a template
 
-1. Create the project in Studio with sample data you can distribute. Remove any real personal details, unlicensed assets and external destinations. Library workflows must use local downloads.
+1. Create the project in Studio with sample data you can distribute. Remove any real personal details, unlicensed assets and external destinations. Keep storage set to Local files. Library workflows must use local downloads.
 2. Save the JSON in examples/ with a unique filename such as `roofing.formspud.json`. Add a record in [examples/catalog.json](../examples/catalog.json). Use a unique lowercase slug, a filename stem such as `roofing`, a positive integer version, a description, category, difficulty level, tags and three sample label/value pairs for the card. New cards get a default illustration.
 3. Rebuild and run the launch tests. The build packages catalog entries and their JSON projects, and regenerates the two standalone examples. Increment the catalog revision when replacing a template. Existing user projects stay independent.
 4. Deploy the new static files. The gallery can also pick up changes to the catalog and project JSON alone on reload. Rebuild to update the offline download and embedded fallback.

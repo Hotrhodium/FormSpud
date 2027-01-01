@@ -12,7 +12,7 @@ A **schema** is a reusable form designed on a grid. A **page** is a screen in th
 2. Select **Preview**. The sample starts with a kitchen and a bathroom. On **Rooms**, add another kitchen and give it different dimensions. **Estimate** sums the areas and groups the bar chart by flooring.
 3. Set **House type** to Apartment on **House info**. Garage disappears from the add dialog. A garage previously added remains visible, flagged and counted until you remove it.
 4. **Exit preview** discards the preview session. **Save JSON** downloads the editable project. **Open** imports that file. Save your project before closing Studio.
-5. **Publish** downloads one HTML file. Open it directly in a browser or send a copy. It contains the runtime, current project defaults and assets, without Studio. No hosting is necessary.
+5. **Publish** downloads one HTML file. Open it directly in a browser or send a copy. It contains the runtime, current project defaults and assets, without Studio. Local files are the default. To embed the app, customize its toolbar or connect your own server, open **Publishing** and follow the [integration guide](integration.md).
 
 The player opens and saves separate customer documents. Save uses browser file pickers where available and otherwise downloads JSON. **Export JSON** always downloads. **Save filled HTML** produces a new interactive copy with customer data embedded. That file contains the entered data in readable form. Treat it like the original document. Hidden calculations are omitted from the visible form but are inspectable in the offline file.
 
@@ -29,6 +29,8 @@ In the [live example](https://formspud.com/#try/house-estimator), open **Rooms**
 ![Published House Estimator showing 500 square feet, a $75,000 estimate and a chart of hardwood and tile](images/estimate.png)
 
 ## Create a project
+
+For optional browser agent assistance, see the [WebMCP setup and tool guide](webmcp.md). Access is off by default.
 
 Choose **New project** from the home screen or the project menu. Enter a name, then **Add schema**. The following layout works well for small calculators.
 

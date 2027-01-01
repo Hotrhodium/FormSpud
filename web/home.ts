@@ -77,7 +77,7 @@ async function loadTemplate(t: Template) {
   }
   const next: Project = data === undefined ? structuredClone(bundled.projects[t.id]) : data;
   checkStructure(next);
-  if (next.workflows?.some((w) => w.delivery.kind !== 'Download'))
+  if ((next.publishing?.mode ?? 'local') !== 'local' || next.workflows?.some((w) => w.delivery.kind !== 'Download'))
     throw Error('Library templates must have local destinations.');
   const issue = inspect(next).errors[0];
   if (issue) throw Error(issue);
@@ -102,6 +102,7 @@ function enterEditor(recover: boolean) {
 }
 const repoLink = 'https://github.com/Hotrhodium/FormSpud';
 function showHome() {
+  studioMcp.stop();
   root.hidden = true;
   launch.hidden = false;
   document.title = 'FormSpud · Build apps with spreadsheet skills';

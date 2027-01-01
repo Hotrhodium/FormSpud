@@ -804,3 +804,45 @@ dialog footer {
     min-width: 0 !important;
   }
 }
+
+.player.embedded {
+  min-height: 0;
+}
+.player.embedded article {
+  width: 100%;
+  padding: 16px;
+}
+.player.embedded .player-top {
+  padding: 10px 16px;
+}
+.player.transparent {
+  background: transparent;
+}
+.player-top .tools {
+  margin-left: auto;
+}
+#save-status:not([hidden]) {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 6px 16px;
+}
+#save-status.save-error {
+  background: #fff0d2;
+  color: #763807;
+}
+#save-status button[hidden] {
+  display: none;
+}
+#save-status button {
+  color: #182a4a;
+}
+.connection-state {
+  padding: 24px;
+  text-align: center;
+}
+@media print {
+  #save-status:not([hidden]) { display: none; }
+}

@@ -2,7 +2,7 @@
 
 # Development
 
-FormSpud builds two applications from the same TypeScript and Rust sources. Studio includes the editor and a copy of the player. Publishing inserts a project, the WebAssembly calculation engine and the player into an HTML file. Each copy can export a filled version offline.
+FormSpud builds two applications from the same TypeScript and Rust sources. Studio includes the editor and a copy of the player. Publishing inserts a project, the WebAssembly calculation engine and the player into an HTML file. Local-file apps can export a filled version offline. See [the integration guide](integration.md) for connected publishing.
 
 [Build and test](#rebuild-and-test) · [Host a copy](hosting.md) · [Add a template](hosting.md#add-a-template) · [Dependency audit](../audit/README.md)
 
@@ -21,6 +21,10 @@ FormSpud builds two applications from the same TypeScript and Rust sources. Stud
 | [web/charts.ts](../web/charts.ts), [web/chartEditor.ts](../web/chartEditor.ts) | Shared chart aggregation and SVG rendering, plus Studio controls and live preview |
 | [web/workflow.ts](../web/workflow.ts) | Response selection, validation, formatting, review and delivery |
 | [web/workflowEditor.ts](../web/workflowEditor.ts) | Workflow authoring, project checks, button placement and destination review |
+| [web/publishingEditor.ts](../web/publishingEditor.ts) | Studio-only configuration and download controls |
+| [web/publishing.ts](../web/publishing.ts), [web/playerStorage.ts](../web/playerStorage.ts) | Shared publishing types, checks, local file access and save status |
+| [web/published.ts](../web/published.ts) | Published player entry point, REST, private port and host command dispatch |
+| [web/formspud.js](../web/formspud.js) | Separate parent-side SDK. Studio distributes the file as inert data. |
 | [scripts/build.py](../scripts/build.py) | Compiles both entry points, embeds assets and notices, hashes the scripts for CSP |
 | [audit](../audit) | Dependency inventory, notices and release checksums |
 
@@ -46,6 +50,14 @@ Run `node tests/charts.cjs` for offline checks of the chart editor, source selec
 Run `node tests/workflows.cjs` with the same tools for workflow testing. It starts temporary loopback receivers, tests downloaded and locally hosted HTML, and checks confirmation, request contents and failure behavior. It does not launch an email app.
 
 Run `node tests/launch.cjs` to serve the staged site on a temporary loopback port, exercise all templates, check browser recovery, test the offline gallery and verify background image round trips.
+
+Run `node tests/integration.cjs` to publish from offline Studio, verify isolation and run the account, conflict, SDK and autosave scenarios. Test accounts and their data live in memory until the example server shuts down.
+
+Run `node tests/webmcp.cjs` for the Chrome experimental interface, the draft registration contract and unsupported browsers. The test prints a skip when the native legacy API is unavailable. See the [WebMCP guide](webmcp.md) for browser setup, permissions and a sample batch.
+
+### Keep the entry points separate
+
+Studio includes [the WebMCP adapter](../web/webmcp.ts), [tool registry](../web/agentTools.ts) and [batch editor](../web/authoring.ts) through the Studio list in `scripts/build.py`. Keep model tools and editor permissions out of the shared renderer. The production player includes only the shared sources and `published.ts`. Studio packages the player shell as base64 data for export. It does not execute that shell in a preview or install its listeners. The host SDK lives on the embedding website. Avoid sharing a message bus, authorization or a generic method dispatcher across those boundaries. Update the executable-script assertions in `tests/hosting.mjs` whenever you add an entry point.
 
 ### Check a release
 

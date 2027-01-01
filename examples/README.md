@@ -22,3 +22,7 @@ Choose a name to run a live example. **Use template** gives your copy a new proj
 ## Standalone examples
 
 The build also generates [HouseEstimator.html](HouseEstimator.html) and [Survey.html](Survey.html). Open either file from a local checkout to run the published app. The survey downloads answers locally by default. See the [workflow guide](../docs/workflows.md) for the optional [development receiver](local-receiver.cjs).
+
+## Connected example
+
+[Book ROI](integration/BookROI.formspud.json) demonstrates user-scoped saves. It stays separate from the local-only library. Follow [the integration guide](../docs/integration.md#try-two-accounts-locally) to run the two-account demo.

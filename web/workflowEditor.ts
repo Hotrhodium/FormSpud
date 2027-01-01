@@ -89,12 +89,19 @@ function reviewPublish(p: Project, doc?: Doc) {
   const connected = publishedWorkflows(p).filter((w) => w.delivery.kind !== 'Download');
   const finish = () => {
     publish(p, doc);
-    notify('Standalone HTML download requested');
+    notify('HTML download requested');
   };
-  if (!connected.length) return finish();
+  const settings = p.publishing;
+  const remote = settings && settings.mode !== 'local';
+  if (!connected.length && !remote) return finish();
+  const storage = remote
+    ? `<section class="publish-target"><b>${settings.mode === 'rest' ? 'Website API' : 'Parent application'}</b>
+      <pre>${esc(settings.path || settings.origin)}</pre>
+      <p>This destination can read and replace the entire saved document. ${settings.autosave ? 'Changes save automatically.' : 'Saving is manual.'} Only publish to a site you trust.</p></section>`
+    : '';
   dialog(
     'Review destinations',
-    `${doc ? '<p class="warning">This copy includes the full document and live destinations, even when saved from Preview.</p>' : ''}<p>This app can share selected answers after the person filling it out confirms. Addresses are public in the HTML. Never include secrets.</p>${connected
+    `${storage}${doc ? '<p class="warning">This copy includes the full document and live destinations, even when saved from Preview.</p>' : ''}${connected.length ? '<p>This app can share selected answers after confirmation. Addresses are public in the HTML. Never include secrets.</p>' : ''}${connected
       .map((w) => {
         const d = w.delivery;
         return `<section class="publish-target"><b>${esc(w.name)} · ${esc(d.kind)}</b><pre>${esc(d.kind === 'Webhook' ? endpoint(d.url) : d.kind === 'Email' ? d.recipient : '')}</pre>${w.sources.map((g) => '<p>' + esc(g.key) + ' · ' + esc(g.fields.map((f) => f.key).join(', ')) + '</p>').join('')}</section>`;

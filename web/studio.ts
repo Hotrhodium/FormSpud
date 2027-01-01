@@ -27,6 +27,7 @@ Object.assign(paths, {
   more: 'M5 12h.2M12 12h.2M19 12h.2',
   up: 'M6 15l6-6 6 6',
   paste: 'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h4',
+  agent: 'M10 3l2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4zM20 2v6M17 5h6',
   branding:
     'M12 3a9 9 0 0 0 0 18c5 0-2-6 4-6h2a4 4 0 0 0 4-4c0-4-5-8-10-8zM7 12h.2M10 8h.2M15 8h.2M18 11h.2',
   copy: 'M8 8h13v13H8zM4 16H3V3h13v1',
@@ -128,6 +129,7 @@ function replaceProject(next: Project, mode: 'open' | 'template' | 'resume' | 'n
     !confirm('Discard current project changes? Download the project first to keep them.')
   )
     return;
+  studioMcp.stop();
   clearCopy();
   tableId = undefined;
   p = next;
@@ -150,9 +152,9 @@ function selectAt(x: number, y: number) {
 function prog() {
   const s = active();
   return `<header class="top"><button class="brand" data-act="home" title="Home and templates">${logo}<b>FormSpud</b></button><div class="project"><button data-act="menu">${esc(p.name)}${icon('down', 15)}</button></div>
- <div class="tools">${btn('open', 'Open', 'open', 'quiet')}${btn('save', 'Save JSON', 'save', 'quiet')}<i></i>${btn('preview', 'Preview', 'eye', 'outline')}${btn('publish', 'Publish', 'upload', 'primary')}</div></header>
+ <div class="tools">${btn('webmcp','WebMCP','agent','agent-button')}${btn('open', 'Open', 'open', 'quiet')}${btn('save', 'Save JSON', 'save', 'quiet')}<i></i>${btn('preview', 'Preview', 'eye', 'outline')}${btn('publish', 'Publish', 'upload', 'primary')}</div></header>
  <div class="layout"><aside class="sidebar"><div class="eyebrow">Workspace</div>
- <nav>${navItems.map((a) => btn('section:' + a, a, a.toLowerCase(), a === section ? 'active' : '')).join('')}${btn('branding', 'Branding', 'branding')}</nav>
+ <nav>${navItems.map((a) => btn('section:' + a, a, a.toLowerCase(), a === section ? 'active' : '')).join('')}${btn('branding', 'Branding', 'branding')}${btn('publishing', 'Publishing', 'upload')}</nav>
  <div class="schemaList"><div class="eyebrow">Schemas${actionIcon('newSchema', 'plus', 'Add schema')}</div>
  ${p.schemas.map((a) => `<button class="${s === a && section === 'Schemas' ? 'chosen' : ''}" data-act="schema:${a.id}">${icon('schema', 17)}<span>${esc(a.name)}</span>${s === a && section === 'Schemas' ? icon('right', 14) : ''}</button>`).join('')}
  ${btn('newSchema', 'Add schema', 'plus', 'add-link')}</div>
@@ -167,6 +169,7 @@ function render(reset = false) {
     ins = $('.inspector')?.scrollTop || 0;
   document.title = p.name + ' · FormSpud';
   root.innerHTML = prog();
+  studioMcp.paint();
   updateRecovery();
   $('.schemaList').scrollTop = side;
   if ($('.listpage')) $('.listpage').scrollTop = main;

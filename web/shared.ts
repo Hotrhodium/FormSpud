@@ -1,4 +1,4 @@
-const release = '1.1.2';
+const release = '1.3.0';
 function compatibleRelease(v: unknown) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
   const [major, minor] = release.split('.').map(Number);
@@ -130,6 +130,7 @@ type Project = Item & {
   pages: (Item & { slots: Slot[]; background?: string; picture?: Backdrop | null })[];
   sourceTemplate?: { id: string; version: number };
   workflows?: Workflow[];
+  publishing?: Publishing;
   branding?: Branding;
   about: string;
 };
@@ -386,6 +387,7 @@ function publish(p: Project, doc?: Doc) {
   };
   const data = base64(JSON.stringify({ project, doc }));
   const urls = [
+    ...(p.publishing?.mode === 'rest' ? ["'self'"] : []),
     ...new Set(
       workflows.flatMap(({ delivery }) => (delivery.kind === 'Webhook' ? [endpoint(delivery.url)] : [])),
     ),

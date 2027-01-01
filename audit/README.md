@@ -1,6 +1,6 @@
 # FormSpud external resource log
 
-Initial local build, 2026-12-27 (America/Chicago). FormSpud source uses Apache-2.0. The original license text came from the system Apache-2.0 common license. The repository uses the equivalent GitHub Apache-2.0 file, which omits the initial blank line. All interface SVG paths, the sprouting potato, example data, CSS, HTML, sheet renderer and chart drawing were created for this project. There are no downloaded fonts, images, chart libraries, spreadsheet widgets, telemetry or remote scripts. Fonts come from the browser and operating system.
+Initial local build, 2026-12-27 (America/Chicago). FormSpud source uses Apache-2.0. The original license text came from the system Apache-2.0 common license. The repository uses the equivalent GitHub Apache-2.0 file, which omits the initial blank line. The interface icons, mascot, example data, CSS, HTML, sheet renderer and charts are original FormSpud work. There are no downloaded fonts, images, chart libraries, spreadsheet widgets, telemetry or remote scripts. Fonts come from the browser and operating system.
 
 ## Shipped dependencies
 
@@ -82,7 +82,15 @@ Rust path remapping and the binary check use the existing compiler and Python st
 
 ## FormSpud 1.1.2 · Studio design
 
-The navy and amber theme, potato mascot, spreadsheet illustration and repository banner are original FormSpud artwork under Apache-2.0. Studio embeds the local SVGs from `web/` in both editions. Documentation screenshots use the bundled House Estimator. No third-party fonts, illustrations, libraries or network services were added.
+The navy and amber theme, [potato mascot with round glasses](../web/favicon.svg), spreadsheet illustration and repository banner are original FormSpud artwork under Apache-2.0. In the homepage illustration, the mascot holds a pencil. Studio embeds the local SVGs from `web/` in both editions. Documentation screenshots use the bundled House Estimator. No third-party fonts, illustrations, libraries or network services were added.
+
+## FormSpud 1.2.0 · Published application integrations
+
+The SDK, publishing panel, storage adapters, Book ROI project, loopback server and tests are original Apache-2.0 project files. No additional dependencies or external assets were introduced. Browser code uses Fetch, MessageChannel and ResizeObserver. The demo uses Node built-ins only. The SDK and Markdown guide are embedded as inert downloads in Studio. Prettier 3.6.2 was verified against the integrity value above. Documentation links to MDN and OWASP provide references only.
+
+## FormSpud 1.3.0 · WebMCP for Studio
+
+The adapter, validation and tool registry, review UI, tests and guide are original FormSpud work under Apache-2.0. No SDK, model, polyfill or external runtime asset was added. The browser supplies the experimental API. Interface references include the [Community Group draft](https://webmachinelearning.github.io/webmcp/), [Chrome API updates](https://developer.chrome.com/docs/ai/webmcp/updates) and [tool security guidance](https://developer.chrome.com/docs/ai/webmcp/secure-tools). Native tests used Chrome 153.0.8010.47 with WebMCP enabled. The newer ToolManager contract was simulated. The existing audited Prettier and browser test tools were reused.
 
 ## Rechecking
 

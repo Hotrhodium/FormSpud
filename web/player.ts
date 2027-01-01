@@ -4,9 +4,17 @@ function validateDoc(p: Project, d: Doc) {
   if (d.version !== p.version)
     throw Error('Incompatible project version. Open with the original release.');
   const slots = p.pages.flatMap((page) => page.slots);
-  if (!uuid(d.id) || !Array.isArray(d.instances) || d.instances.length > 500 || !byId(p.pages, d.pageId))
+  if (
+    !uuid(d.id) ||
+    !Array.isArray(d.instances) ||
+    d.instances.length > 500 ||
+    !byId(p.pages, d.pageId)
+  )
     throw Error('Invalid document or missing page');
-  const ids = new Set<string>([p.global.id, ...p.tables.flatMap((t) => t.rows.map((row) => row.id))]);
+  const ids = new Set<string>([
+    p.global.id,
+    ...p.tables.flatMap((t) => t.rows.map((row) => row.id)),
+  ]);
   for (const i of d.instances) {
     const slot = byId(slots, i.slotId),
       s = byId(p.schemas, i.schemaId);
@@ -30,12 +38,13 @@ function validateDoc(p: Project, d: Doc) {
         c.editable === false ||
         !(
           v === '' ||
-          typeof v ===
+          (typeof v ===
             (['Number', 'Currency'].includes(c.type!)
               ? 'number'
               : c.type === 'Boolean'
                 ? 'boolean'
-                : 'string')
+                : 'string') &&
+            (typeof v !== 'number' || Number.isFinite(v)))
         )
       )
         throw Error('Incompatible field data');
@@ -47,7 +56,8 @@ function validateDoc(p: Project, d: Doc) {
 }
 function uuid(id: unknown) {
   return (
-    typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+    typeof id === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
   );
 }
 function listValues(p: Project, c: Cell, results?: Results) {
@@ -58,7 +68,9 @@ function listValues(p: Project, c: Cell, results?: Results) {
         ...new Set(
           t.rows
             .map((row) =>
-              String((col.rules ? results?.cells[row.id]?.[col.id]?.value : row.values[col.id]) ?? ''),
+              String(
+                (col.rules ? results?.cells[row.id]?.[col.id]?.value : row.values[col.id]) ?? '',
+              ),
             )
             .filter(Boolean),
         ),
@@ -73,10 +85,39 @@ function player(
   d: Doc = fresh(p),
   close?: () => void,
   exportHtml = publish,
+  connection?: PlayerConnection,
 ) {
-  let r: Results,
-    dirty = false,
-    handle: any;
+  let r: Results;
+  const c = p.publishing,
+    files = localStorageAdapter(p.name);
+  const snapshot = () => structuredClone({ ...d, formspudVersion: release });
+  const status = documentStatus(c, connection, snapshot);
+  const show = (key: Tool) =>
+    !c?.hidden.includes(key) &&
+    !(c && c.mode !== 'local' && ['open', 'html'].includes(key)) &&
+    !(connection?.readOnly && ['new', 'save'].includes(key));
+  function top() {
+    const actions = [
+      show('new') && btn('new', 'New', 'plus'),
+      show('open') && btn('open', 'Open', 'open'),
+      show('save') && btn('save', 'Save', 'save', 'primary'),
+      show('copy') && btn('copy', 'Export JSON'),
+      show('html') && btn('html', 'Save filled HTML'),
+      show('print') && btn('print', '', 'print', 'icon', 'Print page'),
+      show('info') && btn('info', '', 'info', 'icon', 'About'),
+      close && btn('back', 'Exit preview', 'x', 'outline'),
+    ]
+      .filter(Boolean)
+      .join('');
+    const brand = show('title') ? brandName(p.name, p.branding) : '';
+    const message =
+      connection && !connection.readOnly
+        ? `<div id="save-status" role="status"><span></span>${btn('retry', 'Retry save', '', 'outline')}</div>`
+        : '';
+    return brand || actions
+      ? `<div class="player-top">${brand}<div class="tools">${message}${actions}</div></div>`
+      : message;
+  }
   const records = (slot: Slot) => d.instances.filter((i) => i.slotId === slot.id);
   const eligible = (slot: Slot) =>
     p.schemas.filter((s) => s.categoryId === slot.target && r.allowed[s.id] !== false);
@@ -90,7 +131,7 @@ function player(
       let html = esc(c.label || '');
       const bad = invalidCell(p, m, r);
       if (c.id && !hidden) {
-        const attrs = `${m.enabled === false ? 'disabled' : ''} data-rec="${i.id}" data-field="${c.id}" aria-label="${esc(c.name || addr(c))}"`;
+        const attrs = `${connection?.readOnly || m.enabled === false ? 'disabled' : ''} data-rec="${i.id}" data-field="${c.id}" aria-label="${esc(c.name || addr(c))}"`;
         if (cell?.error) html = errorLabel(cell.error);
         else if (c.rules?.value || m.editable === false) html = esc(display(c, value));
         else if (c.type === 'List')
@@ -157,10 +198,20 @@ function player(
     r = calculate(p, d.instances);
     const page = byId(p.pages, d.pageId)!;
     const picture = page.picture === undefined ? p.branding?.picture : page.picture;
-    root.innerHTML = `<div class="player" style="${themeStyle(p.branding?.theme, page.background)}"><div class="player-top">${brandName(p.name, p.branding)}<div class="tools">${btn('new', 'New', 'plus')}${btn('open', 'Open', 'open')}${btn('save', 'Save', 'save', 'primary')}${btn('copy', 'Export JSON')}${btn('html', 'Save filled HTML')}${btn('print', '', 'print', 'icon', 'Print page')}${btn('info', '', 'info', 'icon', 'About')}${close ? btn('back', 'Exit preview', 'x', 'outline') : ''}</div></div>
-   <nav>${p.pages.map((a) => btn('nav:' + a.id, a.name, '', page.id === a.id ? 'active' : '')).join('')}</nav>
+    const nav = p.pages
+      .map((a) => btn('nav:' + a.id, a.name, '', a.id === d.pageId ? 'active' : ''))
+      .join('');
+    root.innerHTML = `<div class="player${c?.embedded ? ' embedded' : ''}${c?.transparent ? ' transparent' : ''}" style="${themeStyle(p.branding?.theme, page.background)}">
+    ${top()}${show('nav') ? '<nav>' + nav + '</nav>' : ''}
    <div class="page-surface"><article><h1>${esc(page.name)}</h1>${r.errors.map((msg) => '<div class="warning">' + esc(msg) + '</div>').join('')}${page.slots.map(slotView).join('')}</article></div></div>`;
-    paintPicture($('.page-surface', root), picture);
+    if (connection?.readOnly)
+      for (const el of $$<HTMLButtonElement>(
+        '[data-act^="add:"],[data-act^="delete:"],[data-act^="runFlow:"]',
+        root,
+      ))
+        el.disabled = true;
+    if (!c?.transparent) paintPicture($('.page-surface', root), picture);
+    status.paint();
     restore();
   }
   function update(el: HTMLInputElement) {
@@ -173,7 +224,7 @@ function player(
         : el.type === 'number' && el.value !== ''
           ? Number(el.value)
           : el.value;
-    dirty = true;
+    status.changed();
     // Keep the live input and focus so typing, including partial decimals, isn't interrupted.
     const pos = el.parentElement!;
     const tmp = document.createElement('div');
@@ -195,25 +246,28 @@ function player(
     }
     const restore = rememberCharts();
     for (const slot of byId(p.pages, d.pageId)!.slots) {
-      if (slot.kind === 'Chart') $(`[data-chart="${slot.id}"]`, root).outerHTML = chart(p, d, r, slot);
+      if (slot.kind === 'Chart')
+        $(`[data-chart="${slot.id}"]`, root).outerHTML = chart(p, d, r, slot);
     }
     restore();
   }
   if (!close)
     window.addEventListener('beforeunload', (e) => {
-      if (dirty) {
+      if (status.dirty()) {
         e.preventDefault();
         e.returnValue = true;
       }
     });
   root.oninput = (e) => {
-    if ((e.target as HTMLElement).dataset.rec) update(e.target as HTMLInputElement);
+    if (!connection?.readOnly && (e.target as HTMLElement).dataset.rec)
+      update(e.target as HTMLInputElement);
   };
   const focusOut = (e: FocusEvent) => {
     const el = e.target as HTMLInputElement;
     if (!el.dataset.rec) return;
     setTimeout(() => {
-      if (el.isConnected && !root.querySelector('[data-rec]:focus') && !$('#dialog:modal')) render();
+      if (el.isConnected && !root.querySelector('[data-rec]:focus') && !$('#dialog:modal'))
+        render();
     }, 120);
   };
   root.addEventListener('focusout', focusOut);
@@ -233,12 +287,17 @@ function player(
         close?.();
         return;
       }
+      if (connection?.readOnly && ['add', 'delete', 'runFlow', 'retry'].includes(a)) return;
+      if (Object.hasOwn(toolbarLabels, a) && !show(a as Tool)) return;
       if (a === 'runFlow') {
         const slot = byId(page.slots, id)!;
         runWorkflow(p, d, byId(p.workflows || [], slot.target)!, !!close);
         return;
       }
-      if (a === 'nav') d.pageId = id;
+      if (a === 'nav') {
+        d.pageId = id;
+        connection?.emit?.('pageChange', id);
+      }
       if (a === 'add') {
         if (d.instances.length >= 500) throw Error('Document limit reached');
         const slot = byId(page.slots, id)!,
@@ -255,7 +314,7 @@ function player(
           (b) =>
             (b.onclick = () => {
               d.instances.push(newRecord(p, id, b.dataset.act!.split(':')[1]));
-              dirty = true;
+              status.changed();
               $<HTMLDialogElement>('#dialog').close();
               render();
             }),
@@ -265,52 +324,40 @@ function player(
       if (a === 'delete') {
         if (!confirm('Remove this entry?')) return;
         d.instances = d.instances.filter((i) => i.id !== id);
-        dirty = true;
+        status.changed();
       }
       if (a === 'new' || a === 'open') {
-        if (dirty && !confirm('Discard unsaved changes?')) return;
-        let next = fresh(p),
-          h;
+        if (status.busy()) throw Error('Wait for the current save.');
+        if ((status.dirty() || connection) && !confirm('Replace this document with a new one?'))
+          return;
         if (a === 'open') {
-          if ('showOpenFilePicker' in window)
-            try {
-              [h] = await (window as any).showOpenFilePicker();
-            } catch (err: any) {
-              if (err.name === 'AbortError') return;
-            }
-          next = await readJSON(h ? await h.getFile() : await pickFile());
-          validateDoc(p, next);
-          calculate(p, next.instances);
+          const next = await files.open();
+          validateDoc(p, next.doc);
+          calculate(p, next.doc.instances);
+          next.accept();
+          d = next.doc;
+        } else {
+          files.reset();
+          d = fresh(p);
         }
-        handle = h;
-        d = next;
-        dirty = false;
+        if (connection) status.changed();
+        else status.clean();
       }
-      if (a === 'copy' || a === 'save') {
-        d.formspudVersion = release;
-        const file = p.name + ' - Data.json',
-          data = JSON.stringify(d, null, 2);
-        if (a === 'save' && 'showSaveFilePicker' in window)
-          try {
-            handle ??= await (window as any).showSaveFilePicker({ suggestedName: file });
-            const stream = await handle.createWritable();
-            await stream.write(data);
-            await stream.close();
-            dirty = false;
-            notify('Document saved');
-            return;
-          } catch (err: any) {
-            if (err.name === 'AbortError') return;
-            handle = null;
-          }
-        download(file, data);
-        notify('JSON download requested');
-        dirty = false;
+      if (a === 'copy' || a === 'save' || a === 'retry') {
+        if (connection && a !== 'copy') {
+          // The persistent status already displays failures and a retry action.
+          await status.save().catch(() => {});
+        } else if (close && c && c.mode !== 'local' && a === 'save')
+          notify('Preview only. No data was sent.');
+        else {
+          await files.save(snapshot(), a === 'copy');
+          if (!connection) status.clean();
+        }
         return;
       }
       if (a === 'html') {
         exportHtml(p, d);
-        dirty = false;
+        status.clean();
         return;
       }
       if (a === 'print') {
@@ -330,6 +377,28 @@ function player(
     }
   };
   render();
+  // The renderer has no public command dispatcher. Only a published adapter
+  // can receive this session and expose the subset defined by its protocol.
+  connection?.listen?.({
+    get project() {
+      return p;
+    },
+    set project(next) {
+      p = next;
+    },
+    get doc() {
+      return d;
+    },
+    set doc(next) {
+      d = next;
+    },
+    get results() {
+      return r;
+    },
+    status,
+    snapshot,
+    render,
+  });
 }
 
 const defaults: Required<Theme> = {
@@ -370,13 +439,18 @@ function paintPicture(el: HTMLElement, pic?: Backdrop | null, miniature = false)
 }
 function themeStyle(theme?: Theme, bg?: string) {
   const vars = Object.entries(defaults).map(([k, fallback]) => {
-    const v = color(k === 'background' ? bg || theme?.background : theme?.[k as keyof Theme], fallback);
+    const v = color(
+      k === 'background' ? bg || theme?.background : theme?.[k as keyof Theme],
+      fallback,
+    );
     return '--app-' + k + ':' + v + ';--on-' + k + ':' + foreground(v);
   });
   return vars.join(';');
 }
 function addText(p: Project, slot: Slot) {
-  return slot.addLabel || 'Add ' + (byId(p.categories, slot.target)?.name.replace(/s$/i, '') || 'item');
+  return (
+    slot.addLabel || 'Add ' + (byId(p.categories, slot.target)?.name.replace(/s$/i, '') || 'item')
+  );
 }
 function buttonStyle(slot: Slot) {
   const fill = color(slot.addColor);

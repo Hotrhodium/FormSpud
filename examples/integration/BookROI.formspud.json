@@ -1,0 +1,375 @@
+{
+  "id": "8e0eb833-7449-4924-8d88-05d087ece8d6",
+  "name": "Book ROI",
+  "version": 1,
+  "format": 1,
+  "formspudVersion": "1.2.0",
+  "about": "Compare print runs, assuming every copy printed sells at retail. Profit excludes fixed costs and tax.",
+  "schemas": [
+    {
+      "id": "3710aaeb-f4fa-4a19-bdd2-cad8642497d7",
+      "name": "Book",
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Book title",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "name": "Title",
+          "id": "db7f48a9-e14e-4420-a62f-c8fdc1539e49",
+          "type": "Text",
+          "value": "First edition"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Distributor",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "name": "Distributor",
+          "id": "5b74873b-6790-4689-b96b-f89ea3bf09b7",
+          "type": "Text",
+          "value": "Direct"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Copies sold",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "name": "Copies",
+          "id": "17b61501-0dc1-4728-b43e-9abe65b95f92",
+          "type": "Number",
+          "value": 1000
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "label": "Retail price",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "name": "Retail",
+          "id": "bbdf4bb9-bd5a-4973-8a78-c85026f7982f",
+          "type": "Currency",
+          "value": 14
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "label": "Print cost per copy",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "name": "PrintCost",
+          "id": "9523619c-d5ad-44dd-9a4e-089a7adc22f2",
+          "type": "Currency",
+          "value": 4
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "label": "Distributor fee (%)",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "name": "Fee",
+          "id": "9d1a856e-b43a-40e5-a060-f2810845e2d1",
+          "type": "Number",
+          "value": 30
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "label": "Profit",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "name": "Profit",
+          "id": "6366c7ee-f3c4-4278-b820-0b37502a5d6b",
+          "type": "Currency",
+          "value": "",
+          "rules": {
+            "value": {
+              "code": "ROUND(@0*(@1*(1-@2/100)-@3),2)",
+              "refs": [
+                {
+                  "cell": "17b61501-0dc1-4728-b43e-9abe65b95f92"
+                },
+                {
+                  "cell": "bbdf4bb9-bd5a-4973-8a78-c85026f7982f"
+                },
+                {
+                  "cell": "9d1a856e-b43a-40e5-a060-f2810845e2d1"
+                },
+                {
+                  "cell": "9523619c-d5ad-44dd-9a4e-089a7adc22f2"
+                }
+              ]
+            }
+          },
+          "bold": true,
+          "color": "#1b325c",
+          "ink": "#ffffff",
+          "fieldId": "6effb516-1206-4361-b4df-0ed2a947514d"
+        },
+        {
+          "x": 0,
+          "y": 7,
+          "label": "Print ROI (%)",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "name": "ROI",
+          "id": "a446e2fd-fee2-4ab1-b341-34f7e4ecf1e6",
+          "type": "Number",
+          "value": "",
+          "rules": {
+            "value": {
+              "code": "IF(@0*@1>0,ROUND(100*@2/(@0*@1),2),0)",
+              "refs": [
+                {
+                  "cell": "17b61501-0dc1-4728-b43e-9abe65b95f92"
+                },
+                {
+                  "cell": "9523619c-d5ad-44dd-9a4e-089a7adc22f2"
+                },
+                {
+                  "cell": "6366c7ee-f3c4-4278-b820-0b37502a5d6b"
+                }
+              ]
+            }
+          },
+          "bold": true,
+          "color": "#1b325c",
+          "ink": "#ffffff"
+        }
+      ],
+      "widths": {
+        "0": 216,
+        "1": 246
+      },
+      "heights": {
+        "0": 40,
+        "1": 40,
+        "2": 40,
+        "3": 40,
+        "4": 40,
+        "5": 40,
+        "6": 40,
+        "7": 40
+      },
+      "categoryId": "1b27ec09-3769-47c5-a2cf-b36886ebfd8c"
+    },
+    {
+      "id": "570bac9b-8825-4353-b2bc-dab635722f10",
+      "name": "Summary",
+      "cells": [
+        {
+          "x": 0,
+          "y": 0,
+          "label": "Publisher",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "name": "PublisherName",
+          "id": "abb585eb-87e6-40f7-9a45-c8936ee9576b",
+          "type": "Text",
+          "value": "",
+          "rules": {
+            "value": {
+              "code": "@0",
+              "refs": [
+                {
+                  "variable": "6d045bf1-61cb-4aa4-bb5d-b62a2907f597"
+                }
+              ]
+            }
+          },
+          "bold": true,
+          "color": "#1b325c",
+          "ink": "#ffffff"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "label": "Comparison",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "name": "Scenario",
+          "id": "1202e866-8f56-4222-92f1-af5e1d5ffaee",
+          "type": "Text",
+          "value": "Book launch"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "label": "Total profit",
+          "bold": true,
+          "color": "#edf2fc",
+          "ink": "#152646"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "name": "TotalProfit",
+          "id": "18820462-f142-4634-8b07-1ac6ac356c41",
+          "type": "Currency",
+          "value": "",
+          "rules": {
+            "value": {
+              "code": "SUM(@0)",
+              "refs": [
+                {
+                  "category": "1b27ec09-3769-47c5-a2cf-b36886ebfd8c",
+                  "field": "6effb516-1206-4361-b4df-0ed2a947514d"
+                }
+              ]
+            }
+          },
+          "bold": true,
+          "color": "#1b325c",
+          "ink": "#ffffff"
+        }
+      ],
+      "widths": {
+        "0": 216,
+        "1": 246
+      },
+      "heights": {
+        "0": 40,
+        "1": 40,
+        "2": 40
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "1b27ec09-3769-47c5-a2cf-b36886ebfd8c",
+      "name": "Books",
+      "fields": [
+        {
+          "id": "6effb516-1206-4361-b4df-0ed2a947514d",
+          "name": "Profit",
+          "type": "Currency"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "6d045bf1-61cb-4aa4-bb5d-b62a2907f597",
+      "name": "Publisher",
+      "value": "Independent Press"
+    }
+  ],
+  "pages": [
+    {
+      "id": "cd0ddc9a-b887-45df-ba60-d9792630a7de",
+      "name": "Book ROI",
+      "slots": [
+        {
+          "id": "97d038de-03b6-48c9-8201-84cedbb9a63e",
+          "kind": "Schema",
+          "target": "570bac9b-8825-4353-b2bc-dab635722f10"
+        },
+        {
+          "id": "548fe8f4-6c5d-41c4-9bdc-5b00eaa8d87e",
+          "kind": "Collection",
+          "target": "1b27ec09-3769-47c5-a2cf-b36886ebfd8c",
+          "title": "Print runs",
+          "addLabel": "Add book",
+          "initial": [
+            {
+              "id": "15042275-da2d-4b89-b69b-650419cd0975",
+              "schemaId": "3710aaeb-f4fa-4a19-bdd2-cad8642497d7"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tables": [],
+  "publishing": {
+    "mode": "rest",
+    "path": "/api/books",
+    "embedded": true,
+    "transparent": false,
+    "autosave": false,
+    "fields": [],
+    "hidden": [
+      "new",
+      "open",
+      "html",
+      "copy",
+      "title",
+      "nav",
+      "print",
+      "info"
+    ]
+  },
+  "global": {
+    "id": "b3db213e-a9ff-4171-b720-21c09cf1f0cf",
+    "name": "Global",
+    "cells": [],
+    "widths": {
+      "0": 216,
+      "1": 246
+    },
+    "heights": {},
+    "ranges": []
+  },
+  "branding": {
+    "theme": {
+      "background": "#f6f8fc",
+      "header": "#ffffff",
+      "accent": "#2d5aa4",
+      "button": "#244c98"
+    }
+  }
+}

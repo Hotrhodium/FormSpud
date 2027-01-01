@@ -42,4 +42,18 @@ for (const path of [
   assert.ok(moduleBytes.equals(Buffer.from(encoded, 'base64')), path);
   assert.doesNotMatch(html, /frame-ancestors|X-Frame-Options/i);
 }
+// Inspect the executable scripts, not the inert, encoded assets Studio packages for download.
+for (const path of ['dist/index.html', 'build/site/index.html', 'examples/HouseEstimator.html',
+  'examples/Survey.html', 'build/demo/BookROI.html']) {
+  const script = read(path).split('<script>').at(-1).split('</script>')[0];
+  if (path.endsWith('index.html')) {
+    assert.match(script, /function publishingForm/);
+    assert.match(script, /studioMcp/);
+    assert.doesNotMatch(script, /formspud\.player\.v1|function playerCommand|function parentPort|function runPublished|function website\(/);
+  } else {
+    assert.match(script, /function runPublished/);
+    assert.doesNotMatch(script, /studioMcp|modelContext|toolManager|registerTool|agentCandidate|function publishingForm|function replaceProject/);
+  }
+}
+assert.equal(read('web/formspud.js'), read('build/site/downloads/formspud.js'));
 console.log('HTTP redirects, embedding headers, crawler policy and WebAssembly distribution checks passed');

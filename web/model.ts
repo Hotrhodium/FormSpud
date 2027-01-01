@@ -300,6 +300,7 @@ function checkStructure(p: Project) {
       p.categories.length <= 256,
   );
   checkBranding(p);
+  checkPublishing(p.publishing);
   checkWorkflows(p, register);
   const names = [...sheets(p), ...p.categories, ...p.variables, ...p.tables, ...(p.global.ranges || [])];
   for (const area of p.global.ranges || []) checkArea(area);
@@ -447,6 +448,8 @@ function checkStructure(p: Project) {
 function inspect(p: Project) {
   const errors: string[] = [],
     instances = p.schemas.map((s) => makeInst('', s.id, s.id));
+  const bindingError = bindingIssue(p);
+  if (bindingError) errors.push(bindingError);
   const r = calculate(p, instances);
   for (const s of ruleSheets(p)) {
     const g = group(p, s);

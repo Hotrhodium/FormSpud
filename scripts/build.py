@@ -18,8 +18,11 @@ if not re.fullmatch(r"\d+\.\d+\.\d+", RELEASE) or f"const release = '{RELEASE}';
 for manifest in Path("crates").glob("*/Cargo.toml"):
     if tomllib.loads(manifest.read_text())["package"]["version"] != RELEASE:
         raise ValueError(f"Check release version in {manifest}")
-RUNTIME = ["shared", "workflow", "charts", "player"]
-STUDIO = RUNTIME + ["model", "studio", "dataEditor", "structure", "clipboard", "chartEditor", "forms", "sheet", "branding", "workflowEditor", "home", "events"]
+RUNTIME = ["shared", "workflow", "charts", "publishing", "playerStorage", "player"]
+STUDIO = RUNTIME + [
+    "model", "studio", "dataEditor", "structure", "clipboard", "chartEditor", "forms", "sheet",
+    "branding", "workflowEditor", "publishingEditor", "home", "authoring", "agentTools", "webmcp", "events",
+]
 
 
 def b64(data):
@@ -125,9 +128,7 @@ base = Path("web/base.css").read_text()
 
 # Place every substitution point before the executable script. The publisher
 # replaces only its first occurrence, so the script hash survives re-export.
-shell = page("<!--TITLE-->", "", compile_ts("runtime", RUNTIME) + """
-const {project,doc}=JSON.parse(utf.decode(decode(encoded('payload'))));
-player($('#root'),project,doc);""",
+shell = page("<!--TITLE-->", "", compile_ts("runtime", RUNTIME + ["published"]),
              embed("wasm", "<!--WASM-->") + embed("payload", "<!--DATA-->") + embed("shell", "<!--SHELL-->"))
 # Inline the original artwork for both hosted and file:// Studio before hashing the script.
 logo = Path("web/favicon.svg").read_bytes()
@@ -138,6 +139,21 @@ script = script.replace("__SPUD_LOGO__", b64(logo)).replace("__SPUD_HERO__", b64
 catalog = json.loads(Path("examples/catalog.json").read_text())
 projects = {}
 files = {}
+
+
+def example_html(project, website=False):
+    payload = b64(json.dumps({"project": project}, separators=(",", ":")).encode())
+    player = shell.replace("<!--DATA-->", payload, 1).replace("<!--WASM-->", wasm, 1)
+    player = player.replace("<!--SHELL-->", b64(shell.encode()), 1)
+    if website:
+        player = player.replace("connect-src 'none'", "connect-src 'self'", 1)
+    return player.replace("<!--TITLE-->", html.escape(project["name"]), 1).encode()
+
+
+# This authenticated example stays outside the static deployment and public catalog.
+Path("build/demo").mkdir(exist_ok=True)
+book = json.loads(Path("examples/integration/BookROI.formspud.json").read_bytes())
+Path("build/demo/BookROI.html").write_bytes(example_html(book, website=True))
 for entry in catalog:
     key, stem = entry["id"], entry["file"]
     if not re.fullmatch("[a-z0-9-]+", key) or not re.fullmatch("[A-Za-z0-9-]+", stem) or key in projects:
@@ -154,15 +170,13 @@ for entry in catalog:
     project = json.loads(Path(f"examples/{stem}.formspud.json").read_bytes())
     if not project.get("formspudVersion"):
         raise ValueError(f"Unversioned project in catalog: {stem}")
+    if project.get("publishing", {}).get("mode", "local") != "local":
+        raise ValueError(f"{key} requests external storage")
     if any(w["delivery"]["kind"] != "Download" for w in project.get("workflows", [])):
         raise ValueError(f"{key} includes an external destination")
     projects[key] = project
     if stem in ("Survey", "HouseEstimator"):
-        payload = b64(json.dumps({"project": project}, separators=(",", ":")).encode())
-        player = shell.replace("<!--DATA-->", payload, 1).replace("<!--WASM-->", wasm, 1)
-        player = player.replace("<!--SHELL-->", b64(shell.encode()), 1)
-        player = player.replace("<!--TITLE-->", html.escape(project["name"]), 1)
-        Path(f"examples/{stem}.html").write_bytes(player.encode())
+        Path(f"examples/{stem}.html").write_bytes(example_html(project))
     files[f"examples/{stem}.formspud.json"] = json.dumps(project, separators=(",", ":")).encode()
 files["examples/catalog.json"] = json.dumps(catalog).encode()
 
@@ -173,7 +187,10 @@ def studio(hosted):
     library = json.dumps(dict(hosted=hosted, catalog=included, projects=stock), separators=(",", ":"))
     css = Path("web/studio.css").read_text() + Path("web/home.css").read_text()
     result = page("FormSpud · Build apps with spreadsheet skills", css, script,
-                  embed("library", b64(library.encode())) + embed("wasm", wasm) + embed("shell", b64(shell.encode())),
+                  embed("library", b64(library.encode())) + embed("wasm", wasm) + embed("shell", b64(shell.encode())) +
+                  embed("sdk-file", b64(Path("web/formspud.js").read_bytes())) +
+                  embed("api-guide", b64(Path("docs/integration.md").read_bytes())) +
+                  embed("agent-guide", b64(Path("docs/webmcp.md").read_bytes())),
                   favicon=logo)
     result = result.replace("<title>", '<meta name="theme-color" content="#101d38">'
                             '<meta name="description" content="Build calculators, estimators, and business apps '
@@ -188,6 +205,7 @@ offline = studio(False)
 Path("dist/index.html").write_bytes(offline)
 files["index.html"] = studio(True)
 files["downloads/FormSpud-Studio.html"] = offline
+files["downloads/formspud.js"] = Path("web/formspud.js").read_bytes()
 files["_headers"] = Path("web/_headers").read_bytes()
 files["robots.txt"] = Path("web/robots.txt").read_bytes()
 directory = Path("build/site")

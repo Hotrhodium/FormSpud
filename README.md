@@ -54,6 +54,16 @@ Select **Preview** to try the app. Choose **Save JSON** to keep the editable pro
 
 [Workflows](docs/workflows.md) let you select fields for a separate response. People review the answers before downloading a file, opening an email draft or sending JSON to your webhook. The included templates use local downloads.
 
+## Build with a browser agent
+
+Studio has optional [WebMCP tools](docs/webmcp.md) for inspecting a design, testing formulas and proposing changes. Open a project, then select **WebMCP** in a supported browser. Choose read access or review each batch before applying it. One undo restores the previous design. Published calculators contain no Studio tools.
+
+## Embed a calculator
+
+**Publishing** lets you choose local files, a same-origin website API or an iframe connected to your own application. Choose which buttons to show, supply profile values and read calculated outputs. Local files remain the default. Your website handles sign-in, permissions and server storage.
+
+Read the [integration guide](docs/integration.md) or try [Book ROI](examples/integration/BookROI.formspud.json). After building, run `node examples/integration/server.cjs` to compare print runs under two temporary accounts. The server runs only on your machine.
+
 ## Run it locally
 
 Download [offline Studio](https://formspud.com/downloads/FormSpud-Studio.html) or open [dist/index.html](dist/index.html) from a local checkout in current desktop Chrome or Edge. No installation is needed.

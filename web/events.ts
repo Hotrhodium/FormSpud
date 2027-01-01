@@ -94,12 +94,15 @@ async function execute(action: string) {
   if (a === 'removeFlow') removeWorkflow(id);
   if (a === 'home') showHome();
   if (a === 'recovery') manageRecovery();
+  if (a === 'webmcp') studioMcp.settings();
+  if (a === 'publishing') publishingForm();
   if (a === 'branding') brandingForm();
   if (a === 'background') backgroundForm(id);
   if (a === 'menu')
     menu(p.name, [
       ['new', 'New project', 'plus'],
       ['metadata', 'Project settings', 'edit'],
+      ['publishing', 'Publishing & integration', 'upload'],
       ['branding', 'Branding & license', 'branding'],
       ['open', 'Open project JSON', 'open'],
       ['save', 'Download project JSON', 'save'],
@@ -158,6 +161,7 @@ async function execute(action: string) {
       reviewPublish(p);
       return;
     }
+    studioMcp.stop();
     viewing = true;
     const r = $('#preview');
     r.hidden = false;
