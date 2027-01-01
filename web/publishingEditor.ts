@@ -22,7 +22,7 @@ function publishingForm() {
       const key = c.name || addr(c);
       const field = { key, id: c.id, slotId };
       const name = label + ' · ' + key;
-      if (slotId && !c.rules?.value && c.editable !== false)
+      if (slotId && !c.calculationOnly && !c.rules?.value && c.editable !== false)
         sources.push({ label: 'Input · ' + name, field: { ...field, kind: 'input' } });
       sources.push({ label: 'Output · ' + name, field: { ...field, kind: 'output' } });
     }

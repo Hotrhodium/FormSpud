@@ -348,6 +348,14 @@ impl<'a> Engine<'a> {
                             Err(_) => self.expr(i, &args[1], refs),
                         }
                     }
+                    "CEILING" | "FLOOR" | "INT" | "SQRT" | "POWER" | "ROUNDUP" | "ROUNDDOWN"
+                    | "MOD" => {
+                        let values = args
+                            .iter()
+                            .map(|a| self.expr(i, a, refs))
+                            .collect::<Result<Vec<_>, _>>()?;
+                        return functions::math(f, &values);
+                    }
                     "INTERSECT" => return self.intersect(i, args, refs),
                     "LOOKUP" | "XLOOKUP" => {
                         if let Some(value) = self.lookup(i, f, args, refs)? {
@@ -360,6 +368,8 @@ impl<'a> Engine<'a> {
                     f.as_str(),
                     "SUMIF"
                         | "SUMIFS"
+                        | "MINIFS"
+                        | "MAXIFS"
                         | "AVERAGEIF"
                         | "AVERAGEIFS"
                         | "COUNTIF"
@@ -430,7 +440,13 @@ impl<'a> Engine<'a> {
                 if f == "ALL" {
                     return Ok(V::Array(values));
                 }
-                if f == "COUNT" {
+                if f == "COUNTBLANK" {
+                    return Ok(json!(values
+                        .iter()
+                        .filter(|v| v.is_null() || *v == "")
+                        .count()));
+                }
+                if f == "COUNT" || f == "COUNTA" {
                     return Ok(json!(values
                         .iter()
                         .filter(|v| !v.is_null() && *v != "")
@@ -465,7 +481,7 @@ impl<'a> Engine<'a> {
                     );
                     return numeric((x * scale).round() / scale);
                 }
-                let nums = values
+                let mut nums = values
                     .iter()
                     .filter(|v| !v.is_null() && *v != "")
                     .map(number)
@@ -474,6 +490,11 @@ impl<'a> Engine<'a> {
                     return Ok(json!(0));
                 }
                 numeric(match f.as_str() {
+                    "MEDIAN" => {
+                        nums.sort_unstable_by(f64::total_cmp);
+                        let m = nums.len() / 2;
+                        nums[m].midpoint(nums[(nums.len() - 1) / 2])
+                    }
                     "SUM" => nums.iter().sum(),
                     "AVERAGE" => nums.iter().sum::<f64>() / nums.len() as f64,
                     "MIN" => nums.into_iter().fold(f64::INFINITY, f64::min),
@@ -483,6 +504,14 @@ impl<'a> Engine<'a> {
         }
     }
     fn rule(&mut self, i: usize, r: &V) -> ResultV {
+        let value = self.expression(i, r)?;
+        if value.is_array() {
+            Err("Use an aggregate such as SUM for a collection".into())
+        } else {
+            Ok(value)
+        }
+    }
+    fn expression(&mut self, i: usize, r: &V) -> ResultV {
         if let Some(error) = r["issue"].as_str() {
             return Err(error.into());
         }
@@ -494,33 +523,56 @@ impl<'a> Engine<'a> {
             return Err(format!("#REF! Review pasted reference {address}"));
         }
         let e = parse(text(&r["code"]))?;
-        let v = self.expr(i, &e, &r["refs"])?;
-        if v.is_array() {
-            Err("Use an aggregate such as SUM for a collection".into())
-        } else {
-            Ok(v)
+        self.expr(i, &e, &r["refs"])
+    }
+    fn options(&mut self, i: usize, rule: &V) -> ResultV {
+        let v = self.expression(i, rule)?;
+        let items = v.as_array().ok_or("Options must return a list or range")?;
+        let mut out = vec![];
+        let mut seen = std::collections::BTreeSet::new();
+        for item in items {
+            self.spend()?;
+            let label = functions::string(item)?;
+            if !label.is_empty() && seen.insert(label.clone()) {
+                out.push(label);
+            }
         }
+        Ok(json!(out))
     }
     fn run(&mut self) -> ResultV {
         let mut out = json!({"cells":{},"allowed":{},"errors":[]});
         for (i, inst) in self.instances.iter().enumerate() {
             let s = self.schema(i).ok_or("Unknown schema")?;
+            for key in ["cardTitle", "cardSummary"] {
+                if inst[key].is_object() {
+                    match self.rule(i, &inst[key]).and_then(|v| functions::string(&v)) {
+                        Ok(label) => out["cards"][text(&inst["id"])][key] = json!(label),
+                        Err(msg) => out["errors"]
+                            .as_array_mut()
+                            .unwrap()
+                            .push(json!(format!("Card: {msg}"))),
+                    }
+                }
+            }
             for c in list(&s["cells"]) {
                 let Some(id) = c["id"].as_str() else { continue };
                 let mut obj = json!({});
                 for key in [
                     "value", "visible", "enabled", "editable", "valid", "color", "required",
+                    "options",
                 ] {
                     let r = &c["rules"][key];
                     let res = if key == "value" {
                         self.value(i, c)
+                    } else if key == "options" && r.is_object() {
+                        self.options(i, r)
                     } else if r.is_object() {
                         self.rule(i, r)
                     } else {
                         continue;
                     };
                     let res = res.and_then(|v| match key {
-                        "value" => Ok(v),
+                        "value" | "options" => Ok(v),
                         "color" if v.is_string() => Ok(v),
                         "color" => Err("Expected a color".into()),
                         _ => boolean(&v).map(V::Bool),
@@ -553,6 +605,9 @@ pub fn process(input: &str) -> String {
     let result = serde_json::from_str::<V>(input)
         .map_err(|_| "Invalid JSON".to_string())
         .and_then(|p| {
+            if p["functions"] == true {
+                return Ok(json!(functions::names()));
+            }
             if let Some(code) = p["check"].as_str() {
                 return parse(code).map(|_| json!(true));
             }
@@ -592,6 +647,18 @@ mod tests {
         for (s, n) in [
             ("2+3*4", 14.),
             ("ROUND(7.6)", 8.),
+            ("MEDIAN(7,3,9,5)", 6.),
+            ("MEDIAN(7,2,5)", 5.),
+            ("CEILING(1.1,0.1)", 1.1),
+            ("FLOOR(-3,2)", -4.),
+            ("CEILING(-3,2)", -2.),
+            ("ROUNDUP(-1.22,1)", -1.3),
+            ("ROUNDDOWN(174,-1)", 170.),
+            ("SQRT(25)+INT(-1.5)", 3.),
+            ("MOD(-7,3)", 2.),
+            ("POWER(2,3)", 8.),
+            ("COUNTA(1,0,\"\")", 2.),
+            ("COUNTBLANK(\"\",2)", 1.),
             ("IF(2=2,ROUND(8.127,2),1/0)", 8.13),
             ("SUM(ALL(2),3)", 5.),
         ] {
@@ -621,6 +688,14 @@ mod tests {
             functions::select("LOOKUP", &[values.clone(), rows.clone(), json!("TILE")]).unwrap(),
             2
         );
+        for (f, expected) in [("MINIFS", 4.), ("MAXIFS", 5.)] {
+            assert_eq!(
+                functions::select(f, &[values.clone(), rows.clone(), json!("wood")])
+                    .unwrap()
+                    .as_f64(),
+                Some(expected)
+            );
+        }
         for (term, error) in [("stone", "#N/A"), ("wood", "#MULTIPLE!")] {
             assert!(
                 functions::select("XLOOKUP", &[json!(term), rows.clone(), values.clone()])

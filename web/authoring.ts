@@ -93,7 +93,10 @@ const agentCell = aObject(
     label: aText(4096, 0),
     value: aScalar,
     formula: agentRule,
-    list: agentName,
+    list: { ...aText(97), description: 'List variable or Table.Column' },
+    options: { ...agentRule, description: 'Formula returning a list, e.g. =UNIQUE(Rooms.Name)' },
+    invalidChoice: aChoice('keep', 'clear', 'first'),
+    calculationOnly: aBool,
     editable: aBool,
     visible: aBool,
     enabled: aBool,
@@ -159,7 +162,16 @@ defineChange(
   {
     schema: agentName,
     address: agentAddress,
-    attribute: aChoice('value', 'enabled', 'editable', 'visible', 'required', 'valid', 'color'),
+    attribute: aChoice(
+      'value',
+      'enabled',
+      'editable',
+      'visible',
+      'required',
+      'valid',
+      'color',
+      'options',
+    ),
     formula: agentRule,
   },
   ['schema', 'address', 'attribute', 'formula'],
@@ -176,6 +188,12 @@ defineChange(
     alignment: aChoice(...slotAlignments),
     initial: aList(agentName, 100),
     addLabel: aText(),
+    collapsible: aBool,
+    startCollapsed: aBool,
+    expandNew: aBool,
+    accordion: aBool,
+    cardTitle: agentRule,
+    cardSummary: agentRule,
     by: agentName,
     metric: agentName,
     chartType: aChoice(...Object.keys(chartTypes)),
@@ -261,6 +279,9 @@ function agentCandidate(original: Project, changes: any[]) {
       'value',
       'formula',
       'list',
+      'options',
+      'invalidChoice',
+      'calculationOnly',
       'required',
       'enabled',
       'visible',
@@ -278,7 +299,7 @@ function agentCandidate(original: Project, changes: any[]) {
       c.type =
         data.type ??
         c.type ??
-        (data.list
+        (data.list || data.options
           ? 'List'
           : data.formula
             ? formulaKind(data.formula)
@@ -289,13 +310,30 @@ function agentCandidate(original: Project, changes: any[]) {
                 : 'Text');
       if (data.name) c.name = data.name;
       if (data.list) {
-        const list = agentFind(draft.variables, data.list);
-        if (c.type !== 'List' || !Array.isArray(list.value))
-          throw Error('Expected a list variable.');
-        c.list = list.id;
+        if (data.options || c.type !== 'List') throw Error('Use list or options on a List cell.');
+        const [table, column, ...extra] = data.list.split('.');
+        if (extra.length || (!column && data.list.includes('.')))
+          throw Error('Expected Table.Column');
+        if (column) c.list = agentFind(agentFind(draft.tables, table).columns, column).id;
+        else {
+          const list = agentFind(draft.variables, table);
+          if (!Array.isArray(list.value)) throw Error('Expected a list variable.');
+          c.list = list.id;
+        }
+        if (c.rules) delete c.rules.options;
       }
-      if (c.type === 'List' && !c.list) throw Error('Select a list variable.');
-      if (c.type !== 'List') delete c.list;
+      if (data.options) {
+        reserve(c, 'options');
+        formulas.push(() => {
+          (c.rules ??= {}).options = compile(draft, s, data.options, c);
+        });
+      }
+      if (c.type !== 'List') {
+        if (data.options || data.invalidChoice) throw Error('Options require a List cell.');
+        delete c.list;
+        delete c.invalidChoice;
+        if (c.rules) delete c.rules.options;
+      }
       if (data.value !== undefined || data.formula) reserve(c, 'value');
       if (data.value !== undefined) {
         if (data.formula) throw Error('Choose a formula or a literal value.');
@@ -317,6 +355,8 @@ function agentCandidate(original: Project, changes: any[]) {
       'border',
       'size',
       'align',
+      'invalidChoice',
+      'calculationOnly',
       'required',
       'enabled',
       'visible',
@@ -392,6 +432,11 @@ function agentCandidate(original: Project, changes: any[]) {
         if (a.kind === 'Collection') {
           slot.target = agentFind(draft.categories, a.target).id;
           slot.addLabel = a.addLabel;
+          const category = byId(draft.categories, slot.target)!;
+          for (const k of ['collapsible', 'startCollapsed', 'expandNew', 'accordion'] as const)
+            slot[k] = a[k];
+          slot.cardTitle = cardRule(draft, category, a.cardTitle);
+          slot.cardSummary = cardRule(draft, category, a.cardSummary);
           slot.initial = a.initial?.map((key: string) => ({
             id: uid(),
             schemaId: agentFind(draft.schemas, key).id,

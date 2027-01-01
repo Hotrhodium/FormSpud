@@ -45,6 +45,8 @@ For the optional integration suite, put playwright-core 1.62.1 on the Node modul
 
 Run `node tests/data.cjs` to cover bidirectional and multi-criteria lookups, named ranges, structural edits, synthetic spreadsheet clipboard payloads, cycles, version checks and offline publication.
 
+Run `node tests/collections.cjs` for option formulas, empty lists, collection simulations, per-entry calculations, cards, choice policies and offline publication.
+
 Run `node tests/charts.cjs` for offline checks of the chart editor, source selection, grouped calculations, optional chart defaults, responsive rendering, saved JSON and published HTML.
 
 Run `node tests/workflows.cjs` with the same tools for workflow testing. It starts temporary loopback receivers, tests downloaded and locally hosted HTML, and checks confirmation, request contents and failure behavior. It does not launch an email app.

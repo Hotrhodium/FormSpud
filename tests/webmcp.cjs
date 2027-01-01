@@ -260,6 +260,33 @@ async function exercise(browser, modern) {
     checks: [{ schema: 'Summary', cell: 'Total', expected: 145 }],
   });
   assert.equal(sim.data?.passed, true, JSON.stringify(sim));
+  const beforeSimulation = await snapshot();
+  const capabilities = (await ask('get_capabilities')).data;
+  for (const name of ['MEDIAN', 'MAXIFS', 'MINIFS', 'CEILING'])
+    assert.ok(capabilities.functions.includes(name));
+  const scenario = await ask('simulate_document', {
+    actions: [
+      { action: 'check_available_schemas', page: 'Compare', slot: 'Items', expected: ['Product'] },
+      { action: 'add_entry', page: 'Compare', slot: 'Items', schema: 'Product', as: 'second' },
+      { action: 'check_options', entry: 'second', cell: 'Kind', expected: ['Book', 'Print'] },
+      { action: 'set_value', entry: 'second', cell: 'Units', value: 0 },
+      { action: 'check_validation', entry: 'second', cell: 'Units', expected: false },
+      { action: 'check_visible', entry: 'second', cell: 'Units', expected: true },
+      { action: 'check_enabled', entry: 'second', cell: 'Units', expected: true },
+      { action: 'set_value', entry: 'second', cell: 'Units', value: 2 },
+      { action: 'check_value', schema: 'Summary', cell: 'Total', expected: 85 },
+      { action: 'remove_entry', entry: 'second' },
+    ],
+    checks: [{ schema: 'Summary', cell: 'Total', expected: 55 }],
+  });
+  assert.equal(scenario.data?.passed, true, JSON.stringify(scenario));
+  for (const action of [
+    { action: 'remove_entry', schema: 'Summary' },
+    { action: 'set_value', schema: 'Product', cell: 'Kind', value: 'Missing' },
+    { action: 'add_entry', page: 'Compare', slot: 'Items', schema: 'Summary', as: 'bad' },
+  ])
+    assert.equal((await ask('simulate_document', { actions: [action] })).ok, false);
+  assert.equal(await snapshot(), beforeSimulation);
   assert.equal(
     (await ask('evaluate_expression', { schema: 'Product', formula: '=Units*Price' })).data.value,
     60,

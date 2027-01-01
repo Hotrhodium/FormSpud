@@ -49,6 +49,28 @@ Select **Pages**, add a page, then **Add slot**. Schema creates a fixed placemen
 
 For repeating forms, create a category with typed shared fields, then use the pencil beside a schema name to assign it. Existing schemas must have matching active fields. New schemas created in a category start with those fields. A collection can use any schema in its category. Use Variables to create named lists, strings and numeric constants. List cells select a list variable in the inspector.
 
+### Dynamic dropdowns
+
+Set the cell type to **List**. Choose a list variable or a table column under **Options**, or click **ƒx** beside Options to enter a formula. Leave **Value** free of formulas so the customer can select a choice. Clear the Options formula to return to the source picker.
+
+| Goal | Options formula |
+| --- | --- |
+| Switch between two list variables | `=IF(A1="x",ListA,ListB)` |
+| Switch between two named ranges | `=IF(A1="x",Global.RangeA,Global.RangeB)` |
+| Show materials for the current room | `=FILTER(Rates.Material,Rates.Group=A1)` |
+| Offer the names people have entered in Rooms | `=UNIQUE(Rooms.RoomName)` |
+| Offer only kitchens | `=ALL(Rooms.Kitchen.RoomName)` |
+
+For the materials example, make a table named Rates with columns Group and Material. Enter Wood and Oak in one row, Wood and Ash in another, and Tile and Slate in a third. Set A1 to a List using Rates.Group. Put the FILTER formula in B1’s **Options**. Picking Wood offers Oak and Ash in that room. Another room can use Tile independently.
+
+Options must return a collection. Blank items and duplicate labels are skipped in source order. An empty result is valid. Category references include all matching entries across pages. Choices are stored as text. Renaming or removing a source entry can make an earlier choice unavailable.
+
+**If a choice disappears** defaults to **Keep and flag**. The old answer remains visible as unavailable and fails validation until fixed. **Clear selection** removes a previously valid choice when an edit invalidates it. **Select first available** chooses the first remaining option or clears the answer if none remain. Opening a saved document preserves its answers. If cascading automatic changes fail to settle, the app keeps the manual edit and flags unavailable choices.
+
+### Collection cards
+
+Under **Pages**, edit a Collection slot. Enable **Allow collapsing** and choose whether to start collapsed, expand new entries or keep only one open. The **Card title** and **Card summary** formulas use the category’s shared fields by name. Try `=RoomName` and `=SqrFt&" sq ft"`. Leaving the title blank shows the schema name. Folded entries still count in totals and show a warning when a field is invalid. Folding is local to the viewing session. Printing expands the cards.
+
 ### Chart your data
 
 In **House Estimator**, go to **Pages → Estimate** and edit the **Area by flooring** slot. Select **Donut**. The starting kitchen and bathroom give you 180 square feet of hardwood and 80 of tile. Save the slot and select **Preview**. Change the room dimensions, then open **Estimate** to see the updated proportions.
@@ -120,6 +142,8 @@ This grid exists once per document. Give an active cell a name such as `TotalSqr
 
 Studio reports circular calculations as `#CYCLE!` with the chain of fields. This includes loops through a table or the workspace. `IFERROR` cannot hide a cycle. Preview with real inputs to exercise conditional branches. The workspace and tables are embedded in the app and stay off customer pages and out of saved input records. Anyone with the HTML can inspect the embedded data. Keep secrets elsewhere.
 
+For a separate helper in every room, activate a schema cell, enter its formula and enable **Calculation only** under Behavior. The striped cell stays in Studio. It contributes no size or formatting to the published grid. Visible cells retain their grid coordinates, so put helpers beyond the edges to avoid gaps between visible cells. **Visible = false** keeps a cell’s layout space. Use **Global Workspace** for a single shared calculation.
+
 ### Position a slot
 
 Under **Pages**, click the pencil on a slot and choose **Slot alignment**. **Full width** follows the browser width with a small margin on each side. **Left**, **Center**, and **Right** position the entire block within that space. Cell text keeps its own alignment. Large tables can scroll inside their slot on narrow screens.
@@ -143,6 +167,20 @@ In **Pages**, select the paint bucket beside a page to override its background. 
 - Use SUM, ALL, COUNT, AVERAGE, MIN, MAX, ABS, ROUND, IF, IFERROR, AND, OR and NOT. Ranges such as `=SUM(A1:A10)` are supported. Conditional functions include SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIF and AVERAGEIFS. Pass FILTER or UNIQUE to another function, for example `=SUM(FILTER(FlooringCosts.Price,FlooringCosts.Price>5))`. See [Tables and lookups](#tables-and-lookups) for LOOKUP, XLOOKUP and INTERSECT.
 - Comparisons support =, <>, <, >, <= and >=. Indirect addressing, scripts and arbitrary JS are unsupported. Empty numeric inputs contribute zero. Empty numeric aggregates return zero. Numbers use floating point. Currency display uses USD and does not implement accounting-grade decimal arithmetic.
 - Cell properties in Studio use one sample of each schema. Preview uses the actual page placements and starting collection entries. The status bar opens project checks. Runtime-only reference or arithmetic errors can still occur as data changes.
+
+### Additional numeric functions
+
+| Formula | Result |
+| --- | --- |
+| `=MEDIAN(Rooms.SqrFt)` | Middle number, or the mean of the middle pair |
+| `=MINIFS(Rates.Price,Rates.Group,"Wood")` or `=MAXIFS(Rates.Price,Rates.Group,"Wood")` | Lowest or highest matching numeric value. Add more column and criterion pairs to narrow the search. |
+| `=CEILING(13,5)`, `=FLOOR(13,5)` | 15 and 10. Positive multiple required, default 1. Round toward positive or negative infinity respectively. |
+| `=ROUNDUP(-1.21,1)`, `=ROUNDDOWN(-1.21,1)` | −1.3 and −1.2. Round away from or toward zero. Digits default to 0. |
+| `=INT(-1.2)`, `=MOD(-7,3)` | −2 and 2. MOD uses the divisor’s sign. |
+| `=SQRT(25)`, `=POWER(2,3)` | 5 and 8 |
+| `=COUNTA(A1:A10)`, `=COUNTBLANK(A1:A10)` | Number of populated or empty positions. Empty text counts as blank. COUNTA matches FormSpud’s existing COUNT. |
+
+MEDIAN, MINIFS and MAXIFS skip blanks and return zero for no numeric entries. Click **Formula guide** for the complete list supported by the embedded engine.
 
 ### Limits and compatibility
 

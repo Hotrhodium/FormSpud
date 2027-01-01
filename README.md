@@ -42,6 +42,12 @@ Select **Preview** to try the app. Choose **Save JSON** to keep the editable pro
 
 [![The published House Estimator with two kitchens and a bathroom, showing 500 square feet and a flooring breakdown](docs/images/estimate.png)](https://formspud.com/#try/house-estimator)
 
+### New in 1.4.0
+
+Use **List → Options → ƒx** to [filter a dropdown](docs/guide.md#dynamic-dropdowns) per room or select from entries the customer added. Mark intermediate cells **Calculation only** to keep them off the grid. [Collapsible cards](docs/guide.md#collection-cards) can show a room name and calculated area even when folded.
+
+The engine adds 13 functions including `MEDIAN`, `MINIFS`, `MAXIFS` and `CEILING`. Studio agents can [simulate a collection](docs/webmcp.md#simulate-a-collection) without changing the project.
+
 ## What to keep and what to share
 
 | File | Purpose |

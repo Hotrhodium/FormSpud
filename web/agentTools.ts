@@ -19,7 +19,26 @@ function agentSummary(project: Project) {
     pages: project.pages.map((page) => ({
       name: page.name,
       slots: page.slots.map((slot) => ({
+        id: slot.id,
         kind: slot.kind,
+        collapsible: slot.collapsible,
+        startCollapsed: slot.startCollapsed,
+        expandNew: slot.expandNew,
+        accordion: slot.accordion,
+        ...(slot.kind === 'Collection' && byId(project.categories, slot.target)
+          ? {
+              cardTitle: cardSource(
+                project,
+                byId(project.categories, slot.target)!,
+                slot.cardTitle,
+              ),
+              cardSummary: cardSource(
+                project,
+                byId(project.categories, slot.target)!,
+                slot.cardSummary,
+              ),
+            }
+          : {}),
         title: slot.title,
         alignment: slot.alignment,
         target: byId(
@@ -57,6 +76,12 @@ function agentSchema(project: Project, args: any) {
     cells: cells.map(({ rules, ...c }) => ({
       ...c,
       address: addr(c),
+      listSource: c.list
+        ? byId(project.variables, c.list)?.name ||
+          project.tables.flatMap((t) =>
+            t.columns.filter((col) => col.id === c.list).map((col) => t.name + '.' + col.name),
+          )[0]
+        : undefined,
       rules: Object.fromEntries(
         Object.entries(rules || {}).map(([key, rule]) => [
           key,
@@ -106,46 +131,184 @@ function agentEval(project: Project, args: any) {
   if (!result || result.error) throw Error(result?.error || 'Expression did not evaluate.');
   return { value: result.value ?? '', formula: source(copy, s, c.rules.value) };
 }
-const agentTarget = { schema: agentName, cell: aText(), index: aInt(0, 499) };
+const agentTarget = { schema: agentName, cell: aText(), index: aInt(0, 499), entry: agentName };
+const simSlot = { page: aText(256), slot: aText(256) };
+const simWrite = aObject({ ...agentTarget, value: aScalar }, ['cell', 'value']);
+const simCheck = aObject({ ...agentTarget, expected: aScalar }, ['cell']);
+const simAction: AgentShape = {
+  anyOf: [
+    aObject({ action: aChoice('add_entry'), ...simSlot, schema: agentName, as: agentName }, [
+      'action',
+      'page',
+      'slot',
+      'schema',
+      'as',
+    ]),
+    aObject(
+      { action: aChoice('remove_entry'), entry: agentName, schema: agentName, index: aInt(0, 499) },
+      ['action'],
+    ),
+    aObject({ action: aChoice('set_value'), ...simWrite.properties }, ['action', 'cell', 'value']),
+    aObject(
+      {
+        action: aChoice('check_available_schemas'),
+        ...simSlot,
+        expected: aList(agentName, 500, 0),
+      },
+      ['action', 'page', 'slot'],
+    ),
+    aObject(
+      { action: aChoice('check_options'), ...agentTarget, expected: aList(aText(8192), 5000, 0) },
+      ['action', 'cell'],
+    ),
+    aObject({ action: aChoice('check_value'), ...simCheck.properties }, ['action', 'cell']),
+    aObject(
+      {
+        action: aChoice('check_enabled', 'check_visible', 'check_validation'),
+        ...agentTarget,
+        expected: aBool,
+      },
+      ['action', 'cell'],
+    ),
+  ],
+};
 function agentSimulate(project: Project, args: any) {
   const d = fresh(project);
   validateDoc(project, d);
+  const aliases = new Map<string, Instance>();
+  const results: any[] = [];
+  let r = calculate(project, d.instances);
+  function slot(a: any) {
+    const page = agentFind(project.pages, a.page);
+    const found = page.slots.filter(
+      (s) =>
+        s.kind === 'Collection' &&
+        (s.id === a.slot || same(s.title || byId(project.categories, s.target)?.name, a.slot)),
+    );
+    if (found.length !== 1) throw Error('Choose a unique collection title or slot ID.');
+    return found[0];
+  }
+  function record(ref: any): Instance {
+    if (!!ref.entry === !!ref.schema || (ref.entry && ref.index !== undefined))
+      throw Error('Use an entry alias or schema and index.');
+    if (ref.entry) {
+      const i = aliases.get(ref.entry);
+      if (!i || !d.instances.includes(i)) throw Error('Unknown or removed entry ' + ref.entry);
+      return i;
+    }
+    const s = agentFind(sheets(project), ref.schema);
+    if (s === project.global && !ref.index) return makeInst('', s.id, s.id);
+    const i = d.instances.filter((i) => i.schemaId === s.id)[ref.index ?? 0];
+    if (!i) throw Error('No entry for ' + s.name + ' at that index.');
+    return i;
+  }
   function target(ref: any) {
-    const s = agentFind(project.schemas, ref.schema);
-    const rec = d.instances.filter((i) => i.schemaId === s.id)[ref.index ?? 0];
-    if (!rec) throw Error('No starting entry for ' + s.name + ' at that index.');
-    const addr = parseAddress(ref.cell);
-    const c = addr ? findCell(s, addr.x, addr.y) : named(s.cells, ref.cell);
+    const rec = record(ref),
+      s = byId(sheets(project), rec.schemaId)!;
+    const pos = parseAddress(ref.cell);
+    const c = pos ? findCell(s, pos.x, pos.y) : named(s.cells, ref.cell);
     if (!c?.id) throw Error('Choose an active field on ' + s.name);
-    return { rec, c, id: c.id };
+    const cell = r.cells[rec.id]?.[c.id];
+    if (!cell) throw Error('Missing calculated field');
+    return { rec, c, id: c.id, m: { ...c, ...cell } };
   }
-  for (const input of args.inputs || []) {
-    const { rec, c, id } = target(input);
-    if (c.rules?.value || c.editable === false) throw Error('Choose an input field.');
+  function write(input: any) {
+    const { rec, c, id, m } = target(input);
+    if (
+      rec.schemaId === project.global.id ||
+      c.rules?.value ||
+      m.calculationOnly ||
+      m.visible === false ||
+      m.enabled === false ||
+      m.editable === false ||
+      m.error
+    )
+      throw Error('Choose an available input field.');
     checkAgentValue(c.type!, input.value);
+    if (
+      c.type === 'List' &&
+      input.value !== '' &&
+      !listValues(project, c, r, rec.id).includes(input.value)
+    )
+      throw Error('Choose an available option.');
     rec.values[id] = input.value;
+    r = afterEdit(project, d, r);
   }
-  validateDoc(project, d);
-  const r = calculate(project, d.instances);
-  const results = (args.checks || []).map((check: any) => {
-    const { rec, id, c } = target(check);
-    const cell = r.cells[rec.id]?.[id];
-    const value = cell?.value ?? '';
-    return {
-      ...check,
+  function check(a: any) {
+    let value: unknown,
+      error: string | undefined,
+      valid = true;
+    if (a.action === 'check_available_schemas')
+      value = eligibleSchemas(project, r, slot(a)).map((s) => s.name);
+    else {
+      const { rec, c, m } = target(a);
+      error = m.error;
+      switch (a.action) {
+        case 'check_options':
+          if (c.type !== 'List') throw Error('Choose a List field.');
+          value = listValues(project, c, r, rec.id);
+          break;
+        case 'check_visible':
+          value = rec.schemaId !== project.global.id && !m.calculationOnly && m.visible !== false;
+          break;
+        case 'check_enabled':
+          value = m.enabled !== false;
+          break;
+        case 'check_validation':
+          value = !invalidCell(project, m, r);
+          break;
+        default:
+          value = m.value ?? '';
+          valid = !invalidCell(project, m, r);
+      }
+    }
+    results.push({
+      ...a,
       value,
-      error: cell?.error,
+      error,
       passed:
-        !!cell &&
-        !invalidCell(project, { ...c, ...cell }, r) &&
-        (check.expected === undefined || check.expected === value),
-    };
-  });
+        valid &&
+        !error &&
+        (a.expected === undefined || JSON.stringify(a.expected) === JSON.stringify(value)),
+    });
+  }
+  for (const input of args.inputs || []) write(input);
+  for (const a of args.actions || []) {
+    switch (a.action) {
+      case 'set_value':
+        write(a);
+        break;
+      case 'add_entry': {
+        if (d.instances.length >= 500 || aliases.has(a.as))
+          throw Error('Document limit or duplicate entry alias.');
+        const sl = slot(a);
+        const s = agentFind(eligibleSchemas(project, r, sl), a.schema);
+        const entry = newRecord(project, sl.id, s.id);
+        aliases.set(a.as, entry);
+        d.instances.push(entry);
+        r = afterEdit(project, d, r);
+        break;
+      }
+      case 'remove_entry': {
+        const i = record(a);
+        if (!project.pages.some((page) => byId(page.slots, i.slotId)?.kind === 'Collection'))
+          throw Error('Only collection entries can be removed.');
+        d.instances = d.instances.filter((rec) => rec !== i);
+        r = afterEdit(project, d, r);
+        break;
+      }
+      default:
+        check(a);
+    }
+  }
+  if (!args.actions?.length && !args.checks?.length) throw Error('Supply checks or actions.');
+  validateDoc(project, d);
+  for (const a of args.checks || []) check(a);
   const errors = [...r.errors];
   for (const row of Object.values(r.cells))
     for (const cell of Object.values(row)) if (cell.error) errors.push(cell.error);
   return {
-    passed: !errors.length && results.every((x: { passed: boolean }) => x.passed),
+    passed: !errors.length && results.every((x) => x.passed),
     checks: results,
     errors: errors.slice(0, 40),
   };
@@ -191,10 +354,13 @@ function studioTools(canEdit: boolean): StudioTool[] {
         operations: canEdit ? Object.keys(agentOperations) : [],
         types: kinds,
         grid: 'A1 through IV5000. Use Global for the workspace.',
-        functions:
-          'IF INTERSECT XLOOKUP SUBSTITUTE IFERROR COUNTIF ABS ALL NOT TRIM LEN UPPER LOWER UNIQUE ROUND LEFT RIGHT TEXTJOIN SUMIF AVERAGEIF FILTER SUMIFS LOOKUP AVERAGEIFS COUNTIFS SUM COUNT AVERAGE MIN MAX AND OR CONCAT'.split(
-            ' ',
-          ),
+        functions: engine({ functions: true }),
+        calculations:
+          'Global is a hidden workspace shared once per document. Use update_cells on Global for totals, or calculationOnly on a schema cell for hidden per-entry calculations without grid space. Visible=false reserves space.',
+        lists:
+          'List cells accept list (variable or Table.Column) or options (array formula such as =IF(A1="x",ListA,ListB), =FILTER(Rates.Item,Rates.Kind=A1) or =UNIQUE(Rooms.Name) across all placements). invalidChoice defaults to keep.',
+        collections:
+          'Use shared field names for cardTitle and cardSummary formulas. simulate_document supports ordered actions and temporary aliases. Select collections by page and title, untitled category name, or slot ID.',
         limits:
           '100 operations and 500 cells per batch. Create sources before slots. One approved batch is one undo step. No external actions or custom functions.',
       }),
@@ -239,18 +405,12 @@ function studioTools(canEdit: boolean): StudioTool[] {
     {
       name: 'simulate_document',
       description:
-        'Test the starting page instances with temporary inputs and expected results. Cell is a name or A1 address. Index is zero-based among instances of this schema.',
-      inputSchema: aObject(
-        {
-          inputs: aList(
-            aObject({ ...agentTarget, value: aScalar }, ['schema', 'cell', 'value']),
-            100,
-            0,
-          ),
-          checks: aList(aObject({ ...agentTarget, expected: aScalar }, ['schema', 'cell']), 100),
-        },
-        ['checks'],
-      ),
+        'Test disposable document data. Inputs run first, then ordered actions, then final value checks. Use schema with zero-based index or entry alias from add_entry. Cell accepts a name or A1. No external actions.',
+      inputSchema: aObject({
+        inputs: aList(simWrite, 100, 0),
+        actions: aList(simAction, 100),
+        checks: aList(simCheck, 100),
+      }),
       read: agentSimulate,
     },
   ];

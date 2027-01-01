@@ -171,12 +171,15 @@ function playerCommand(
       field.kind !== 'input' ||
       cell.enabled === false ||
       cell.editable === false ||
+      cell.calculationOnly ||
       cell.visible === false
     )
       throw Error('This field is unavailable for writing.');
     const next = snapshot();
     byId(next.instances, record.id)!.values[field.id] = value;
-    session.doc = checkedDocument(p, next);
+    const checked = checkedDocument(p, next);
+    afterEdit(p, checked, r);
+    session.doc = checked;
     status.changed();
   }
   render();

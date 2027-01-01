@@ -53,6 +53,11 @@ function property(k: string, v: string) {
     }
     if (k === 'type') {
       c.type = v as Kind;
+      if (v !== 'List') {
+        delete c.list;
+        delete c.invalidChoice;
+        if (c.rules) delete c.rules.options;
+      }
       if (v === 'List') {
         c.list = listSources()[0]?.id;
         c.value = '';
@@ -62,14 +67,19 @@ function property(k: string, v: string) {
       else c.value = String(c.value ?? '');
       return;
     }
+    if (k === 'invalidChoice') c.invalidChoice = v as Cell['invalidChoice'];
     if (k === 'list') {
+      if (c.rules) delete c.rules.options;
       c.list = v;
       c.value = '';
     }
   });
 }
 function menu(title: string, actions: string[][]) {
-  dialog(title, '<div class="choices">' + actions.map(([a, t, g]) => btn(a, t, g)).join('') + '</div>');
+  dialog(
+    title,
+    '<div class="choices">' + actions.map(([a, t, g]) => btn(a, t, g)).join('') + '</div>',
+  );
   $$('#dialog .choices button').forEach(
     (b) =>
       (b.onclick = () => {
@@ -121,7 +131,10 @@ async function execute(action: string) {
     dialog(
       'Project settings',
       box('Project name', input('name', p.name, 'required maxlength="80"')) +
-        box('Data version', input('version', p.version, 'type="number" min="1" step="1" required')) +
+        box(
+          'Data version',
+          input('version', p.version, 'type="number" min="1" step="1" required'),
+        ) +
         '<p class="hint">Increase before publishing breaking changes. Other data versions cannot be opened.</p>' +
         box('About / contact', `<textarea name="about" rows="5">${esc(p.about)}</textarea>`),
       'Save',
@@ -156,6 +169,7 @@ async function execute(action: string) {
     const errors = Object.values(actual.cells)
       .flatMap((rec) => Object.values(rec).map((c) => c.error))
       .filter(Boolean);
+    errors.push(...actual.errors);
     if (errors.length) throw Error(errors.join(', '));
     if (a === 'publish') {
       reviewPublish(p);
@@ -274,6 +288,8 @@ async function execute(action: string) {
           'rules',
           'list',
           'fieldId',
+          'calculationOnly',
+          'invalidChoice',
           'enabled',
           'editable',
           'visible',
@@ -286,7 +302,7 @@ async function execute(action: string) {
   if (a === 'toggle')
     mutate(() => {
       const c = current() as any;
-      c[id] = id === 'required' ? !c[id] : c[id] === false;
+      c[id] = id === 'required' || id === 'calculationOnly' ? !c[id] : c[id] === false;
     });
   if (a === 'style' || a === 'align' || a === 'color' || a === 'clearStyle')
     mutate(() => {
@@ -345,7 +361,15 @@ async function execute(action: string) {
 =SUM(ALL(Rooms.Kitchen.SqrFt))
 =HouseData.Type &lt;&gt; "Apartment"</pre>
  <p>Use a category for all matching instances. A direct schema reference needs exactly one instance.</p>
- <p><b>Functions</b></p><p>SUM, ALL, COUNT, AVERAGE, MIN, MAX, ABS, ROUND, IF, IFERROR, AND, OR, NOT, SUMIF, SUMIFS, COUNTIF, COUNTIFS, AVERAGEIF, AVERAGEIFS, UNIQUE and FILTER.</p>
+ <p><b>Functions</b></p><p>${engine({ functions: true }).sort().join(', ')}</p>
+ <p><b>List options</b> · Choose ƒx beside Options and return a list, range or column. Use the current entry’s A1 to filter a table.</p>
+ <pre>=IF(A1="x",ListA,ListB)
+=FILTER(Rates.Material,Rates.Group=A1)
+=UNIQUE(Rooms.RoomName)</pre>
+ <p><b>Calculations</b> · Use Global for shared totals or Calculation only for a hidden field in each entry.</p>
+ <pre>=MEDIAN(Rooms.SqrFt)
+=CEILING(SqrFt/BoxCoverage,1)
+=MINIFS(Rates.Price,Rates.Material,"Oak")</pre>
  <pre>=FirstName &amp; " " &amp; LastName
 =SUM(A1:A10)
 =SUM(Global.Expenses)
@@ -458,7 +482,11 @@ root.onmousedown = (e) => {
       document.onmouseup = null;
       mutate(() => {
         (x ? s.widths : s.heights)[i] = Math.round(
-          clamp(v + (((x ? ev.clientX : ev.clientY) - start) * 100) / zoom, x ? 25 : 14, x ? 500 : 180),
+          clamp(
+            v + (((x ? ev.clientX : ev.clientY) - start) * 100) / zoom,
+            x ? 25 : 14,
+            x ? 500 : 180,
+          ),
         );
       });
     };
@@ -553,7 +581,8 @@ document.addEventListener('keydown', (e) => {
         : `${y + (e.shiftKey ? -1 : 1)},${x}`;
     commit(el);
     (
-      $<HTMLInputElement>(`[data-entry="${next}"]`) || $<HTMLInputElement>(`[data-entry="${y},${x}"]`)
+      $<HTMLInputElement>(`[data-entry="${next}"]`) ||
+      $<HTMLInputElement>(`[data-entry="${y},${x}"]`)
     )?.select();
     return;
   }

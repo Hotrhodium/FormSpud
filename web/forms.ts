@@ -46,11 +46,16 @@ function listPage() {
   return `<main class="listpage"><div><header><h1>${esc(section)}</h1>${btn('new' + add, 'Add ' + add.toLowerCase(), 'plus', 'primary')}</header><p>${info}</p>${cards || '<div class="empty">Nothing here yet.</div>'}</div></main>`;
 }
 function namedForm(title: string, value: string, done: (v: string) => void, save = 'Save') {
-  dialog(title, box('Name', input('name', value, 'required maxlength="60" autofocus')), save, (f) => {
-    const name = String(f.get('name')).trim();
-    if (!name) throw Error('Enter a name');
-    done(name);
-  });
+  dialog(
+    title,
+    box('Name', input('name', value, 'required maxlength="60" autofocus')),
+    save,
+    (f) => {
+      const name = String(f.get('name')).trim();
+      if (!name) throw Error('Enter a name');
+      done(name);
+    },
+  );
 }
 function schemaForm(create = false) {
   const s = create ? schema('') : active();
@@ -221,7 +226,9 @@ function alignmentControl(slot?: Slot) {
   return `<fieldset class="slot-alignment"><legend>Slot alignment</legend>
  ${slotAlignments
    .map(
-     (a) => `<label><input type="radio" name="alignment" value="${a}" ${a === current ? 'checked' : ''}>
+     (
+       a,
+     ) => `<label><input type="radio" name="alignment" value="${a}" ${a === current ? 'checked' : ''}>
  <span>${icon(alignmentIcon(a), 16)}${alignmentLabels[a]}</span></label>`,
    )
    .join('')}
@@ -265,6 +272,13 @@ function slotForm(pageId: string, id?: string) {
         throw Error('Create a compatible schema or category first');
       if (kind === 'Collection') {
         slot.initial = initial;
+        const g = byId(p.categories, target)!;
+        slot.cardTitle = cardRule(p, g, String(f.get('cardTitle') || ''));
+        slot.cardSummary = cardRule(p, g, String(f.get('cardSummary') || ''));
+        slot.collapsible = f.has('collapsible');
+        slot.startCollapsed = f.has('startCollapsed');
+        slot.expandNew = f.has('expandNew');
+        slot.accordion = f.has('accordion');
         slot.addLabel = String(f.get('addLabel') || '').trim() || undefined;
         if (f.has('addColorCustom')) slot.addColor = String(f.get('addColor'));
       }
@@ -342,6 +356,24 @@ function slotForm(pageId: string, id?: string) {
             p.branding?.theme?.button || defaults.button,
           ),
       );
+      const flag = (
+        k: 'collapsible' | 'startCollapsed' | 'expandNew' | 'accordion',
+        label: string,
+      ) =>
+        `<label><input type="checkbox" name="${k}" ${(old?.[k] ?? k === 'expandNew') ? 'checked' : ''}> ${label}</label>`;
+      $('#extra').insertAdjacentHTML(
+        'beforebegin',
+        `<section class="card-settings"><b>Entry cards</b>
+        ${flag('collapsible', 'Allow collapsing')}<div id="fold-settings">
+        ${flag('startCollapsed', 'Initially collapsed')}${flag('expandNew', 'Expand new entries')}${flag('accordion', 'Only one expanded at a time')}</div>
+        <div id="card-fields"></div></section>`,
+      );
+      const fold = $<HTMLInputElement>('[name=collapsible]');
+      const showFold = () => {
+        $('#fold-settings').hidden = !fold.checked;
+      };
+      fold.onchange = showFold;
+      showFold();
       wireOverride();
     }
     if (k === 'Image')
@@ -368,6 +400,29 @@ function slotForm(pageId: string, id?: string) {
         id: '',
         target: g.id,
       });
+      const fields = $('#card-fields');
+      if (fields.dataset.category !== g.id) {
+        fields.dataset.category = g.id;
+        const existing = old?.target === g.id ? old : undefined;
+        fields.innerHTML =
+          box(
+            'Card title · ƒx',
+            input(
+              'cardTitle',
+              cardSource(p, g, existing?.cardTitle),
+              'placeholder="Default schema name"',
+            ),
+          ) +
+          box(
+            'Card summary · ƒx',
+            input(
+              'cardSummary',
+              cardSource(p, g, existing?.cardSummary),
+              'placeholder="Optional formula"',
+            ),
+          ) +
+          `<p class="hint">Use = and a shared field name. ${esc(g.fields.map((f) => f.name).join(', '))}</p>`;
+      }
       const members = p.schemas.filter((s) => s.categoryId === g.id);
       initial = initial.filter((i) => byId(members, i.schemaId));
       $('#extra').innerHTML =
@@ -400,7 +455,8 @@ function slotForm(pageId: string, id?: string) {
   };
   select.onchange = () => {
     if (!alignmentChosen)
-      $<HTMLInputElement>(`[name=alignment][value="${defaultAlignment(select.value)}"]`).checked = true;
+      $<HTMLInputElement>(`[name=alignment][value="${defaultAlignment(select.value)}"]`).checked =
+        true;
     build();
   };
   build();
@@ -412,10 +468,10 @@ function fxForm(k: string) {
     k === 'valid' ? 'Data validation' : 'Formula · ' + k,
     box(
       'Expression',
-      `<textarea name="expr" rows="3" autofocus placeholder="=IF(B4 &gt; 0, TRUE, FALSE)">${esc(source(p, s, c.rules?.[k]))}</textarea>`,
+      `<textarea name="expr" rows="3" autofocus placeholder="${k === 'options' ? '=FILTER(Rates.Material,Rates.Group=A1)' : '=IF(B4 &gt; 0, TRUE, FALSE)'}" >${esc(source(p, s, c.rules?.[k]))}</textarea>`,
     ) +
       (k === 'valid' ? box('Error message', input('message', c.message)) : '') +
-      `<p class="hint">${k === 'color' ? 'Return a hex color, e.g. =IF(Value &gt; 100, "#e1f3e9", "#ffffff")' : k === 'value' ? 'Use a field name, address or SUM(Category.Field).' : 'Return TRUE or FALSE. Use Value for this cell’s value.'} Clear to remove.</p>`,
+      `<p class="hint">${k === 'options' ? 'Return a list, range or column. Try =IF(A1="x",ListA,ListB) or =UNIQUE(Rooms.RoomName). Blank choices and duplicates are skipped.' : k === 'color' ? 'Return a hex color, e.g. =IF(Value &gt; 100, "#e1f3e9", "#ffffff")' : k === 'value' ? 'Use a field name, address or SUM(Category.Field).' : 'Return TRUE or FALSE. Use Value for this cell’s value.'} Clear to remove.</p>`,
     'Apply',
     (f) => {
       const expr = String(f.get('expr')).trim(),

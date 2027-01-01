@@ -259,8 +259,8 @@ async function test() {
     assert.equal(await q('.computed').last().innerText(), '24');
     await save('save', 'v1.json');
     const project = JSON.parse(fs.readFileSync(path.join(out, 'v1.json')));
-    assert.equal(project.formspudVersion, '1.3.0');
-    for (const version of [undefined, '2.0.0', '1.4.0']) {
+    assert.equal(project.formspudVersion, '1.4.0');
+    for (const version of [undefined, '2.0.0', '1.5.0']) {
       const picker = pg.waitForEvent('filechooser');
       await act('open');
       await (
@@ -285,7 +285,7 @@ async function test() {
     assert.match(await q('article').innerText(), /\$4.50/);
     await save('copy', 'v1-doc.json');
     const doc = JSON.parse(fs.readFileSync(path.join(out, 'v1-doc.json')));
-    assert.equal(doc.formspudVersion, '1.3.0');
+    assert.equal(doc.formspudVersion, '1.4.0');
     assert.equal(doc.instances.length, 4);
     assert.deepEqual(errors, []);
     console.log('Rich clipboard, errors, cycles, offline publishing and customer records passed');

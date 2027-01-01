@@ -110,7 +110,8 @@ function bindingIssue(p: Project) {
       f.kind === 'variable'
         ? !variable || Array.isArray(variable.value) || f.slotId
         : !cell ||
-          (f.kind === 'input' && (!f.slotId || cell.editable === false || cell.rules?.value))
+          (f.kind === 'input' &&
+            (!f.slotId || cell.calculationOnly || cell.editable === false || cell.rules?.value))
     )
       return 'Publishing · Choose a new source for ' + f.key + ' or remove the API field.';
   }

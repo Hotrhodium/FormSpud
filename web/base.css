@@ -844,5 +844,44 @@ dialog footer {
   text-align: center;
 }
 @media print {
-  #save-status:not([hidden]) { display: none; }
+  #save-status:not([hidden]) {
+    display: none;
+  }
+}
+.card-toggle,
+.card-caption {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 6px 12px;
+  align-items: center;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.card-toggle {
+  padding: 9px 6px;
+  justify-content: flex-start;
+  background: transparent;
+  color: inherit;
+}
+.card-toggle:hover {
+  background: #f2f5f9;
+}
+.card-toggle span,
+.card-caption span {
+  color: #57677b;
+  font-size: 0.93em;
+  font-weight: 400;
+}
+.card header small {
+  color: #a63922;
+}
+.card:has(.entry-body[hidden]) > header {
+  margin-bottom: 0;
+}
+@media print {
+  .entry-body[hidden] {
+    display: block;
+  }
 }

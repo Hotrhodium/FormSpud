@@ -92,6 +92,10 @@ The SDK, publishing panel, storage adapters, Book ROI project, loopback server a
 
 The adapter, validation and tool registry, review UI, tests and guide are original FormSpud work under Apache-2.0. No SDK, model, polyfill or external runtime asset was added. The browser supplies the experimental API. Interface references include the [Community Group draft](https://webmachinelearning.github.io/webmcp/), [Chrome API updates](https://developer.chrome.com/docs/ai/webmcp/updates) and [tool security guidance](https://developer.chrome.com/docs/ai/webmcp/secure-tools). Native tests used Chrome 153.0.8010.47 with WebMCP enabled. The newer ToolManager contract was simulated. The existing audited Prettier and browser test tools were reused.
 
+## FormSpud 1.4.0 · Dropdowns and collections
+
+The list evaluator, numeric functions, card controls, collection simulations and flooring test fixture are original FormSpud work under Apache-2.0. No external assets or dependencies were added. The build and tests reuse the existing Rust, TypeScript, Prettier and Chrome tooling.
+
 ## Rechecking
 
 1. Inspect the lockfiles and compare `cargo tree --locked --target wasm32-unknown-unknown` with the previous release.

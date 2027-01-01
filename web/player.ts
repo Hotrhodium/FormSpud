@@ -60,7 +60,14 @@ function uuid(id: unknown) {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
   );
 }
-function listValues(p: Project, c: Cell, results?: Results) {
+function listValues(
+  p: Project,
+  c: Cell & { options?: string[] },
+  results?: Results,
+  recordId?: string,
+): string[] {
+  if (c.rules?.options)
+    return (recordId ? results?.cells[recordId]?.[c.id!]?.options : c.options) || [];
   for (const t of p.tables) {
     const col = byId(t.columns, c.list);
     if (col)
@@ -78,6 +85,60 @@ function listValues(p: Project, c: Cell, results?: Results) {
   }
   const v = byId(p.variables, c.list)?.value;
   return Array.isArray(v) ? v : [];
+}
+function eligibleSchemas(p: Project, r: Results, slot: Slot) {
+  return p.schemas.filter((s) => s.categoryId === slot.target && r.allowed[s.id] !== false);
+}
+// Only an explicit edit can invalidate a previously valid choice. Opening a
+// saved document or viewing a page must never rewrite the customer's answers.
+function afterEdit(p: Project, d: Doc, previous: Results) {
+  const original = new Map<Instance, Instance['values']>();
+  let before = previous;
+  for (let pass = 0; pass < 16; pass++) {
+    const next = calculate(p, d.instances);
+    let changed = false;
+    for (const rec of d.instances) {
+      for (const c of byId(p.schemas, rec.schemaId)!.cells) {
+        if (
+          !c.id ||
+          c.calculationOnly ||
+          c.type !== 'List' ||
+          !c.invalidChoice ||
+          c.invalidChoice === 'keep' ||
+          c.rules?.value
+        )
+          continue;
+        const now = next.cells[rec.id]?.[c.id],
+          old = before.cells[rec.id]?.[c.id];
+        if (
+          !old ||
+          !now ||
+          now.error ||
+          old.error ||
+          (now.editable ?? c.editable) === false ||
+          now.enabled === false ||
+          now.visible === false ||
+          !now.value ||
+          old.value !== now.value
+        )
+          continue;
+        const choices = listValues(p, c, next, rec.id);
+        if (
+          choices.includes(String(now.value)) ||
+          !listValues(p, c, before, rec.id).includes(String(now.value))
+        )
+          continue;
+        if (!original.has(rec)) original.set(rec, { ...rec.values });
+        rec.values[c.id] = c.invalidChoice === 'first' ? choices[0] || '' : '';
+        changed = true;
+      }
+    }
+    if (!changed) return next;
+    before = next;
+  }
+  // Cross-dependent automatic policies can oscillate. Keep the manual edit.
+  for (const [rec, values] of original) rec.values = values;
+  return calculate(p, d.instances);
 }
 function player(
   root: HTMLElement,
@@ -119,30 +180,61 @@ function player(
       : message;
   }
   const records = (slot: Slot) => d.instances.filter((i) => i.slotId === slot.id);
-  const eligible = (slot: Slot) =>
-    p.schemas.filter((s) => s.categoryId === slot.target && r.allowed[s.id] !== false);
+  const expanded = new Map<string, boolean>();
+  function isOpen(slot: Slot, i: Instance, n: number) {
+    return (
+      !slot.collapsible ||
+      (expanded.get(i.id) ?? (!slot.startCollapsed && (!slot.accordion || n === 0)))
+    );
+  }
+  function setOpen(slot: Slot, i: Instance, open: boolean) {
+    if (slot.accordion && open) for (const other of records(slot)) expanded.set(other.id, false);
+    expanded.set(i.id, open);
+  }
+  function cardHeader(slot: Slot, i: Instance, n: number) {
+    const s = byId(p.schemas, i.schemaId)!,
+      info = r.cards?.[i.id];
+    const title = info?.cardTitle || s.name;
+    const invalid = s.cells.some(
+      (c) => c.id && invalidCell(p, { ...c, ...r.cells[i.id]?.[c.id] }, r),
+    );
+    const label = `<strong>${n + 1}. ${esc(title)}</strong>${info?.cardSummary ? `<span>${esc(info.cardSummary)}</span>` : ''}${invalid ? '<small>Check entry</small>' : ''}`;
+    const open = isOpen(slot, i, n);
+    return `<header data-card="${i.id}">${slot.collapsible ? `<button type="button" class="card-toggle" aria-expanded="${open}" aria-controls="body-${i.id}" data-act="fold:${i.id}">${icon(open ? 'down' : 'right')}${label}</button>` : `<div class="card-caption">${label}</div>`}${btn('delete:' + i.id, 'Remove', 'trash', 'quiet')}</header>`;
+  }
+  function renderCard(slot: Slot, i: Instance, n: number) {
+    return `<div class="card">${cardHeader(slot, i, n)}${r.allowed[i.schemaId] === false ? '<p class="warning">This entry no longer meets the add condition. It is still included in totals.</p>' : ''}<div id="body-${i.id}" class="entry-body" ${isOpen(slot, i, n) ? '' : 'hidden'}>${renderSheet(i)}</div></div>`;
+  }
   function renderSheet(i: Instance) {
     const s = byId(p.schemas, i.schemaId)!;
-    return `<div class="rendered" data-instance="${i.id}">${table(s, false, 0, 0, (c) => {
-      const cell = r.cells[i.id]?.[c.id!],
-        m = { ...c, ...cell };
-      const hidden = m.visible === false,
-        value = m.value ?? '';
-      let html = esc(c.label || '');
-      const bad = invalidCell(p, m, r);
-      if (c.id && !hidden) {
-        const attrs = `${connection?.readOnly || m.enabled === false ? 'disabled' : ''} data-rec="${i.id}" data-field="${c.id}" aria-label="${esc(c.name || addr(c))}"`;
-        if (cell?.error) html = errorLabel(cell.error);
-        else if (c.rules?.value || m.editable === false) html = esc(display(c, value));
-        else if (c.type === 'List')
-          html = `<select ${attrs}><option value="">Select…</option>${choice(listValues(p, c, r), value)}</select>`;
-        else if (c.type === 'Boolean')
-          html = `<input ${attrs} type="checkbox" ${value === true ? 'checked' : ''}>`;
-        else
-          html = `<input ${attrs} type="${['Number', 'Currency'].includes(c.type!) ? 'number' : c.type === 'Date' ? 'date' : 'text'}" step="any" value="${esc(value)}">`;
-      }
-      return `<td ${spans(c)} style="${styles(m)}" class="${bad && !hidden ? 'bad' : ''}">${hidden ? '' : html}${bad && !hidden ? `<small>${esc(cell?.error || c.message || 'Check this value')}</small>` : ''}</td>`;
-    })}</div>`;
+    return `<div class="rendered" data-instance="${i.id}">${table(
+      { ...s, cells: s.cells.filter((c) => !c.calculationOnly) },
+      false,
+      0,
+      0,
+      (c) => {
+        const cell = r.cells[i.id]?.[c.id!],
+          m = { ...c, ...cell };
+        const hidden = m.visible === false,
+          value = m.value ?? '';
+        let html = esc(c.label || '');
+        const bad = invalidCell(p, m, r);
+        if (c.id && !hidden) {
+          const attrs = `${connection?.readOnly || m.enabled === false ? 'disabled' : ''} data-rec="${i.id}" data-field="${c.id}" aria-label="${esc(c.name || addr(c))}"`;
+          if (cell?.error) html = errorLabel(cell.error);
+          else if (c.rules?.value || m.editable === false) html = esc(display(c, value));
+          else if (c.type === 'List') {
+            const choices = listValues(p, c, r, i.id);
+            const stale = value !== '' && !choices.includes(String(value));
+            html = `<select ${attrs} ${stale ? 'aria-invalid="true"' : ''}><option value="">${choices.length ? 'Select…' : 'No options yet'}</option>${stale ? `<option value="${esc(value)}" selected disabled>${esc(value)} (unavailable)</option>` : ''}${choice(choices, value)}</select>`;
+          } else if (c.type === 'Boolean')
+            html = `<input ${attrs} type="checkbox" ${value === true ? 'checked' : ''}>`;
+          else
+            html = `<input ${attrs} type="${['Number', 'Currency'].includes(c.type!) ? 'number' : c.type === 'Date' ? 'date' : 'text'}" step="any" value="${esc(value)}">`;
+        }
+        return `<td ${spans(c)} style="${styles(m)}" class="${bad && !hidden ? 'bad' : ''}">${hidden ? '' : html}${bad && !hidden ? `<small>${esc(cell?.error || c.message || 'Check this value')}</small>` : ''}</td>`;
+      },
+    )}</div>`;
   }
   function slotView(slot: Slot) {
     const alignment = slot.alignment ?? defaultAlignment(slot.kind);
@@ -167,10 +259,7 @@ function player(
     return `<section class="collection" style="${buttonStyle(slot)}"><header><h3>${heading === byId(p.pages, d.pageId)?.name ? records(slot).length + ' entries' : esc(heading)}</h3>${btn('add:' + slot.id, addText(p, slot), 'plus', 'primary')}</header>
   ${
     records(slot)
-      .map(
-        (i, n) =>
-          `<div class="card"><header><strong>${n + 1}. ${esc(byId(p.schemas, i.schemaId)?.name)}</strong>${btn('delete:' + i.id, 'Remove', 'trash', 'quiet')}</header>${r.allowed[i.schemaId] === false ? '<p class="warning">This entry no longer meets the add condition. It is still included in totals.</p>' : ''}${renderSheet(i)}</div>`,
-      )
+      .map((i, n) => renderCard(slot, i, n))
       .join('') || '<div class="empty">No entries yet.</div>'
   }</section>`;
   }
@@ -228,7 +317,7 @@ function player(
     // Keep the live input and focus so typing, including partial decimals, isn't interrupted.
     const pos = el.parentElement!;
     const tmp = document.createElement('div');
-    r = calculate(p, d.instances);
+    r = afterEdit(p, d, r);
     for (const area of $$('.rendered', root)) {
       const item = byId(d.instances, area.dataset.instance)!;
       tmp.innerHTML = renderSheet(item);
@@ -246,6 +335,11 @@ function player(
     }
     const restore = rememberCharts();
     for (const slot of byId(p.pages, d.pageId)!.slots) {
+      if (slot.kind === 'Collection')
+        records(slot).forEach((i, n) => {
+          const header = $(`[data-card="${i.id}"]`, root);
+          if (header) header.outerHTML = cardHeader(slot, i, n);
+        });
       if (slot.kind === 'Chart')
         $(`[data-chart="${slot.id}"]`, root).outerHTML = chart(p, d, r, slot);
     }
@@ -301,7 +395,7 @@ function player(
       if (a === 'add') {
         if (d.instances.length >= 500) throw Error('Document limit reached');
         const slot = byId(page.slots, id)!,
-          choices = eligible(slot);
+          choices = eligibleSchemas(p, r, slot);
         dialog(
           'Add entry',
           choices.length
@@ -313,7 +407,14 @@ function player(
         $$('[data-act^="choose:"]').forEach(
           (b) =>
             (b.onclick = () => {
-              d.instances.push(newRecord(p, id, b.dataset.act!.split(':')[1]));
+              const entry = newRecord(p, id, b.dataset.act!.split(':')[1]);
+              d.instances.push(entry);
+              setOpen(
+                slot,
+                entry,
+                slot.expandNew !== false || (!slot.startCollapsed && !slot.accordion),
+              );
+              afterEdit(p, d, r);
               status.changed();
               $<HTMLDialogElement>('#dialog').close();
               render();
@@ -321,9 +422,19 @@ function player(
         );
         return;
       }
+      if (a === 'fold') {
+        const i = byId(d.instances, id)!,
+          slot = byId(page.slots, i.slotId)!;
+        setOpen(slot, i, !isOpen(slot, i, records(slot).indexOf(i)));
+        render();
+        $(`[data-act="fold:${id}"]`, root).focus({ preventScroll: true });
+        return;
+      }
       if (a === 'delete') {
         if (!confirm('Remove this entry?')) return;
         d.instances = d.instances.filter((i) => i.id !== id);
+        expanded.delete(id);
+        afterEdit(p, d, r);
         status.changed();
       }
       if (a === 'new' || a === 'open') {
@@ -340,6 +451,7 @@ function player(
           files.reset();
           d = fresh(p);
         }
+        expanded.clear();
         if (connection) status.changed();
         else status.clean();
       }
@@ -390,6 +502,7 @@ function player(
       return d;
     },
     set doc(next) {
+      if (d.id !== next.id) expanded.clear();
       d = next;
     },
     get results() {

@@ -1,4 +1,4 @@
-const release = '1.3.0';
+const release = '1.4.0';
 function compatibleRelease(v: unknown) {
   if (typeof v !== 'string' || !/^\d+\.\d+\.\d+$/.test(v)) return false;
   const [major, minor] = release.split('.').map(Number);
@@ -50,6 +50,8 @@ type Cell = {
   value?: Scalar;
   label?: string;
   list?: string;
+  calculationOnly?: boolean;
+  invalidChoice?: 'keep' | 'clear' | 'first';
   fieldId?: string;
   editable?: boolean;
   visible?: boolean;
@@ -86,6 +88,12 @@ type Slot = {
   metric?: string;
   chart?: ChartOptions;
   addLabel?: string;
+  collapsible?: boolean;
+  startCollapsed?: boolean;
+  expandNew?: boolean;
+  accordion?: boolean;
+  cardTitle?: Rule;
+  cardSummary?: Rule;
   addColor?: string;
   initial?: { id: string; schemaId: string }[];
   image?: string;
@@ -146,7 +154,11 @@ type Doc = {
 };
 type Results = {
   allowed: Record<string, boolean>;
-  cells: Record<string, Record<string, Partial<Cell> & { valid?: boolean; error?: string }>>;
+  cards?: Record<string, { cardTitle?: string; cardSummary?: string }>;
+  cells: Record<
+    string,
+    Record<string, Partial<Cell> & { options?: string[]; valid?: boolean; error?: string }>
+  >;
   errors: string[];
 };
 const $ = <T extends HTMLElement = HTMLElement>(q: string, root: ParentNode = document) =>
@@ -166,7 +178,10 @@ const color = (x?: string, f = '') => (/^#[\da-f]{6}$/i.test(x || '') ? x! : f);
 const clamp = (n: unknown, lo: number, hi: number) => Math.max(lo, Math.min(hi, Number(n) || lo));
 const options = (a: Item[], id?: string) =>
   a
-    .map((x) => `<option value="${esc(x.id)}" ${x.id === id ? 'selected' : ''}>${esc(x.name)}</option>`)
+    .map(
+      (x) =>
+        `<option value="${esc(x.id)}" ${x.id === id ? 'selected' : ''}>${esc(x.name)}</option>`,
+    )
     .join('');
 const choice = (a: string[], v: unknown) =>
   options(
@@ -272,11 +287,23 @@ function calculate(p: Project, instances: Instance[]): Results {
   const rows = p.tables.flatMap((t) =>
     t.rows.map((row) => ({ schemaId: t.id, id: row.id, rowName: row.name, values: row.values })),
   );
+  const cards = new Map(
+    p.pages.flatMap((page) =>
+      page.slots
+        .filter((slot) => slot.kind === 'Collection' && (slot.cardTitle || slot.cardSummary))
+        .map((slot) => [slot.id, slot] as const),
+    ),
+  );
+  // Only trust card rules from the project, never from an imported instance.
+  const forms = instances.map(({ id, slotId, schemaId, values }) => {
+    const slot = cards.get(slotId);
+    return { id, schemaId, values, cardTitle: slot?.cardTitle, cardSummary: slot?.cardSummary };
+  });
   return engine({
     schemas: [...p.schemas, p.global, ...tables],
     variables: p.variables,
     formCount: instances.length + 1,
-    instances: [...instances, makeInst('', p.global.id, p.global.id), ...rows],
+    instances: [...forms, makeInst('', p.global.id, p.global.id), ...rows],
   });
 }
 function makeInst(slotId: string, schemaId: string, id: string = uid()): Instance {
@@ -287,7 +314,13 @@ function makeInst(slotId: string, schemaId: string, id: string = uid()): Instanc
 function newRecord(p: Project, slotId: string, schemaId: string): Instance {
   const i = makeInst(slotId, schemaId);
   for (const c of byId(p.schemas, schemaId)?.cells || []) {
-    if (c.id && !c.rules?.value && c.editable !== false && c.value !== undefined)
+    if (
+      c.id &&
+      !c.calculationOnly &&
+      !c.rules?.value &&
+      c.editable !== false &&
+      c.value !== undefined
+    )
       i.values[c.id] = c.value;
   }
   return i;
@@ -316,7 +349,9 @@ function display(c: Partial<Cell>, v: unknown) {
   if (v === '' || v == null) return '';
   if (c.type === 'Currency' && Number.isFinite(Number(v)))
     return Number(v).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-  return typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: 8 }) : String(v);
+  return typeof v === 'number'
+    ? v.toLocaleString('en-US', { maximumFractionDigits: 8 })
+    : String(v);
 }
 function styles(c: Cell) {
   return [
@@ -389,7 +424,9 @@ function publish(p: Project, doc?: Doc) {
   const urls = [
     ...(p.publishing?.mode === 'rest' ? ["'self'"] : []),
     ...new Set(
-      workflows.flatMap(({ delivery }) => (delivery.kind === 'Webhook' ? [endpoint(delivery.url)] : [])),
+      workflows.flatMap(({ delivery }) =>
+        delivery.kind === 'Webhook' ? [endpoint(delivery.url)] : [],
+      ),
     ),
   ];
   const html = utf
@@ -406,6 +443,7 @@ function errorLabel(message: string) {
   const code = message.match(/#(?:NAME\?|REF!|N\/A|UNSUPPORTED!|CYCLE!|MULTIPLE!)/)?.[0];
   if (code) return code;
   if (message.includes('Division by zero')) return '#DIV/0!';
-  if (/Missing (referenced|table|range)|Broken reference|Unknown variable/.test(message)) return '#REF!';
+  if (/Missing (referenced|table|range)|Broken reference|Unknown variable/.test(message))
+    return '#REF!';
   return message.includes('Expected') ? '#VALUE!' : '#ERROR';
 }

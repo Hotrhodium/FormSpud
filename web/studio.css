@@ -1550,7 +1550,7 @@ dialog:has(.pub-editor) .body {
   color: var(--deep);
   background: #eef4ff;
 }
-.pub-modes input[type="radio"] {
+.pub-modes input[type='radio'] {
   width: 15px;
   height: 15px;
   box-shadow: none;
@@ -1604,16 +1604,25 @@ dialog:has(.pub-editor) .body {
   font-weight: 600;
   padding: 8px 10px;
 }
-.agent-button svg { color: var(--amber); }
+.agent-button svg {
+  color: var(--amber);
+}
 .top .agent-button.connected {
   color: var(--night);
   background: var(--amber);
   border-color: var(--amber);
 }
-.agent-button.connected svg { color: currentColor; }
+.agent-button.connected svg {
+  color: currentColor;
+}
 @media (max-width: 990px) {
-  .top .tools { gap: 4px; }
-  .top .agent-button { font-size: 0; gap: 0; }
+  .top .tools {
+    gap: 4px;
+  }
+  .top .agent-button {
+    font-size: 0;
+    gap: 0;
+  }
 }
 .mcp-availability {
   display: flex;
@@ -1639,27 +1648,80 @@ dialog:has(.pub-editor) .body {
   border-color: var(--accent);
   background: #f5f8ff;
 }
-.mcp-access input[type="radio"] {
+.mcp-access input[type='radio'] {
   width: auto;
   accent-color: var(--accent);
 }
-.mcp-access label b { display:block; margin-bottom: 3px; }
-.mcp-access label span {font-size: 13px;}
-.mcp-list {font: 13px/1.65 monospace;}
-dialog:has(.mcp-review) {width:min(630px, 93vw);}
-.mcp-review ol, .mcp-review pre {
+.mcp-access label b {
+  display: block;
+  margin-bottom: 3px;
+}
+.mcp-access label span {
+  font-size: 13px;
+}
+.mcp-list {
+  font: 13px/1.65 monospace;
+}
+dialog:has(.mcp-review) {
+  width: min(630px, 93vw);
+}
+.mcp-review ol,
+.mcp-review pre {
   max-height: 24dvh;
   overflow: auto;
   overflow-wrap: anywhere;
   line-height: 1.55;
 }
-.mcp-review pre {background:var(--soft);}
-.mcp-review li::first-letter {text-transform: uppercase;}
-.mcp-review .mcp-caption {color:var(--deep); font-weight:600;}
+.mcp-review pre {
+  background: var(--soft);
+}
+.mcp-review li::first-letter {
+  text-transform: uppercase;
+}
+.mcp-review .mcp-caption {
+  color: var(--deep);
+  font-weight: 600;
+}
 
 .mcp-access .agent-guide {
   margin-top: 12px;
   color: var(--green);
   font-size: 13px;
   padding: 5px 0;
+}
+.sheet td[data-calculation-only] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    #516a8b20 0 2px,
+    transparent 2px 7px
+  ) !important;
+}
+.inspector .option-rule {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: 100%;
+  text-align: left;
+  background: #eef2fa;
+  color: #163053;
+  font: 13px/1.5 monospace;
+}
+.card-settings {
+  border-block: 1px solid var(--line);
+  margin: 14px 0;
+  padding: 14px 0;
+}
+.card-settings label:not(.field) {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 9px 0;
+}
+.card-settings input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #173355;
+}
+#fold-settings {
+  margin-left: 20px;
 }

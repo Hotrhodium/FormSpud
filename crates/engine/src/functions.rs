@@ -1,21 +1,92 @@
 use super::*;
 use std::collections::BTreeSet;
 
+// Parser and Studio discovery share the same arity groups.
+type ArityGroup = (&'static str, fn(usize) -> bool);
+const GROUPS: &[ArityGroup] = &[
+    ("IF INTERSECT XLOOKUP SUBSTITUTE", |n| n == 3),
+    ("IFERROR COUNTIF MOD POWER", |n| n == 2),
+    ("ABS ALL NOT TRIM LEN UPPER LOWER UNIQUE INT SQRT", |n| {
+        n == 1
+    }),
+    ("ROUND LEFT RIGHT ROUNDUP ROUNDDOWN CEILING FLOOR", |n| {
+        n == 1 || n == 2
+    }),
+    ("TEXTJOIN", |n| n >= 3),
+    ("SUMIF AVERAGEIF FILTER", |n| n == 2 || n == 3),
+    ("SUMIFS LOOKUP AVERAGEIFS MINIFS MAXIFS", |n| {
+        n >= 3 && n % 2 == 1
+    }),
+    ("COUNTIFS", |n| n >= 2 && n.is_multiple_of(2)),
+    ("SUM COUNT AVERAGE MIN MAX AND OR CONCAT", |_| true),
+    ("MEDIAN COUNTA COUNTBLANK", |n| n > 0),
+];
+pub(super) fn names() -> Vec<&'static str> {
+    GROUPS
+        .iter()
+        .flat_map(|(names, _)| names.split_whitespace())
+        .collect()
+}
 pub(super) fn valid(name: &str, n: usize) -> Result<bool, String> {
-    Ok(match name {
-        "IF" | "INTERSECT" | "XLOOKUP" | "SUBSTITUTE" => n == 3,
-        "IFERROR" | "COUNTIF" => n == 2,
-        "ABS" | "ALL" | "NOT" | "TRIM" | "LEN" | "UPPER" | "LOWER" | "UNIQUE" => n == 1,
-        "ROUND" | "LEFT" | "RIGHT" => n == 1 || n == 2,
-        "TEXTJOIN" => n >= 3,
-        "SUMIF" | "AVERAGEIF" | "FILTER" => n == 2 || n == 3,
-        "SUMIFS" | "LOOKUP" | "AVERAGEIFS" => n >= 3 && n % 2 == 1,
-        "COUNTIFS" => n >= 2 && n.is_multiple_of(2),
-        "SUM" | "COUNT" | "AVERAGE" | "MIN" | "MAX" | "AND" | "OR" | "CONCAT" => true,
-        _ => return Err(format!("#UNSUPPORTED! Unsupported function {name}")),
-    })
+    GROUPS
+        .iter()
+        .find(|(names, _)| names.split_whitespace().any(|f| f == name))
+        .map(|(_, accepts)| accepts(n))
+        .ok_or_else(|| format!("#UNSUPPORTED! Unsupported function {name}"))
 }
 
+fn snap(x: f64) -> f64 {
+    if (x - x.round()).abs() <= 4. * f64::EPSILON * x.abs().min(1e12) {
+        x.round()
+    } else {
+        x
+    }
+}
+pub(super) fn math(name: &str, args: &[V]) -> ResultV {
+    let x = number(&args[0])?;
+    let y = args.get(1).map(number).transpose()?;
+    numeric(match name {
+        "INT" => x.floor(),
+        "SQRT" if x < 0. => return Err("Negative square root".into()),
+        "SQRT" => x.sqrt(),
+        "POWER" => x.powf(y.unwrap()),
+        "MOD" => {
+            let m = y.unwrap();
+            if m == 0. {
+                return Err("Division by zero".into());
+            }
+            let r = x % m;
+            if r != 0. && r.signum() != m.signum() {
+                r + m
+            } else {
+                r
+            }
+        }
+        "CEILING" | "FLOOR" => {
+            let step = y.unwrap_or(1.);
+            if step <= 0. {
+                return Err("Use a positive multiple".into());
+            }
+            let q = snap(x / step);
+            step * if name == "CEILING" {
+                q.ceil()
+            } else {
+                q.floor()
+            }
+        }
+        _ => {
+            let scale = 10f64.powi(y.unwrap_or(0.).clamp(-15., 15.) as i32);
+            let n = snap(x.abs() * scale);
+            x.signum()
+                * (if name == "ROUNDUP" {
+                    n.ceil()
+                } else {
+                    n.floor()
+                })
+                / scale
+        }
+    })
+}
 pub(super) fn string(v: &V) -> Result<String, String> {
     match v {
         V::Null => Ok(String::new()),
@@ -155,11 +226,17 @@ pub(super) fn select(name: &str, args: &[V]) -> ResultV {
         "FILTER" => Ok(V::Array(hits)),
         "COUNTIF" | "COUNTIFS" => Ok(json!(hits.len())),
         _ => {
-            let mut sum = 0.;
+            let mut sum: f64 = 0.;
             let mut count = 0;
             for hit in hits {
                 if !hit.is_null() && hit != "" {
-                    sum += number(&hit)?;
+                    let x = number(&hit)?;
+                    sum = match name {
+                        "MINIFS" if count > 0 => sum.min(x),
+                        "MAXIFS" if count > 0 => sum.max(x),
+                        "MINIFS" | "MAXIFS" => x,
+                        _ => sum + x,
+                    };
                     count += 1;
                 }
             }

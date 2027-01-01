@@ -152,7 +152,7 @@ function selectAt(x: number, y: number) {
 function prog() {
   const s = active();
   return `<header class="top"><button class="brand" data-act="home" title="Home and templates">${logo}<b>FormSpud</b></button><div class="project"><button data-act="menu">${esc(p.name)}${icon('down', 15)}</button></div>
- <div class="tools">${btn('webmcp','WebMCP','agent','agent-button')}${btn('open', 'Open', 'open', 'quiet')}${btn('save', 'Save JSON', 'save', 'quiet')}<i></i>${btn('preview', 'Preview', 'eye', 'outline')}${btn('publish', 'Publish', 'upload', 'primary')}</div></header>
+ <div class="tools">${btn('webmcp', 'WebMCP', 'agent', 'agent-button')}${btn('open', 'Open', 'open', 'quiet')}${btn('save', 'Save JSON', 'save', 'quiet')}<i></i>${btn('preview', 'Preview', 'eye', 'outline')}${btn('publish', 'Publish', 'upload', 'primary')}</div></header>
  <div class="layout"><aside class="sidebar"><div class="eyebrow">Workspace</div>
  <nav>${navItems.map((a) => btn('section:' + a, a, a.toLowerCase(), a === section ? 'active' : '')).join('')}${btn('branding', 'Branding', 'branding')}${btn('publishing', 'Publishing', 'upload')}</nav>
  <div class="schemaList"><div class="eyebrow">Schemas${actionIcon('newSchema', 'plus', 'Add schema')}</div>
@@ -218,7 +218,9 @@ function highlight() {
   $(`[data-row="${point.y}"]`)?.classList.add('mark');
   for (let j = y; j < y + h; j++)
     for (let i = x; i < x + w; i++)
-      $(`[data-xy="${i},${j}"]`)?.classList.add(i === point.x && j === point.y ? 'selected' : 'inRange');
+      $(`[data-xy="${i},${j}"]`)?.classList.add(
+        i === point.x && j === point.y ? 'selected' : 'inRange',
+      );
 }
 function formula(s: Schema, c: Cell) {
   return source(p, s, c.rules?.value) || String(c.id ? (c.value ?? '') : c.label || '');
@@ -226,7 +228,7 @@ function formula(s: Schema, c: Cell) {
 function grid(s: Schema) {
   return table(s, true, nx, ny, (c) => {
     const calc = diag.r.cells[s.id]?.[c.id!];
-    return `<td data-xy="${c.x},${c.y}" ${spans(c)} style="${styles({ ...c, ...calc })}" title="${esc(calc?.error || c.name || addr(c))}"><span>${esc(calc?.error ? errorLabel(calc.error) : c.id ? display(c, calc?.value) : c.label)}${c.type === 'List' ? icon('down', 15) : ''}</span></td>`;
+    return `<td data-xy="${c.x},${c.y}" ${c.calculationOnly ? 'data-calculation-only' : ''} ${spans(c)} style="${styles({ ...c, ...calc })}" title="${esc(calc?.error || c.name || addr(c))}"><span>${esc(calc?.error ? errorLabel(calc.error) : c.id ? display(c, calc?.value) : c.label)}${c.type === 'List' ? icon('down', 15) : ''}</span></td>`;
   });
 }
 function sheetEditor(s: Schema) {
@@ -249,7 +251,8 @@ function sheetEditor(s: Schema) {
 const palette = ['#ffffff', '#f3f6f5', '#e1f3e9', '#fff1cb', '#fce2d8', '#e3edff', '#efe3fa'];
 function inspector(s: Schema, c: Cell) {
   const rules = c.rules || {},
-    fx = (k: string) => btn('fx:' + k, 'ƒx', '', 'fx' + (rules[k] ? ' live' : ''), 'Formula for ' + k);
+    fx = (k: string) =>
+      btn('fx:' + k, 'ƒx', '', 'fx' + (rules[k] ? ' live' : ''), 'Formula for ' + k);
   const toggle = (k: 'enabled' | 'visible' | 'required' | 'editable', label: string) =>
     `<div class="toggle">${label}${fx(k)}<div class="grow"></div><button aria-label="${label}" role="switch" aria-checked="${k === 'editable' && rules.value ? false : k === 'required' ? !!c[k] : c[k] !== false}" data-act="toggle:${k}" ${k === 'editable' && rules.value ? 'disabled' : ''}></button></div>`;
   if (headerSelection)
@@ -262,23 +265,31 @@ function inspector(s: Schema, c: Cell) {
  ${box('Data type', `<select data-prop="type">${choice(kinds, c.type)}</select>`)}
  ${
    c.type === 'List'
-     ? box(
-         'Options',
-         `<select data-prop="list"><option value="">Choose a list or column</option>${options(
-           listSources(),
-           c.list,
+     ? `<div class="toggle">Options ${fx('options')}</div>` +
+       (rules.options
+         ? `<button class="option-rule" data-act="fx:options">${esc(source(p, s, rules.options))}</button>`
+         : `<select aria-label="Options" data-prop="list"><option value="">Choose a list or column</option>${options(listSources(), c.list)}</select>`) +
+       box(
+         'If a choice disappears',
+         `<select data-prop="invalidChoice">${options(
+           [
+             { id: 'keep', name: 'Keep and flag' },
+             { id: 'clear', name: 'Clear selection' },
+             { id: 'first', name: 'Select first available' },
+           ],
+           c.invalidChoice,
          )}</select>`,
        )
      : ''
  }
- ${box(rules.value ? 'Equation' : 'Value', `<div class="eq"><button data-act="fx:value" title="Edit formula">ƒx</button>${!rules.value && ['List', 'Boolean'].includes(c.type!) ? `<select data-prop="value"><option value=""></option>${choice(c.type === 'List' ? listValues(p, c, diag.r) : ['true', 'false'], c.value)}</select>` : input('value', formula(s, c), 'data-prop="value" placeholder="Value or =formula"')}</div>`)}
+ ${box(rules.value ? 'Equation' : 'Value', `<div class="eq"><button data-act="fx:value" title="Edit formula">ƒx</button>${!rules.value && ['List', 'Boolean'].includes(c.type!) ? `<select data-prop="value"><option value=""></option>${choice(c.type === 'List' ? listValues(p, c, diag.r, s.id) : ['true', 'false'], c.value)}</select>` : input('value', formula(s, c), 'data-prop="value" placeholder="Value or =formula"')}</div>`)}
  ${rules.value?.refs.some((ref) => ref.external && ref.external !== '#REF!') ? '<p class="hint">The original selection excluded part of this formula. Replace each entire <strong>#REF!(…)</strong> with the intended reference or value.</p>' : ''}
  ${rules.value ? `<div class="result">Result <strong>${esc(diag.r.cells[s.id]?.[c.id]?.error || display(c, diag.r.cells[s.id]?.[c.id]?.value))}</strong></div>` : ''}`
      : `${box('Label', input('label', c.label, 'data-prop="label" placeholder="Static text"'))}<p class="hint">Inactive cells keep their formatting and labels. Activate a cell to reference it in formulas.</p>`
  }</section>
  ${
    c.id && s !== p.global
-     ? `<section><div class="eyebrow">Behavior</div>${toggle('enabled', 'Enabled')}${toggle('editable', 'Editable')}${toggle('visible', 'Visible')}${toggle('required', 'Required')}
+     ? `<section><div class="eyebrow">Behavior</div><div class="toggle">Calculation only<div class="grow"></div><button aria-label="Calculation only" role="switch" aria-checked="${!!c.calculationOnly}" data-act="toggle:calculationOnly"></button></div>${c.calculationOnly ? '<p class="hint">Calculated for each entry. Excluded from the published grid.</p>' : ''}${toggle('enabled', 'Enabled')}${toggle('editable', 'Editable')}${toggle('visible', 'Visible')}${toggle('required', 'Required')}
  <button class="validation" data-act="fx:valid">${icon('ok', 16)}Data validation<div class="grow"></div>${rules.valid ? '1 rule' : ''}${icon('right', 14)}</button></section>`
      : ''
  }

@@ -47,7 +47,7 @@ The seven read tools work in both modes. Calls use JSON objects. Successful resp
 | `get_schema` | `{"schema":"PrintRun","offset":0,"limit":100}` returns cells, formulas and direct dependencies. Choose Global for the shared workspace. The maximum page size is 200. |
 | `validate_project` | `{}` checks project structure, formula errors, initial calculations and readiness to publish. |
 | `evaluate_expression` | `{"schema":"PrintRun","formula":"=Copies*UnitCost"}` evaluates a temporary field against one sample instance per schema. |
-| `simulate_document` | Run a set of checks against the actual starting entries. Each input or check uses a schema name, cell name or address, and optional zero-based instance index. Omit expected to inspect a result. |
+| `simulate_document` | Run checks and ordered actions on disposable entries. See [Simulate a collection](#simulate-a-collection). Each input or check uses a schema name, cell name or address, and optional zero-based instance index. Omit expected to inspect a result. |
 | `preview_page` | `{"page":"Estimate"}` returns visible input values, slot alignment and rendered text from a detached preview, with no storage connection. |
 
 **Review edits** adds two tools.
@@ -88,7 +88,34 @@ After a successful dry run, resubmit with `dryRun: false` and review the changes
 }
 ```
 
+### Simulate a collection
+
+Use `simulate_document` in read-only or edit mode. The simulation starts with a fresh document. Optional `inputs` run in order before `actions`, followed by optional final `checks`. Include actions or checks. Each array accepts up to 100 items. Additions, removals and inputs are temporary. No workflows, network requests or saves run.
+
+For a Rooms collection with a Kitchen schema, a Group input, a dependent Material list and a calculated Area, try this request.
+
+```json
+{
+  "actions": [
+    {"action":"check_available_schemas","page":"Plan","slot":"Rooms"},
+    {"action":"add_entry","page":"Plan","slot":"Rooms","schema":"Kitchen","as":"k"},
+    {"action":"set_value","entry":"k","cell":"Group","value":"Wood"},
+    {"action":"check_options","entry":"k","cell":"Material","expected":["Oak","Ash"]},
+    {"action":"set_value","entry":"k","cell":"Material","value":"Oak"},
+    {"action":"check_validation","entry":"k","cell":"Material","expected":true},
+    {"action":"check_visible","entry":"k","cell":"Area","expected":false},
+    {"action":"check_enabled","entry":"k","cell":"Group","expected":true},
+    {"action":"check_value","entry":"k","cell":"Area"},
+    {"action":"remove_entry","entry":"k"}
+  ]
+}
+```
+
+Use a unique slot title or its ID from `get_project_summary`. An untitled collection uses the category name. Refer to a record by temporary alias or by schema and current zero-based index. Removing entries shifts indices. Only collection entries can be removed. Add conditions and input restrictions apply. Omit `expected` to inspect a result. Array checks compare in order. A failed expectation returns a failed check. Invalid actions reject the request.
+
 ### Batch operations
+
+For a Collection slot, set `collapsible`, `startCollapsed`, `expandNew` and `accordion` as booleans. Use `cardTitle` and `cardSummary` formulas over shared field names, such as `=Area&" sq ft"`. See [dynamic dropdowns](guide.md#dynamic-dropdowns) for examples of Options formulas.
 
 Use names for links and A1 addresses for placement. Create categories, lists and target schemas before using them in other operations. Formulas can refer to cells declared later in the batch. Use ordinary FormSpud formulas, including named references and mixed locks. Custom executable functions are outside the current formula engine.
 
@@ -98,8 +125,8 @@ Use names for links and A1 addresses for placement. Create categories, lists and
 | `create_category` | `name` and `fields` containing name/type pairs. |
 | `create_table` | `name`, `columns` of name/type pairs and literal `rows` in column order. |
 | `create_schema` | `name` and optional `cells`, `category` and `allow` formula. Supply all required category fields. |
-| `update_cells` | `schema` and `cells`. Each cell has an address. Use label for static text, value for a default or formula for a calculation. Optional name, type, list, behavior and styling are in the tool schema. |
-| `set_expression` | `schema`, `address`, `formula` and `attribute` (value, enabled, visible, editable, required, valid or color). |
+| `update_cells` | `schema` and `cells`. Each cell has an address. Use label for static text, value for a default or formula for a calculation. Use `list` for a variable or Table.Column, `options` for an array formula, and `invalidChoice` for keep, clear or first. Use `calculationOnly` for per-entry helpers or schema `Global` for document-wide calculations. |
+| `set_expression` | `schema`, `address`, `formula` and `attribute` (value, enabled, visible, editable, required, valid, color or options). |
 | `create_page` | A unique `name`. |
 | `add_slot` | `page`, `kind` and the appropriate `target`. Supported kinds are Schema, Collection, Chart, Text and Button. Use title for text, initial schema names for a collection, by and metric field names for charts, and a local download workflow name for buttons. |
 | `create_workflow` | `name`, `schema` and `fields` as named cells. Produces a local JSON download. |

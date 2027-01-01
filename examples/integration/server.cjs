@@ -14,7 +14,7 @@ const valid = (doc) => {
     doc.version !== project.version ||
     doc.pageId !== project.pages[0].id ||
     !uuid(doc.id) ||
-    !/^1\.[0123]\.\d+$/.test(doc.formspudVersion) ||
+    !/^1\.[01234]\.\d+$/.test(doc.formspudVersion) ||
     !Array.isArray(doc.instances) ||
     doc.instances.length > 500 ||
     doc.instances.filter((i) => i.slotId === summary.id).length !== 1

@@ -5,7 +5,12 @@ function same(a?: string, b?: string) {
 function named<T extends { name?: string }>(a: T[], name: string) {
   return a.find((o) => same(o.name, name));
 }
-function unique(a: { name?: string; id?: string }[], name: string, id?: string, tableField = false) {
+function unique(
+  a: { name?: string; id?: string }[],
+  name: string,
+  id?: string,
+  tableField = false,
+) {
   if (
     !/^[A-Za-z_][A-Za-z0-9_]{0,47}$/.test(name) ||
     (!tableField && /^(true|false|this|value)$/i.test(name)) ||
@@ -85,6 +90,41 @@ function tableSheet(t: DataTable): Schema {
     heights: {},
   };
 }
+// Card expressions bind local names to shared field IDs. Each entry supplies
+// its own matching cell, even if the member schemas use different layouts.
+function cardSheet(g: Category): Schema {
+  return {
+    id: g.id,
+    name: g.name,
+    cells: g.fields.map((f, x) => ({ ...f, x, y: 0 })),
+    widths: {},
+    heights: {},
+  };
+}
+function cardSource(p: Project, g: Category, rule?: Rule) {
+  if (!rule) return '';
+  return source(p, cardSheet(g), { ...rule, refs: rule.refs.map((ref) => ({ cell: ref.field })) });
+}
+function cardRule(p: Project, g: Category, expr?: string) {
+  if (!expr?.trim()) return;
+  const rule = compile(p, cardSheet(g), expr.trim());
+  rule.refs = rule.refs.map((ref) => {
+    if (
+      !ref.cell ||
+      ref.address ||
+      ref.schema ||
+      ref.category ||
+      ref.all ||
+      !byId(g.fields, ref.cell)
+    )
+      throw Error(
+        'Use shared field names in card formulas. Available fields: ' +
+          g.fields.map((f) => f.name).join(', '),
+      );
+    return { field: ref.cell };
+  });
+  return rule;
+}
 function rectangle(a: Position, b: Position): Rect {
   const area = {
     x: Math.min(a.x, b.x),
@@ -124,11 +164,16 @@ function resolveWord(p: Project, s: Schema | undefined, word: string, cell?: Cel
     if (parts.length === 1) return { table: t.id };
     const row = named(t.rows, parts[1]);
     const column = named(t.columns, parts.at(-1)!);
-    if (parts.length === 2 && (row || column)) return { table: t.id, row: row?.id, column: column?.id };
+    if (parts.length === 2 && (row || column))
+      return { table: t.id, row: row?.id, column: column?.id };
     if (parts.length === 3 && row && column) return { table: t.id, row: row.id, column: column.id };
     return { unresolved: word };
   }
-  if (parts.length > 1 && same(parts.at(-1), 'value') && !(same(first, 'This') && byId(p.tables, s?.id)))
+  if (
+    parts.length > 1 &&
+    same(parts.at(-1), 'value') &&
+    !(same(first, 'This') && byId(p.tables, s?.id))
+  )
     parts.pop();
   const token = parts.at(-1)!;
   if (parts.length > 3 || word === '@') throw Error('Invalid reference');
@@ -249,7 +294,8 @@ function source(p: Project, s: Schema | undefined, rule?: Rule): string {
         c = byId(target?.cells || [], r.cell);
       if (r.area) return (r.schema ? (target?.name || '#REF!') + '.' : '') + areaName(r.area, r);
       if (r.self) return 'Value';
-      if (r.pending && target) return (r.schema ? target.name + '.' : '') + refAddress(r.pending, r);
+      if (r.pending && target)
+        return (r.schema ? target.name + '.' : '') + refAddress(r.pending, r);
       if (c?.id && c.name && !r.schema && byId(p.tables, s?.id)) return 'This.' + c.name;
       if (!c || !c.id || (r.category && (!g || target?.categoryId !== g.id))) return '#REF!';
       return (
@@ -302,7 +348,13 @@ function checkStructure(p: Project) {
   checkBranding(p);
   checkPublishing(p.publishing);
   checkWorkflows(p, register);
-  const names = [...sheets(p), ...p.categories, ...p.variables, ...p.tables, ...(p.global.ranges || [])];
+  const names = [
+    ...sheets(p),
+    ...p.categories,
+    ...p.variables,
+    ...p.tables,
+    ...(p.global.ranges || []),
+  ];
   for (const area of p.global.ranges || []) checkArea(area);
   check(!p.global.categoryId && !p.global.allow);
   check(p.tables.length <= 128);
@@ -322,7 +374,9 @@ function checkStructure(p: Project) {
       tableName(column.name);
       check(kinds.includes(column.type) && column.type !== 'List');
       if (column.rules)
-        check(typeof column.rules.value.code === 'string' && Array.isArray(column.rules.value.refs));
+        check(
+          typeof column.rules.value.code === 'string' && Array.isArray(column.rules.value.refs),
+        );
     }
     if (t.key) check(byId(t.columns, t.key), 'Missing key column.');
     for (const row of t.rows) {
@@ -335,7 +389,11 @@ function checkStructure(p: Project) {
           column &&
             (v === '' ||
               typeof v ===
-                (numericField(column) ? 'number' : column.type === 'Boolean' ? 'boolean' : 'string')),
+                (numericField(column)
+                  ? 'number'
+                  : column.type === 'Boolean'
+                    ? 'boolean'
+                    : 'string')),
           'Invalid table data.',
         );
       }
@@ -364,10 +422,14 @@ function checkStructure(p: Project) {
         }
         check(kinds.includes(c.type!));
       }
+      check(c.calculationOnly === undefined || (c.id && typeof c.calculationOnly === 'boolean'));
+      check(c.invalidChoice === undefined || ['keep', 'clear', 'first'].includes(c.invalidChoice));
+      check(!c.rules?.options || c.type === 'List', 'Options formulas require a List cell.');
       check(!c.name || typeof c.name === 'string');
       check(!c.label || typeof c.label === 'string');
       check(!c.value || ['number', 'string', 'boolean'].includes(typeof c.value));
-      for (const prop of [c.ink, c.color]) check(!prop || (typeof prop === 'string' && !!color(prop)));
+      for (const prop of [c.ink, c.color])
+        check(!prop || (typeof prop === 'string' && !!color(prop)));
       for (const rule of Object.values(c.rules || {}))
         check(typeof rule.code === 'string' && Array.isArray(rule.refs));
       if (c.rules && !c.id) throw Error('Inactive cell with rules');
@@ -437,6 +499,16 @@ function checkStructure(p: Project) {
         sl.alignment === undefined || slotAlignments.includes(sl.alignment),
         'Invalid slot alignment',
       );
+      for (const prop of [sl.collapsible, sl.startCollapsed, sl.expandNew, sl.accordion])
+        check(prop === undefined || typeof prop === 'boolean');
+      for (const rule of [sl.cardTitle, sl.cardSummary])
+        if (rule)
+          check(
+            sl.kind === 'Collection' &&
+              typeof rule.code === 'string' &&
+              Array.isArray(rule.refs) &&
+              rule.refs.every((ref) => ref.field && Object.keys(ref).length === 1),
+          );
       if (sl.kind === 'Chart' && sl.chart !== undefined)
         check(validChartOptions(sl.chart), 'Invalid chart settings');
       if (sl.kind === 'Image')
@@ -453,7 +525,8 @@ function inspect(p: Project) {
   const r = calculate(p, instances);
   for (const s of ruleSheets(p)) {
     const g = group(p, s);
-    if (s.categoryId && (!g || missing(s, g).length)) errors.push(s.name + ': missing category fields');
+    if (s.categoryId && (!g || missing(s, g).length))
+      errors.push(s.name + ': missing category fields');
     const test = (rule: Rule, c?: Cell) => {
       try {
         if (rule.issue) throw Error(rule.issue);
@@ -473,7 +546,12 @@ function inspect(p: Project) {
     for (const c of s.cells)
       if (c.id) {
         for (const rule of Object.values(c.rules || {})) test(rule, c);
-        if (c.type === 'List' && !listValues(p, c, r).length)
+        if (
+          c.type === 'List' &&
+          !c.rules?.options &&
+          !p.tables.some((t) => byId(t.columns, c.list)) &&
+          !listValues(p, c, r).length
+        )
           errors.push(s.name + ' ' + addr(c) + ': choose a list');
         const err = r.cells[s.id]?.[c.id]?.error;
         if (err) errors.push(s.name + ' ' + addr(c) + ': ' + err);
@@ -497,6 +575,18 @@ function inspect(p: Project) {
   for (const page of p.pages)
     for (const sl of page.slots) {
       const g = byId(p.categories, sl.target);
+      if (g && sl.kind === 'Collection') {
+        for (const rule of [sl.cardTitle, sl.cardSummary])
+          if (rule) {
+            try {
+              if (rule.refs.some((ref) => !byId(g.fields, ref.field)))
+                throw Error('Missing shared field');
+              engine({ check: rule.code });
+            } catch (e: any) {
+              errors.push(page.name + ' · Card formula · ' + e.message);
+            }
+          }
+      }
       if (
         (sl.kind === 'Button' && !byId(p.workflows || [], sl.target)) ||
         (sl.kind === 'Schema' && !byId(p.schemas, sl.target)) ||
